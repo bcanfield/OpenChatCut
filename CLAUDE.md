@@ -10,7 +10,8 @@ Our fork of [0xsline/OpenChatCut](https://github.com/0xsline/OpenChatCut) (AGPL-
 ## Branches
 
 - `clonk/main` is what we build and run: an upstream release tag plus our commits. Fork `main` mirrors upstream and gets no commits.
-- Features go on `clonk/<feature>` off `clonk/main`, and merge back by PR on our fork.
+- Features go on `clonk/<feature>` off `clonk/main`, and merge back by PR on our fork with base `clonk/main` (stack a dependent feature on its parent branch, then retarget it after the parent merges).
+- Do feature work in a worktree (`git worktree add ../OpenChatCut-wt/<feature> -b clonk/<feature> clonk/main`, then `npm ci` there), never by switching branches in `~/Code/OpenChatCut`: the running editor serves that working tree live. After a merge, `git pull` on `clonk/main` there, then `occ-dev restart`.
 - Sync from upstream by release tag, not upstream `main` (it moves by thousands of lines a day): `git fetch upstream --tags`, then on a branch `git merge vX.Y.Z`, then run the checks below and `npm ci`. An upstream fix we need sooner is `git cherry-pick -x <sha>` (bb8c0243, the Vite restart-loop fix, is already in).
 
 ## Build and run
@@ -32,3 +33,4 @@ Run what CI runs, on Node from `.nvmrc`:
 - For changes to the agent, timeline, preview or export paths, also run `npm run build` and `npm run verify:agent-skill`.
 - Adding or changing an agent or MCP tool schema: run `npm run generate:server-tool-catalog` and commit `assets/agent/openchatcut-tool-schemas.json`. A new `*.verify.*` file must be named in a `package.json` script (`scripts/verify-registration.verify.mjs`), and new UI strings go through `src/i18n` (`npm run verify:i18n`).
 - Their rule: add an executable check for any non-trivial logic.
+- To live-check an edit, use a scratch project and soft-delete it afterwards, never a reel's project. Tools such as `manage_link_group` and `delete_project` are exposed only to a browser-bound MCP session, so open that project in a browser tab first.
