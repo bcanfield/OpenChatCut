@@ -191,6 +191,21 @@ export function splitItemKeyframes(ik: ItemKeyframes, cutFrame: number): [ItemKe
   return [Object.keys(l).length ? l : undefined, Object.keys(r).length ? r : undefined];
 }
 
+/**
+ * Keep keyframes on their source frames when a clip's head moves by `cut` item frames
+ * (a left trim, or an in-point change): frames shift by -cut. A positive cut drops the
+ * keyframes before it and keys frame 0 with the value sampled there, as split's right half.
+ */
+export function trimItemKeyframesStart(ik: ItemKeyframes | undefined, cut: number): ItemKeyframes | undefined {
+  if (!ik || !cut) return ik;
+  if (cut > 0) return splitItemKeyframes(ik, cut)[1];
+  const out: ItemKeyframes = {};
+  for (const [prop, kfs] of Object.entries(ik) as [KeyframeProp, Keyframe[]][]) {
+    if (kfs?.length) out[prop] = kfs.map((k) => ({ ...k, frame: k.frame - cut }));
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** rescale keyframe frames by `factor` (variable speed): rounds, adjacent collisions collapse (later wins). */
 export function scaleKeyframes(kfs: readonly Keyframe[], factor: number): Keyframe[] {
   if (!Number.isFinite(factor) || factor <= 0) return kfs.map((k) => ({ ...k }));

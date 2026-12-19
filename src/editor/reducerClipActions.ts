@@ -2,8 +2,9 @@ import type { TimelineItem, TimelineState } from './types';
 import { trackEnd } from './types';
 import { hasOperationalTranscript } from '../transcript/types';
 import { capFade } from './clipFit';
-import { scaleItemKeyframes, upsertKeyframe } from './keyframes';
-import { sourceSpanForSpeed } from './sourceLimit';
+import { scaleItemKeyframes, trimItemKeyframesStart, upsertKeyframe } from './keyframes';
+import { sourceFramesToTimelineFrames, sourceSpanForSpeed } from './sourceLimit';
+import { trimZoomStart } from './zoom';
 import { coerceKeyframeValue, supportsKeyframeProperty } from './keyframeRegistry';
 import { planSlip } from './slip';
 import { createMediaSourceRevision } from './mediaSourceRevision';
@@ -121,8 +122,12 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
       // ripple retime: when the clip's right edge moves, shift later same-track clips
       // by the same delta (shorten = close gap; lengthen = push); sync-locked groups follow.
       const linkedIds = new Set(linkedItemIds(s, [a.id]));
-      const grouped = retimeItemWithGroups(s, a.id, targetPatch);
-      if (!grouped) return s;
+      const retimed = retimeItemWithGroups(s, a.id, targetPatch);
+      if (!retimed) return s;
+      // A moved head (left trim or in-point change) keeps keyframes and zoom on their
+      // source frames: picture without a source in-point counts the left-edge move.
+      const headDelta = patch.durationInFrames !== target.durationInFrames ? patch.startFrame - target.startFrame : 0;
+      const grouped = shiftRetimedContent(s, retimed, linkedIds, headDelta);
       if (!a.ripple || deltaEnd === 0) return grouped;
       const linkedMembers = s.items.filter((item) => linkedIds.has(item.id));
       const shifts = new Map(s.items
@@ -347,4 +352,32 @@ export function withClipVolume(item: TimelineItem, volume: number): TimelineItem
     volume,
     keyframes: { ...item.keyframes, volume: points },
   };
+}
+
+const HEAD_SHIFT_KINDS: ReadonlySet<TimelineItem['kind']> = new Set(['video', 'audio', 'image', 'gif', 'svg']);
+
+/** Shift each retimed item's keyframes and zoom by how far its content moved under its head. */
+function shiftRetimedContent(
+  before: TimelineState,
+  after: TimelineState,
+  ids: ReadonlySet<string>,
+  headDelta: number,
+): TimelineState {
+  const old = new Map(before.items.filter((item) => ids.has(item.id)).map((item) => [item.id, item]));
+  let changed = false;
+  const items = after.items.map((item) => {
+    const prev = old.get(item.id);
+    if (!prev || !HEAD_SHIFT_KINDS.has(item.kind) || (!item.keyframes && !item.zoom)) return item;
+    const sourceDelta = (item.srcInFrame ?? 0) - (prev.srcInFrame ?? 0);
+    const cut = Math.round(sourceDelta ? sourceFramesToTimelineFrames(prev, sourceDelta)
+      : item.kind === 'video' || item.kind === 'audio' ? 0 : headDelta);
+    if (!cut) return item;
+    changed = true;
+    return {
+      ...item,
+      ...(item.keyframes ? { keyframes: trimItemKeyframesStart(item.keyframes, cut) } : {}),
+      ...(item.zoom ? { zoom: trimZoomStart(item.zoom, cut, prev.durationInFrames, item.durationInFrames) } : {}),
+    };
+  });
+  return changed ? { ...after, items } : after;
 }

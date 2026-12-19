@@ -118,3 +118,27 @@ export function zoomAt(z: ZoomEffect, f: number, dur: number): ZoomState {
   }
   return { magnification: 1 + (mag - 1) * env, focalX, focalY };
 }
+
+/**
+ * Keep a zoom's reframe keyframes and plugin envelope on their source frames when the
+ * clip's head moves by `cut` frames (see trimItemKeyframesStart). The parametric shape
+ * curve is relative to the clip's edges and is left alone.
+ */
+export function trimZoomStart(z: ZoomEffect | undefined, cut: number, oldDur: number, newDur: number): ZoomEffect | undefined {
+  if (!z || !cut) return z;
+  let next = z;
+  const curve = z.reframeCurve;
+  if (curve?.keyframes.length) {
+    const ks = curve.keyframes.filter((k) => k.frame >= cut).map((k) => ({ ...k, frame: k.frame - cut }));
+    const held = cut > 0 && curve.keyframes.some((k) => k.frame < cut) && ks[0]?.frame !== 0 ? reframeAt(curve, cut) : null;
+    if (held) ks.unshift({ frame: 0, focalPointX: held.focalX, focalPointY: held.focalY, magnification: held.magnification });
+    next = { ...next, reframeCurve: { ...curve, keyframes: ks } };
+  }
+  const env = z.envelope;
+  if (env && env.length >= 2 && oldDur > 1 && newDur > 1) {
+    // One point per frame: the envelope is linear between points, so resampling at the
+    // old point count would bend it between them.
+    next = { ...next, envelope: Array.from({ length: newDur }, (_, f) => sampleEnvelope(env, (f + cut) / (oldDur - 1))) };
+  }
+  return next;
+}
