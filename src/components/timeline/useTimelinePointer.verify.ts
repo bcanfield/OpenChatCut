@@ -54,7 +54,7 @@ commitTimelineDragGesture(state, commands, {
 }, 'trim');
 assert.deepEqual(
   calls[0]?.args,
-  ['clip-a', { startFrame: 110, durationInFrames: 40, srcInFrame: 22 }],
+  ['clip-a', { startFrame: 110, durationInFrames: 40, srcInFrame: 22, ripple: true, rippleEdge: 'start' }],
   '1x left trim keeps the established source in-point behavior',
 );
 
@@ -71,7 +71,7 @@ commitTimelineDragGesture(fastState, commands, {
 assert.equal(calls[0]?.method, 'setItemTiming');
 assert.deepEqual(
   calls[0]?.args,
-  ['clip-a', { startFrame: 110, durationInFrames: 40, srcInFrame: 32 }],
+  ['clip-a', { startFrame: 110, durationInFrames: 40, srcInFrame: 32, ripple: true, rippleEdge: 'start' }],
   '2x left trim consumes twice as many source frames while keeping the timeline right edge fixed',
 );
 
@@ -87,7 +87,7 @@ commitTimelineDragGesture(slowState, commands, {
 }, 'trim');
 assert.deepEqual(
   calls[0]?.args,
-  ['clip-a', { startFrame: 110, durationInFrames: 40, srcInFrame: 17 }],
+  ['clip-a', { startFrame: 110, durationInFrames: 40, srcInFrame: 17, ripple: true, rippleEdge: 'start' }],
   '0.5x left trim consumes half as many source frames',
 );
 
@@ -105,7 +105,7 @@ commitTimelineDragGesture(edgeState, commands, {
 }, 'trim');
 assert.deepEqual(
   calls[0]?.args,
-  ['clip-a', { startFrame: 0, durationInFrames: 51, srcInFrame: 98 }],
+  ['clip-a', { startFrame: 0, durationInFrames: 51, srcInFrame: 98, ripple: true, rippleEdge: 'start' }],
   'timeline-head clamp adjusts the effective delta so the right edge remains fixed',
 );
 

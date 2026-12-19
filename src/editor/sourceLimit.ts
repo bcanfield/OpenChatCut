@@ -89,3 +89,45 @@ export function remainingSourceFrames(
   if (!(total > 0)) return null;
   return Math.max(1, Math.floor(sourceFramesToTimelineFrames(item, total - Math.max(0, srcInFrame))));
 }
+
+/**
+ * Timing for moving a clip's left edge by `deltaF` timeline frames, the right edge fixed
+ * (shared by the Trim tool and the agent's `set_item_timing trimStartFrames`).
+ *
+ * Pictures, MG, text, solids and word-driven audio have no source duration limit: their
+ * left edge can extend back to timeline zero. Only real file media (video/plain
+ * audio/sequence, and a split MG window) are bounded by srcInFrame. `minDelta` lets the
+ * caller add its own bound (the nearest preceding same-track clip). Returns null when the
+ * clamped delta is 0.
+ */
+export function trimStartTiming(
+  target: TimelineItem,
+  base: Pick<TimelineItem, 'startFrame' | 'durationInFrames' | 'srcInFrame'>,
+  deltaF: number,
+  minDelta = -Infinity,
+): { startFrame: number; durationInFrames: number; srcInFrame?: number } | null {
+  const baseSrcIn = base.srcInFrame ?? 0;
+  // A split motion-graphic piece is a window of a longer animation, so its start trims like video.
+  const sourceTimed = target.kind === 'video' || target.kind === 'audio' || target.kind === 'sequence'
+    || isWindowedMotionGraphic(target);
+  const wordDriven = target.kind === 'audio' && hasOperationalTranscript(target);
+  let earliestDelta = Math.max(-base.startFrame, minDelta);
+  if (sourceTimed) {
+    const sourceBacktrack = wordDriven ? baseSrcIn : sourceFramesToTimelineFrames(target, baseSrcIn);
+    earliestDelta = Math.max(earliestDelta, -Math.floor(sourceBacktrack));
+  }
+  const delta = Math.max(Math.min(deltaF, base.durationInFrames - 1), earliestDelta);
+  if (delta === 0) return null;
+  const durationInFrames = base.durationInFrames - delta;
+  return {
+    startFrame: base.startFrame + delta,
+    durationInFrames,
+    ...(sourceTimed ? {
+      srcInFrame: sourceWindowForTimelineRange(
+        wordDriven ? { srcInFrame: baseSrcIn, playbackRate: 1 } : { ...target, srcInFrame: baseSrcIn },
+        delta,
+        durationInFrames,
+      ).startFrame,
+    } : {}),
+  };
+}

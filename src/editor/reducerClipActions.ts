@@ -111,12 +111,15 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
       if (s.items.some((it) => it.id === a.id && s.tracks?.[it.track]?.locked)) return s;
       const target = s.items.find((it) => it.id === a.id);
       if (!target) return s;
-      const targetPatch = retimePatchForItem(s, target, a);
+      const patch = retimePatchForItem(s, target, a);
+      // rippleEdge 'start' (a head trim): the start stays put and the trim's length change
+      // ripples the followers, as if the right edge had moved.
+      const targetPatch = a.ripple && a.rippleEdge === 'start' ? { ...patch, startFrame: target.startFrame } : patch;
       const oldEnd = target.startFrame + target.durationInFrames;
       const newEnd = targetPatch.startFrame + targetPatch.durationInFrames;
       const deltaEnd = newEnd - oldEnd;
       // ripple retime: when the clip's right edge moves, shift later same-track clips
-      // by the same delta (shorten = close gap; lengthen = push).
+      // by the same delta (shorten = close gap; lengthen = push); sync-locked groups follow.
       const linkedIds = new Set(linkedItemIds(s, [a.id]));
       const grouped = retimeItemWithGroups(s, a.id, targetPatch);
       if (!grouped) return s;

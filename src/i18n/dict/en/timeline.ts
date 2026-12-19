@@ -102,6 +102,7 @@ export default {
   '已添加场景标记': 'Scene markers added',
   '已按场景切分片段': 'Clip split at scene changes',
   '轨道已锁定': 'Track locked',
+  '无法波纹裁剪：后面的片段在锁定轨道上，或同步锁定的位移冲突': 'Cannot ripple trim: a later clip is on a locked track, or sync-locked shifts conflict',
   '添加场景标记': 'Add scene markers',
   '按场景切分': 'Split at scene changes',
   // ── MotionTrackingDialog.tsx ──
