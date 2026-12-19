@@ -129,7 +129,7 @@
     },
     {
       "name": "set_item_timing",
-      "description": "Retime a clip: change its start frame and/or its duration (in frames), and/or set a fade-in / fade-out. Use this to trim or lengthen a clip, or to fade it in/out. Fades are in SECONDS (edit_item fadeIn/fadeOut semantics) — video clips fade opacity, audio clips fade volume; 0 clears a fade. ripple:true shifts later same-track clips when the right edge moves (shorten closes the gap; lengthen pushes).",
+      "description": "Retime a clip: change its start frame and/or its duration (in frames), and/or set a fade-in / fade-out. Use this to trim or lengthen a clip, or to fade it in/out. Fades are in SECONDS (edit_item fadeIn/fadeOut semantics) — video clips fade opacity, audio clips fade volume; 0 clears a fade. ripple:true shifts later same-track clips when the right edge moves (shorten closes the gap; lengthen pushes); sync-locked clips on other tracks follow. trimStartFrames trims the head instead: the source in-point advances and the right edge stays, or with ripple:true the start stays and everything after closes up.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -154,6 +154,10 @@
           "ripple": {
             "type": "boolean",
             "description": "When duration/start moves the right edge, shift later same-track clips by the same delta."
+          },
+          "trimStartFrames": {
+            "type": "number",
+            "description": "Trim the clip head by this many timeline frames (negative extends it). Not combined with startFrame/durationInFrames."
           }
         },
         "required": [

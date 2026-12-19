@@ -8,6 +8,7 @@ import {
   type AspectFit,
 } from '../../editor/types';
 import { projectTimelineItem } from './timeline-item-projection';
+import { trimStartTiming } from '../../editor/sourceLimit';
 
 type Args = Record<string, unknown>;
 
@@ -63,7 +64,16 @@ function readTimeline(ctx: AgentContext): unknown {
 function setItemTiming(args: Args, ctx: AgentContext): unknown {
   const item = findItem(ctx, args.itemId);
   if (!item) return { error: `no item ${args.itemId}` };
-  if (args.startFrame !== undefined || args.durationInFrames !== undefined) {
+  if (args.trimStartFrames !== undefined) {
+    if (args.startFrame !== undefined || args.durationInFrames !== undefined) {
+      return { error: 'trimStartFrames cannot be combined with startFrame or durationInFrames' };
+    }
+    const timing = Number.isFinite(args.trimStartFrames)
+      ? trimStartTiming(item, item, Math.round(args.trimStartFrames as number))
+      : null;
+    if (!timing) return { error: `trimStartFrames ${String(args.trimStartFrames)} leaves ${args.itemId} unchanged` };
+    ctx.commands.setItemTiming(item.id, args.ripple === true ? { ...timing, ripple: true, rippleEdge: 'start' } : timing);
+  } else if (args.startFrame !== undefined || args.durationInFrames !== undefined) {
     ctx.commands.setItemTiming(item.id, {
       startFrame: args.startFrame as number,
       durationInFrames: args.durationInFrames as number,

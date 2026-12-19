@@ -1,11 +1,12 @@
 import { trackKind, type TimelineState, type TrackId } from '../../editor/types';
 import { groupMoveIds, moveItemsByDelta } from '../../editor/multiSelect';
 import { rateStretchItem } from '../../editor/rateStretch';
-import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../../editor/sourceLimit';
+import { trimStartTiming } from '../../editor/sourceLimit';
+import { reduce } from '../../editor/reduce';
 import type { EditorCommands } from '../../editor/store';
-import { hasOperationalTranscript } from '../../transcript/types';
+import { showAppToast } from '../../ui/appToast';
+import { t } from '../../i18n/locale';
 import type { Drag, EditMode } from './timelineUtil';
-import { isWindowedMotionGraphic } from '../../editor/motionGraphicTime';
 
 /**
  * The right edge of the nearest same-track clip that ends at or before `baseStart`.
@@ -59,46 +60,21 @@ function commitTrimGesture(
   if (mode === 'trim-left') {
     const target = state.items.find((item) => item.id === id);
     if (!target) return;
-    // A split motion-graphic piece is a window of a longer animation, so its start trims like video.
-    const sourceTimed = target.kind === 'video' || target.kind === 'audio' || target.kind === 'sequence'
-      || isWindowedMotionGraphic(target);
-    const wordDriven = target.kind === 'audio' && hasOperationalTranscript(target);
-    // Pictures, MG, text, solids and word-driven audio have no source
-    // duration limit: their left edge can extend back to timeline zero.
-    // Only real file media (video/plain audio/sequence) are bounded by
-    // srcInFrame.
-    let earliestDelta = -baseStart;
-    if (sourceTimed) {
-      const sourceBacktrack = wordDriven
-        ? baseSrcIn
-        : sourceFramesToTimelineFrames(target, baseSrcIn);
-      earliestDelta = Math.max(earliestDelta, -Math.floor(sourceBacktrack));
-    }
     // Left-extend must stop at the nearest preceding same-track clip's right edge.
     // Without this clamp the retime would overlap the predecessor and the reducer's
     // overlap guard would roll the whole gesture back — dragging past it would show
     // a preview extension but "bounce" on release.
-    earliestDelta = Math.max(earliestDelta, predecessorRightEdge(state, id, baseTrack, baseStart) - baseStart);
-    const delta = Math.max(Math.min(deltaF, baseDur - 1), earliestDelta);
-    if (delta === 0) return;
-    const timing = {
-      startFrame: baseStart + delta,
-      durationInFrames: baseDur - delta,
-      ...(sourceTimed ? {
-        srcInFrame: wordDriven
-          ? sourceWindowForTimelineRange(
-              { srcInFrame: baseSrcIn, playbackRate: 1 },
-              delta,
-              baseDur - delta,
-            ).startFrame
-          : sourceWindowForTimelineRange(
-              { ...target, srcInFrame: baseSrcIn },
-              delta,
-              baseDur - delta,
-            ).startFrame,
-      } : {}),
-    };
-    commands.setItemTiming(id, timing);
+    const timing = trimStartTiming(
+      target,
+      { startFrame: baseStart, durationInFrames: baseDur, srcInFrame: baseSrcIn },
+      deltaF,
+      predecessorRightEdge(state, id, baseTrack, baseStart) - baseStart,
+    );
+    if (!timing) return;
+    // Trim tool: the start stays put and everything after the clip closes up (or is
+    // pushed), sync-locked groups included, like a right-edge trim.
+    if (editMode !== 'trim') commands.setItemTiming(id, timing);
+    else commitRippleRetime(state, commands, id, { ...timing, ripple: true, rippleEdge: 'start' });
     return;
   }
   const durationInFrames = Math.max(1, baseDur + deltaF);
@@ -108,13 +84,25 @@ function commitTrimGesture(
     commands.setItemTiming(id, { durationInFrames });
     return;
   }
-  const clipEnd = baseStart + baseDur;
-  const items = state.items.map((item) =>
-    item.id === id ? { ...item, durationInFrames }
-      : item.track === baseTrack && item.startFrame >= clipEnd
-        ? { ...item, startFrame: item.startFrame + actual }
-        : item);
-  commands.applyState({ ...state, items });
+  commitRippleRetime(state, commands, id, { durationInFrames, ripple: true });
+}
+
+/**
+ * Trim-tool commits ripple through the reducer's retime, so sync-locked groups on other
+ * tracks follow. A retime the reducer refuses (conflicting sync-lock deltas, a follower on
+ * a locked track) is reported instead of falling back to a same-track-only ripple.
+ */
+function commitRippleRetime(
+  state: TimelineState,
+  commands: EditorCommands,
+  id: string,
+  timing: Parameters<EditorCommands['setItemTiming']>[1],
+) {
+  if (reduce(state, { type: 'retime', id, ...timing }) === state) {
+    showAppToast(t('无法波纹裁剪：后面的片段在锁定轨道上，或同步锁定的位移冲突'), { error: true });
+    return;
+  }
+  commands.setItemTiming(id, timing);
 }
 
 export function commitTimelineDragGesture(
