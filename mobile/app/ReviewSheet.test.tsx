@@ -18,7 +18,7 @@ const render = (props: Partial<ReviewSheetProps>) => renderToStaticMarkup(
 
 // No verdict yet: neither pressed; the count; each comment with its timecode, replies, Reply and Resolve (Reopen once resolved).
 const html = render({});
-assert.match(html, /<section class="rev" aria-label="Review" aria-busy="false">/);
+assert.match(html, /<section class="sheet" aria-label="Review" aria-busy="false">/);
 assert.match(html, /class="rev-changes" aria-pressed="false">Needs changes<\/button><button type="button" class="rev-approve" aria-pressed="false">Approve<\/button>/);
 assert.match(html, /<p class="rev-count">2 comments · 1 open<\/p>/);
 assert.match(html, /aria-label="Go to 0:02.00: Hand-off lands late"><span class="rev-time">0:02.00<\/span><span class="rev-text">Hand-off lands late<\/span>/);

@@ -1,16 +1,8 @@
 /* The review sheet (ReviewSheet.tsx, screen 7): it takes the timeline zone under
    the transport, as on the design page's screen 7. The verdict, the count, the
    comments (the list scrolls), and the composer pinned at the bottom, which
-   rides above the keyboard with the rest of the editor (useKeyboard.ts). */
-.rev {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--sheet);
-  border-radius: 14px 14px 0 0;
-}
-
+   rides above the keyboard with the rest of the editor (useKeyboard.ts). The
+   frame is the shared sheet's (Sheet.css). */
 .rev-verdict { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 4px; }
 .rev-verdict button { height: 38px; border-radius: 10px; background: var(--control); color: var(--text-2); font-size: 14px; font-weight: 600; }
 .rev-verdict .rev-changes[aria-pressed='true'] { background: #3a2f0f; color: var(--accent); }

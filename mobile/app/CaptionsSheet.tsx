@@ -42,11 +42,11 @@ const fieldOf = (event: FormEvent<HTMLFormElement>): string => {
 export function CaptionsSheet({ rows, fps, frame, picked, editing, busy, onTap, onSaveCue, onCancelCue, onAdd, onClose }: CaptionsSheetProps) {
   const now = rowAt(rows, frame)?.id;
   return (
-    <section className="cap" aria-label="Captions" aria-busy={busy}>
-      <button type="button" className="cap-grab" aria-label="Close captions" onClick={onClose}><i /></button>
+    <section className="sheet" aria-label="Captions" aria-busy={busy}>
+      <button type="button" className="sheet-grab" aria-label="Close captions" onClick={onClose}><i /></button>
       <header className="cap-head">
         <span className="cap-side" />
-        <b className="cap-title">Captions</b>
+        <b className="sheet-title">Captions</b>
         <button type="button" className="cap-side cap-done" onClick={onClose}>Done</button>
       </header>
       <form className="cap-add" onSubmit={(event) => {
@@ -126,10 +126,10 @@ export function TextEditor({ row, lane, assets, fps, frame, saved, draft, busy, 
     );
   };
   return (
-    <section className="cap" aria-label={`Text ${item.name}`} aria-busy={busy}>
+    <section className="sheet" aria-label={`Text ${item.name}`} aria-busy={busy}>
       <header className="cap-head">
         <button type="button" className="cap-side cap-back" aria-label="Back to the list without saving" onClick={onBack}><BackIcon /></button>
-        <b className="cap-title">{row.where}</b>
+        <b className="sheet-title">{row.where}</b>
         <button type="button" className="cap-side cap-ok" aria-label="Save" disabled={busy} onClick={onApply}><CheckIcon /></button>
       </header>
       <div className="cap-body">

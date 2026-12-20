@@ -1,0 +1,57 @@
+/* The export sheet's own parts (ExportSheet.tsx, screen 9); its frame, title,
+   body and note are the shared sheet's (Sheet.css). The latest export as a
+   card (progress, or the file), then the presets as radio rows, the summary
+   line and the Export button, as on the design page's screen 9. */
+.exp-head { flex: none; display: flex; align-items: center; height: var(--target); padding: 0 4px; }
+.exp-close { flex: none; width: var(--target); height: var(--target); display: grid; place-items: center; color: var(--text-2); }
+.exp-note { margin: 0 0 10px; }
+.exp-empty { margin: 12px 0; font-size: 14px; color: var(--text-2); }
+
+.exp-job { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; background: #26262a; }
+.exp-job-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: 14px; }
+.exp-running .exp-job-head b, .exp-queued .exp-job-head b { color: var(--accent); }
+.exp-succeeded .exp-job-head b { color: var(--approved); }
+.exp-failed .exp-job-head b { color: var(--destructive); font-weight: 400; overflow-wrap: anywhere; }
+.exp-stop { flex: none; height: 32px; padding: 0 12px; border-radius: 9px; background: var(--control); font-size: 13px; font-weight: 600; }
+.exp-stop:disabled { opacity: 0.5; }
+.exp-bar { display: block; height: 4px; border-radius: 2px; background: var(--control); overflow: hidden; }
+.exp-bar i { display: block; height: 100%; background: var(--accent); transition: width 250ms; }
+.exp-hint { font-size: 12px; color: var(--text-2); }
+/* The file, 9:16 or not, fits the card's width and a third of the screen's height. */
+.exp-video { display: block; width: 100%; max-height: 34dvh; border-radius: 8px; background: var(--black); }
+.exp-file { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-2); }
+.exp-download {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--control);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.exp-presets { display: flex; flex-direction: column; gap: 6px; }
+.exp-preset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--target);
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #26262a;
+  text-align: left;
+}
+.exp-preset[aria-checked="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.exp-preset:disabled { opacity: 0.5; }
+.exp-preset b { display: block; font-size: 14px; font-weight: 600; }
+.exp-preset span span { font-size: 12px; color: var(--text-2); }
+.exp-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text-2); }
+.exp-preset[aria-checked="true"] .exp-radio { border: 5.5px solid var(--accent); }
+.exp-summary { margin: 8px 0 0; font-size: 12px; color: var(--text-2); text-align: center; }
+.exp-go { display: block; width: 100%; height: 46px; margin-top: 8px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 700; }
+.exp-go:disabled { opacity: 0.4; }
+.exp-error { margin: 8px 0 0; font-size: 13px; color: var(--destructive); overflow-wrap: anywhere; }

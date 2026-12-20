@@ -184,4 +184,12 @@ assert.match(render({ state: { status: 'loading' } }), /Loading…/);
 assert.match(render({ state: { status: 'error', message: 'project not found' } }), /Couldn&#x27;t open this project: project not found/);
 assert.match(render({ sequence: null, lanes: [] }), /no sequence to play/);
 
-console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, captions and text tools, cut buttons, review mode, keyboard, fade ramps and states passed');
+// Export (screen 9): a pill at the right of the top bar, after Review | Edit; it shows a running export's progress.
+const withExport = render({ onMode: noop, onExport: noop });
+assert.match(withExport, /<\/span><button type="button" class="editor-export">Export<\/button><\/header>/);
+assert.match(render({ onExport: noop, exportLabel: '45%' }), /<button type="button" class="editor-export" aria-label="Export, 45%">45%<\/button>/);
+assert.doesNotMatch(html, /editor-export/, 'no Export without onExport');
+const exportOpen = render({ onExport: noop, onCaptions: noop, sheet: <section className="sheet" aria-label="Export" /> });
+assert.doesNotMatch(exportOpen, /class="tl"|class="clipbar"/, 'the export sheet takes the timeline zone');
+
+console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, captions and text tools, cut buttons, review mode, the Export button, keyboard, fade ramps and states passed');

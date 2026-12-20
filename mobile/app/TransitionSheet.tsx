@@ -11,7 +11,7 @@ import { CheckIcon } from './icons.tsx';
 import {
   cutName, durationStops, formatDuration, hasDirection, maxFrames, mediaFrames, transitionName, typesFor, type Cut, type TransitionDraft,
 } from './transitions.ts';
-import { Slider } from './VolumeSheet.tsx';
+import { Slider } from './Sheet.tsx';
 
 export interface TransitionSheetProps {
   cut: Cut;
@@ -50,14 +50,14 @@ export function TransitionSheet({ cut, fps, saved, draft, laneCuts, assets, busy
   // Apply to all sets the draft at every cut; with None, it shows only when there is something to remove.
   const all = laneCuts.length > 1 && draft.type !== 'custom-shader' && (draft.type || laneCuts.some((other) => other.transition));
   return (
-    <section className="vol" aria-label={`Transition at ${title}`} aria-busy={busy}>
-      <button type="button" className="vol-grab" aria-label="Close without saving" onClick={onClose}><i /></button>
-      <header className="vol-head">
-        <button type="button" className="vol-reset" disabled={busy} onClick={() => onChange(saved)}>Reset</button>
-        <b className="vol-title">Transition · {title}</b>
-        <button type="button" className="vol-ok" aria-label="Save" disabled={busy} onClick={onApply}><CheckIcon /></button>
+    <section className="sheet" aria-label={`Transition at ${title}`} aria-busy={busy}>
+      <button type="button" className="sheet-grab" aria-label="Close without saving" onClick={onClose}><i /></button>
+      <header className="sheet-head">
+        <button type="button" className="sheet-reset" disabled={busy} onClick={() => onChange(saved)}>Reset</button>
+        <b className="sheet-title">Transition · {title}</b>
+        <button type="button" className="sheet-ok" aria-label="Save" disabled={busy} onClick={onApply}><CheckIcon /></button>
       </header>
-      <div className="vol-body">
+      <div className="sheet-body">
         <div className="trs-types" role="group" aria-label="Type">
           <Tile type={null} label="None" picked={draft.type === null} busy={busy} onPick={() => set({ type: null })} />
           {types.map((type) => (
@@ -71,12 +71,12 @@ export function TransitionSheet({ cut, fps, saved, draft, laneCuts, assets, busy
               ends={[formatDuration(stops[0]!, fps), `max ${formatDuration(max, fps)}`]} busy={busy}
               onChange={(next) => set({ durationInFrames: stops[next]! })} />
             {media !== null && stops[index]! > media && (
-              <p className="vol-note">The footage runs out past {formatDuration(media, fps)}: longer, the clips hold a still frame at the ends.</p>
+              <p className="sheet-note">The footage runs out past {formatDuration(media, fps)}: longer, the clips hold a still frame at the ends.</p>
             )}
             {hasDirection(draft.type) && (
-              <div className="vol-row">
+              <div className="sheet-row">
                 <span>Direction</span>
-                <span className="vol-seg" role="group" aria-label="Direction">
+                <span className="sheet-seg" role="group" aria-label="Direction">
                   {DIRECTIONS.map(({ value, label }) => (
                     <button key={value} type="button" aria-pressed={draft.direction === value} disabled={busy}
                       onClick={() => set({ direction: value })}>{label}</button>
@@ -84,14 +84,14 @@ export function TransitionSheet({ cut, fps, saved, draft, laneCuts, assets, busy
                 </span>
               </div>
             )}
-            <div className="vol-row">
+            <div className="sheet-row">
               <span>On</span>
-              <button type="button" role="switch" aria-checked={draft.enabled} aria-label="Transition on" className="vol-switch" disabled={busy}
+              <button type="button" role="switch" aria-checked={draft.enabled} aria-label="Transition on" className="sheet-switch" disabled={busy}
                 onClick={() => set({ enabled: !draft.enabled })}><i /></button>
             </div>
-            {!draft.enabled && <p className="vol-note">Off: the cut plays as a hard cut, and the transition stays for later.</p>}
+            {!draft.enabled && <p className="sheet-note">Off: the cut plays as a hard cut, and the transition stays for later.</p>}
           </>
-        ) : saved.type && <p className="vol-note">Saving removes this cut's transition.</p>}
+        ) : saved.type && <p className="sheet-note">Saving removes this cut's transition.</p>}
         {all && (
           <button type="button" className="trs-all" disabled={busy} onClick={onApplyAll}>
             {draft.type ? `Apply to all ${laneCuts.length} ${cut.lane.alias} cuts` : `Remove from every ${cut.lane.alias} cut`}

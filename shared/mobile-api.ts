@@ -1,6 +1,7 @@
 // The HTTP contract between the server and the phone UI in mobile/. Types only.
 // Change a shape here and both sides fail to typecheck until they agree.
-// Reads are GET routes; the one write route runs agent MCP edit tools (MobileToolCall).
+// Reads are GET routes; the edit route runs agent MCP edit tools (MobileToolCall),
+// and the export route starts the desktop's server render (MobileExportState).
 import type { ProjectDoc, TransitionDirection } from '../src/editor/types.ts';
 import type { AgentRunStatus } from '../src/persist/agentRuntimeTypes.ts';
 import type { ReviewComment } from '../src/review/reviewModel.ts';
@@ -81,6 +82,52 @@ export interface MobileAgentPending {
   changes: number;
   /** Epoch ms. */
   createdAt: number;
+}
+
+/** The phone's export presets: H.264 MP4 at the shorter side's 1080 or 720 px, at the sequence's own frame rate. */
+export type MobileExportPresetId = 'reel' | 'draft';
+
+/** GET /api/mobile/v1/projects/:id/export → what the export sheet shows.
+ *  POST it `{ preset, updatedAt }` (MobileExportRequest) to export the saved
+ *  project through the desktop's server render (POST /export/job's
+ *  `startExportJob`): 409 with the fresh `detail` when the project was saved
+ *  since the phone loaded it, 409 while the last export is still going, 422
+ *  when the renderer refuses the request. DELETE it to stop that export.
+ *  This is a preview export: the reel's master comes from clonkwork's
+ *  `occ_sync.py render`, which adds a loudness and colour pass. */
+export interface MobileExportState {
+  presets: MobileExportPreset[];
+  /** The project's latest export from the phone, while the server still has it (about an hour), or null. */
+  job: MobileExportJob | null;
+}
+export interface MobileExportPreset {
+  id: MobileExportPresetId;
+  /** The output size the server's renderer makes from this sequence's canvas. */
+  width: number;
+  height: number;
+  /** False when the renderer can't scale this canvas to the preset exactly (the export would be refused). */
+  available: boolean;
+}
+export interface MobileExportJob {
+  preset: MobileExportPresetId;
+  status: 'queued' | 'running' | 'succeeded' | 'failed';
+  /** 0..100. */
+  progress: number;
+  /** The renderer's step while running: preparing, rendering or finalizing. */
+  phase: string | null;
+  /** Epoch ms. */
+  startedAt: number;
+  /** The project's `updatedAt` when it was exported, so the sheet can say it has changed since. */
+  projectUpdatedAt: number;
+  /** The finished file, served from the editor's media uploads until the server cleans it up (about an hour):
+   *  `url` plays it, `downloadUrl` (GET /projects/:id/export/file) saves it as `name` (an attachment, which iOS saves rather than plays). */
+  file: { url: string; downloadUrl: string; name: string; width: number | null; height: number | null; sizeBytes: number | null } | null;
+  /** Why it failed or stopped. */
+  error: string | null;
+}
+export interface MobileExportRequest {
+  preset: MobileExportPresetId;
+  updatedAt: number;
 }
 
 /** GET a `waveforms` URL → the whole source's loudness peaks (the desktop's
