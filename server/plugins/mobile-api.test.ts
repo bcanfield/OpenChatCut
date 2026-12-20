@@ -129,4 +129,4 @@ assert.equal((await request('GET', '/projects/..%2Fx/thumb')).statusCode, 404);
 assert.equal((await request('POST', '/projects')).statusCode, 405);
 assert.equal((await request('GET', '/nope')).statusCode, 404);
 
-console.log('mobile-api.verify: project list, detail, sequence summary and thumbnails passed');
+console.log('mobile-api.test: project list, detail, sequence summary and thumbnails passed');

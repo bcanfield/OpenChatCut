@@ -25,4 +25,4 @@ assert.deepEqual(parseRoute(''), { name: 'projects' });
 assert.deepEqual(parseRoute('#/'), { name: 'projects' });
 assert.deepEqual(parseRoute(projectHref('5f5e-a')), { name: 'project', id: '5f5e-a' });
 
-console.log('format.verify: durations, edit times, search and routes passed');
+console.log('format.test: durations, edit times, search and routes passed');

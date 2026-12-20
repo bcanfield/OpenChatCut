@@ -6,8 +6,8 @@
 //     shared/mobile-api.ts (the HTTP contract) and npm packages.
 //   - Nothing outside mobile/ imports from mobile/.
 // Scans JS/TS (static, dynamic, export-from, require, import.meta.glob) and
-// CSS @import. Runs in `npm run lint` and `npm test`.
-//   node scripts/mobile-boundary.verify.mjs
+// CSS @import. Part of `npm test -w mobile`, which `npm run lint` runs first
+// (root `prelint`).  node mobile/check-boundary.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -140,7 +140,7 @@ assert.ok(intoMobile.every((line) => line.includes('nothing outside mobile/ may 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const paths = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' })
   .split('\n')
-  .filter((path) => SOURCE.test(path) && !path.startsWith('scripts/mobile-boundary.'));
+  .filter((path) => SOURCE.test(path) && path !== 'mobile/check-boundary.mjs');
 const files = new Map();
 for (const path of paths) {
   try {
@@ -154,4 +154,4 @@ const engine = engineClosure(files);
 assert.ok(engine.has('src/editor/TimelineComposition.tsx'), 'the engine closure must reach TimelineComposition');
 const violations = boundaryViolations(files);
 assert.deepEqual(violations, [], `mobile/ boundary broken:\n  ${violations.join('\n  ')}`);
-console.log(`mobile-boundary.verify: ${files.size} files, engine closure ${engine.size} files, no imports cross the mobile/ boundary`);
+console.log(`check-boundary: ${files.size} files, engine closure ${engine.size} files, no imports cross the mobile/ boundary`);

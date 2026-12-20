@@ -50,4 +50,4 @@ const failed = render({ state: { status: 'error', message: 'HTTP 403' } });
 assert.match(failed, /HTTP 403/);
 assert.match(failed, /Try again/);
 
-console.log('ProjectsScreen.verify: cards, search, loading, empty and error states passed');
+console.log('ProjectsScreen.test: cards, search, loading, empty and error states passed');
