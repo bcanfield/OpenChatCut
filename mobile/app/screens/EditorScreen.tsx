@@ -31,7 +31,7 @@ export interface EditorViewProps {
   state: ProjectState;
   sequence: Sequence | null;
   lanes: Lane[];
-  playback: Pick<Playback, 'frame' | 'playing' | 'seek' | 'step' | 'toggle'>;
+  playback: Playback;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   /** The player; a slot so the tests can render the view without one. */
@@ -53,8 +53,7 @@ export function EditorView({ state, sequence, lanes, playback, selectedId, onSel
         <>
           <div className="editor-preview">{preview}</div>
           <Transport sequence={sequence} playback={playback} />
-          <Timeline lanes={lanes} fps={sequence.timeline.fps} durationInFrames={sequence.durationInFrames}
-            filmstrips={state.data.filmstrips} frame={playback.frame} selectedId={selectedId}
+          <Timeline sequence={sequence} lanes={lanes} filmstrips={state.data.filmstrips} frame={playback.frame} selectedId={selectedId}
             onSeek={playback.seek} onSelect={onSelect} />
           <ClipBar lanes={lanes} fps={sequence.timeline.fps} selectedId={selectedId} onClose={() => onSelect(null)} />
         </>
@@ -63,7 +62,7 @@ export function EditorView({ state, sequence, lanes, playback, selectedId, onSel
   );
 }
 
-function Transport({ sequence, playback }: { sequence: Sequence; playback: EditorViewProps['playback'] }) {
+function Transport({ sequence, playback }: { sequence: Sequence; playback: Playback }) {
   const { fps } = sequence.timeline;
   return (
     <div className="editor-transport">

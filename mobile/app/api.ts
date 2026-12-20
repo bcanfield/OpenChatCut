@@ -6,11 +6,20 @@ export type { MobileFilmstrip, MobileProject, MobileProjectDetail };
 
 export const API = '/api/mobile/v1';
 
+/** A response the server refused; `status` is its HTTP status. */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`${API}${path}`, { signal, headers: { accept: 'application/json' } });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(body?.error ?? `HTTP ${res.status}`);
+    throw new ApiError(res.status, body?.error ?? `HTTP ${res.status}`);
   }
   return (await res.json()) as T;
 }

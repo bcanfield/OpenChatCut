@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { ProjectDoc, Timeline, TimelineItem } from '../../src/editor/types.ts';
 import {
-  filmstripStyle, findClip, formatSeconds, formatTimecode, laneCollapsed, lanesOf, pixelsPerSecond, rulerMarks, sequenceOf,
+  clampFrame, SCRUB_SETTLE_MS, ScrubSync, filmstripStyle, findClip, formatSeconds, formatTimecode, laneCollapsed, lanesOf, pixelsPerSecond, rulerMarks, sequenceOf,
 } from './timeline.ts';
 
 const item = (id: string, track: string, startFrame: number, durationInFrames: number, extra: Partial<TimelineItem> = {}): TimelineItem =>
@@ -85,4 +85,31 @@ assert.equal(filmstripStyle(strip, { srcInFrame: 12, playbackRate: 2 }, 2)?.back
 assert.equal(filmstripStyle(strip, { srcInFrame: 12, playbackRate: 2 }, 2)?.backgroundPositionX, '-12.0px');
 assert.equal(filmstripStyle(undefined, {}, 2), null);
 
-console.log('timeline.test: sequence, lanes, collapse, scale, ruler, formats and filmstrips passed');
+assert.equal(clampFrame(12.4, 420), 12);
+assert.equal(clampFrame(-5, 420), 0);
+assert.equal(clampFrame(999, 420), 419);
+
+// Scroll and playhead in step. ppf 2: frame 10 is 20 px.
+{
+  const sync = new ScrubSync();
+  // Playback moves the timeline, and the scroll event that follows is ours: no seek.
+  assert.equal(sync.follow(10, 2, 0), 20);
+  sync.placed(20);
+  assert.equal(sync.scrolled(20, 2, 420, 1), null);
+  // The browser may round what we set; reading it back still matches.
+  assert.equal(sync.follow(11, 2, 2), 22);
+  sync.placed(22.4);
+  assert.equal(sync.scrolled(22.4, 2, 420, 3), null);
+  // The user scrolls: seek to the frame under the playhead, once per frame, clamped.
+  assert.equal(sync.scrolled(60, 2, 420, 100), 30);
+  assert.equal(sync.scrolled(60.6, 2, 420, 110), null, 'same frame, no second seek');
+  assert.equal(sync.scrolled(5000, 2, 420, 120), 419);
+  // While the user scrubs, the player catching up doesn't move the timeline…
+  assert.equal(sync.follow(30, 2, 120 + SCRUB_SETTLE_MS - 1), null);
+  // …once they stop, it does again, and a later scrub to an earlier frame seeks again.
+  assert.equal(sync.follow(30, 2, 120 + SCRUB_SETTLE_MS), 60);
+  sync.placed(60);
+  assert.equal(sync.scrolled(838, 2, 420, 1000), 419);
+}
+
+console.log('timeline.test: sequence, lanes, collapse, scale, ruler, formats, filmstrips and scrub sync passed');

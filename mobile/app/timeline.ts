@@ -92,6 +92,50 @@ export function pixelsPerSecond(viewportWidth: number, durationInFrames: number,
   return Math.min(96, Math.max(16, viewportWidth / seconds));
 }
 
+/** A frame the sequence has: whole, within [0, length - 1]. */
+export function clampFrame(frame: number, durationInFrames: number): number {
+  return Math.min(durationInFrames - 1, Math.max(0, Math.round(frame)));
+}
+
+/** Until this long after the user last scrolled, playhead updates don't move the
+ *  timeline, so the player catching up with a scrub can't fight the finger. */
+export const SCRUB_SETTLE_MS = 250;
+
+/** Keeps the timeline's scroll position and the playhead in step. The timeline
+ *  reports what happened; this says where to scroll, or which frame to seek. */
+export class ScrubSync {
+  /** The scrollLeft last set or seen. */
+  private left = 0;
+  /** When the user last scrolled. */
+  private userAt = -Infinity;
+  /** The frame last seeked to, so one frame isn't seeked twice. */
+  private sent = -1;
+
+  /** The playhead moved (playback, a step, a resize): the scrollLeft to set,
+   *  or null while the user is scrubbing. Pass what the browser then set to `placed`. */
+  follow(frame: number, pxPerFrame: number, now: number): number | null {
+    if (now - this.userAt < SCRUB_SETTLE_MS) return null;
+    this.sent = -1;
+    return frame * pxPerFrame;
+  }
+
+  placed(left: number): void {
+    this.left = left;
+  }
+
+  /** A scroll event: the frame to seek, or null when the scroll was ours,
+   *  vertical, or reached no new frame. */
+  scrolled(left: number, pxPerFrame: number, durationInFrames: number, now: number): number | null {
+    if (Math.abs(left - this.left) < 0.5) return null;
+    this.left = left;
+    this.userAt = now;
+    const at = clampFrame(left / pxPerFrame, durationInFrames);
+    if (at === this.sent) return null;
+    this.sent = at;
+    return at;
+  }
+}
+
 const LABEL_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
 /** Labels sit at least this far apart. */
 const MIN_LABEL_GAP_PX = 44;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ApiError } from './api.ts';
 
 export type FetchState<T> =
   | { status: 'loading' }
@@ -9,7 +10,7 @@ export type FetchState<T> =
  * Loads with `load` whenever `key` changes, aborting the previous load. Pass
  * a `load` that only reads `key` and module values: it isn't a dependency.
  * A reload keeps showing the last data until the new data arrives, and keeps
- * it if the reload fails.
+ * it if the reload fails (a blip, the server restarting): see stateAfterError.
  */
 export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, key: unknown): FetchState<T> {
   const [state, setState] = useState<FetchState<T>>({ status: 'loading' });
@@ -19,13 +20,20 @@ export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, key: unkn
       .then((data) => setState({ status: 'ready', data, loadedAt: Date.now() }))
       .catch((error: unknown) => {
         if (abort.signal.aborted) return;
-        const message = error instanceof Error ? error.message : String(error);
-        setState((last) => (last.status === 'ready' ? last : { status: 'error', message }));
+        setState((last) => stateAfterError(last, error));
       });
     return () => abort.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is the dependency; see the doc comment.
   }, [key]);
   return state;
+}
+
+/** What a failed load leaves on screen: the last data, unless there was none
+ *  or the server says the thing is gone (404). */
+export function stateAfterError<T>(last: FetchState<T>, error: unknown): FetchState<T> {
+  const gone = error instanceof ApiError && error.status === 404;
+  if (last.status === 'ready' && !gone) return last;
+  return { status: 'error', message: error instanceof Error ? error.message : String(error) };
 }
 
 /** `useFetch` plus `reload`, which also runs whenever the tab comes back into

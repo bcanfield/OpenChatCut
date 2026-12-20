@@ -44,7 +44,7 @@ A separate app for using OpenChatCut on a phone (watch a draft, comment, make sm
 - `app/theme.css` holds the design tokens.
 - `app/Preview.tsx` is the player. `app/usePlayback.ts` turns its events into the playhead (frame, playing) and the transport's seek, step and toggle.
 - `app/timeline.ts` is the timeline as data: the sequence, lanes and clips (`lanesOf`, track aliases from the engine), lane collapsing, scale, ruler and formats. `app/Timeline.tsx` draws it with its own `Timeline.css`; later screens reuse both.
-- `useProject(id)` (`app/useProjects.ts`) loads a project's detail and refetches when the tab comes back into view. A screen that edits through MCP calls its `reload` afterwards; a reload keeps the last data on screen.
+- `useProject(id)` (`app/useProjects.ts`) loads a project's detail and refetches when the tab comes back into view. A screen that edits through MCP calls its `reload` afterwards. A reload keeps the last data on screen, and keeps it if it fails, unless the server answers 404.
 - Each screen is `app/screens/<Name>Screen.tsx` with its own `.css` file and a `.test.tsx`. A test renders the screen's pure view with `renderToStaticMarkup` and fixture data. Add it to the `test` script in `mobile/package.json`.
 - Screens never import `.css` themselves, because node verifies can't load it.
 
@@ -66,7 +66,7 @@ One screen per PR, on a branch `clonk/mobile-<screen>` off `clonk/main`. Each PR
 | # | Screen | Status | Needs from the server |
 |---|---|---|---|
 | 1 | Home: project list | Built: list, search, review chip, open | Later: version label. New, ⋯ rename, duplicate and delete go through MCP. Posters exist only for projects the desktop dashboard has rendered. |
-| 2 | Main editor (preview, transport, timeline) | Built: `EditorScreen.tsx`. Preview, timecode, ±1 frame and play, lanes under a fixed centre playhead (scroll to scrub, playback scrolls), filmstrips on video clips, past 4 lanes non-video lanes collapse to bars, tap a clip to select it (clip bar), tap elsewhere to clear | Later: pinch zoom, waveforms, a Lanes toggle, safe-zone guides, full screen, undo and redo (through MCP). Preview proxies for heavy media. |
+| 2 | Main editor (preview, transport, timeline) | Built: `EditorScreen.tsx`. Preview, timecode, ±1 frame and play, lanes under a fixed centre playhead (scroll to scrub, playback scrolls), filmstrips on video clips, past 4 lanes non-video lanes collapse to bars, tap a clip to select it (clip bar), tap elsewhere to clear | Later: the root toolbar (Media, Audio, Text, Captions, Agent: screens 4, 5, 8 and after), Export and the resolution chip (screen 9), pinch zoom, waveforms, a Lanes toggle, safe-zone guides, full screen, undo and redo (through MCP). Preview proxies for heavy media. |
 | 3 | Clip selected: edge trim | Not started | Trim, split and nudge through MCP edit tools. The edge frame from the player. Builds on screen 2's selection (`selectedId`, `findClip`) and replaces its clip bar with the clip toolbar. |
 | 4 | Tool sheet: volume | Not started | Volume, fade and duck through MCP. |
 | 5 | Captions list | Not started | Caption cues read. Text edits (text is baked into PNGs today). |

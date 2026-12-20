@@ -2,6 +2,7 @@
 // transport's commands. The player is the clock; the timeline follows it.
 import type { PlayerRef } from '@remotion/player';
 import { useCallback, useEffect, useState, type SyntheticEvent } from 'react';
+import { clampFrame } from './timeline.ts';
 
 export interface Playback {
   frame: number;
@@ -40,7 +41,7 @@ export function usePlayback(player: PlayerRef | null, durationInFrames: number):
   const seek = useCallback((target: number) => {
     if (!player) return;
     if (player.isPlaying()) player.pause();
-    player.seekTo(Math.min(durationInFrames - 1, Math.max(0, Math.round(target))));
+    player.seekTo(clampFrame(target, durationInFrames));
   }, [player, durationInFrames]);
 
   const step = useCallback((frames: number) => {
@@ -49,5 +50,6 @@ export function usePlayback(player: PlayerRef | null, durationInFrames: number):
 
   const toggle = useCallback((event?: SyntheticEvent) => player?.toggle(event), [player]);
 
-  return { frame, playing, seek, step, toggle };
+  // Clamped: a reload can shorten the cut under a paused playhead.
+  return { frame: clampFrame(frame, durationInFrames), playing, seek, step, toggle };
 }

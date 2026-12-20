@@ -135,7 +135,10 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
 
 /** A strip per video source the sequence plays, from the desktop timeline's
  *  /api/filmstrip (same URL, so the same cached image). Only local uploads
- *  whose pool asset gives the source length; other clips draw without one. */
+ *  whose pool asset gives the source length; other clips draw without one.
+ *  Approximate by design, since the strip is a visual cue: the length is the
+ *  pool's frame count (counted at the project rate when the file was imported),
+ *  and clips sharing a src share the first one's strip. */
 export function filmstripsFor(doc: ProjectDoc, timelineId: string): Record<string, MobileFilmstrip> {
   const strips: Record<string, MobileFilmstrip> = {};
   const items = doc.timelines.find((timeline) => timeline.id === timelineId)?.items ?? [];

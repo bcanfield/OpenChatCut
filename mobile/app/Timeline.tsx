@@ -1,17 +1,17 @@
 // The editor's timeline: a ruler and the lanes under a fixed centre playhead.
-// It scrolls natively; scrolling it scrubs, and playback scrolls it. Tapping a
-// clip selects it, tapping elsewhere clears the selection. Edits (trim, move)
-// are later screens' and go through MCP, not through this component.
-import { useEffect, useRef, useState } from 'react';
+// It scrolls natively; scrolling it scrubs, and playback scrolls it (ScrubSync
+// in timeline.ts decides which). Tapping a clip selects it, tapping elsewhere
+// clears the selection. Edits (trim, move) are later screens' and go through
+// MCP, not through this component.
+import { memo, useEffect, useRef, useState } from 'react';
 import type { MobileFilmstrip } from './api.ts';
 import {
-  filmstripStyle, formatSeconds, laneCollapsed, pixelsPerSecond, rulerMarks, type Lane, type LaneClip,
+  filmstripStyle, formatSeconds, laneCollapsed, pixelsPerSecond, rulerMarks, ScrubSync, type Lane, type LaneClip, type Sequence,
 } from './timeline.ts';
 
 export interface TimelineProps {
+  sequence: Sequence;
   lanes: Lane[];
-  fps: number;
-  durationInFrames: number;
   filmstrips: Record<string, MobileFilmstrip>;
   /** The playhead, from the player. */
   frame: number;
@@ -21,23 +21,16 @@ export interface TimelineProps {
   onSelect: (id: string | null) => void;
 }
 
-/** Until this long after the user last scrolled, playhead updates don't move the
- *  timeline, so the player catching up with a scrub can't fight the finger. */
-const SCRUB_SETTLE_MS = 250;
 /** Phone width, until the first measurement (and in the tests). */
 const DEFAULT_WIDTH = 390;
 
-export function Timeline({ lanes, fps, durationInFrames, filmstrips, frame, selectedId, onSeek, onSelect }: TimelineProps) {
+export function Timeline({ sequence, lanes, filmstrips, frame, selectedId, onSeek, onSelect }: TimelineProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
-  // left: the scrollLeft we last set or saw; userAt: when the user last scrolled; sent: the last frame we seeked to.
-  const sync = useRef({ left: 0, userAt: -Infinity, sent: -1 });
-
-  const pxPerSecond = pixelsPerSecond(width, durationInFrames, fps);
-  const pxPerFrame = pxPerSecond / fps;
-  const pad = width / 2;
-  const { labels, dots } = rulerMarks(durationInFrames, fps, pxPerSecond);
+  const [sync] = useState(() => new ScrubSync());
+  const { fps } = sequence.timeline;
+  const pxPerFrame = pixelsPerSecond(width, sequence.durationInFrames, fps) / fps;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -50,50 +43,65 @@ export function Timeline({ lanes, fps, durationInFrames, filmstrips, frame, sele
   // Playback, the step buttons and a resize move the timeline under the playhead.
   useEffect(() => {
     const scroller = scrollRef.current;
-    if (!scroller || performance.now() - sync.current.userAt < SCRUB_SETTLE_MS) return;
-    scroller.scrollLeft = frame * pxPerFrame;
-    sync.current.left = scroller.scrollLeft;
-    sync.current.sent = -1;
-  }, [frame, pxPerFrame]);
+    const left = sync.follow(frame, pxPerFrame, performance.now());
+    if (!scroller || left === null) return;
+    scroller.scrollLeft = left;
+    sync.placed(scroller.scrollLeft);
+  }, [sync, frame, pxPerFrame]);
 
   const onScroll = () => {
     const scroller = scrollRef.current;
-    if (!scroller || Math.abs(scroller.scrollLeft - sync.current.left) < 0.5) return; // ours, or vertical
-    sync.current.left = scroller.scrollLeft;
-    sync.current.userAt = performance.now();
-    const at = Math.min(durationInFrames - 1, Math.max(0, Math.round(scroller.scrollLeft / pxPerFrame)));
-    if (at === sync.current.sent) return;
-    sync.current.sent = at;
-    onSeek(at);
+    if (!scroller) return;
+    const at = sync.scrolled(scroller.scrollLeft, pxPerFrame, sequence.durationInFrames, performance.now());
+    if (at !== null) onSeek(at);
   };
 
   return (
     <div className="tl" ref={rootRef}>
       <div className="tl-scroll" ref={scrollRef} onScroll={onScroll} onClick={() => onSelect(null)}>
-        <div className="tl-content" style={{ width: width + durationInFrames * pxPerFrame }}>
-          <div className="tl-ruler" aria-hidden="true">
-            {labels.map(({ frame: at, text }) => <span key={at} className="tl-tick" style={{ left: pad + at * pxPerFrame }}>{text}</span>)}
-            {dots.map((at) => <i key={at} className="tl-dot" style={{ left: pad + at * pxPerFrame }} />)}
-          </div>
-          {lanes.map((lane) => {
-            const collapsed = laneCollapsed(lane, lanes.length, selectedId);
-            return (
-              <div key={lane.id} className={`tl-lane${lane.strip ? ' tl-lane-strip' : ''}${collapsed ? ' tl-lane-bar' : ''}${lane.off ? ' tl-lane-off' : ''}`}>
-                {!collapsed && <em className="tl-tag" title={lane.name}>{lane.alias}</em>}
-                {lane.clips.map((clip) => (
-                  <ClipBlock key={clip.item.id} clip={clip} left={pad + clip.item.startFrame * pxPerFrame} pxPerFrame={pxPerFrame}
-                    fps={fps} labelled={!collapsed} selected={clip.item.id === selectedId}
-                    strip={lane.strip && clip.item.src ? filmstrips[clip.item.src] : undefined} onSelect={onSelect} />
-                ))}
-              </div>
-            );
-          })}
-        </div>
+        <TimelineContent sequence={sequence} lanes={lanes} filmstrips={filmstrips} width={width} pxPerFrame={pxPerFrame}
+          selectedId={selectedId} onSelect={onSelect} />
       </div>
       <i className="tl-playhead" aria-hidden="true" />
     </div>
   );
 }
+
+/** The ruler and lanes. Memoized: during playback only the scroll position changes. */
+const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstrips, width, pxPerFrame, selectedId, onSelect }: {
+  sequence: Sequence;
+  lanes: Lane[];
+  filmstrips: Record<string, MobileFilmstrip>;
+  width: number;
+  pxPerFrame: number;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+}) {
+  const { fps } = sequence.timeline;
+  const pad = width / 2;
+  const { labels, dots } = rulerMarks(sequence.durationInFrames, fps, pxPerFrame * fps);
+  return (
+    <div className="tl-content" style={{ width: width + sequence.durationInFrames * pxPerFrame }}>
+      <div className="tl-ruler" aria-hidden="true">
+        {labels.map(({ frame: at, text }) => <span key={at} className="tl-tick" style={{ left: pad + at * pxPerFrame }}>{text}</span>)}
+        {dots.map((at) => <i key={at} className="tl-dot" style={{ left: pad + at * pxPerFrame }} />)}
+      </div>
+      {lanes.map((lane) => {
+        const collapsed = laneCollapsed(lane, lanes.length, selectedId);
+        return (
+          <div key={lane.id} className={`tl-lane${lane.strip ? ' tl-lane-strip' : ''}${collapsed ? ' tl-lane-bar' : ''}${lane.off ? ' tl-lane-off' : ''}`}>
+            {!collapsed && <em className="tl-tag" title={lane.name}>{lane.alias}</em>}
+            {lane.clips.map((clip) => (
+              <ClipBlock key={clip.item.id} clip={clip} left={pad + clip.item.startFrame * pxPerFrame} pxPerFrame={pxPerFrame}
+                fps={fps} labelled={!collapsed} selected={clip.item.id === selectedId}
+                strip={lane.strip && clip.item.src ? filmstrips[clip.item.src] : undefined} onSelect={onSelect} />
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+});
 
 function ClipBlock({ clip, left, pxPerFrame, fps, labelled, selected, strip, onSelect }: {
   clip: LaneClip;
