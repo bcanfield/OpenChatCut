@@ -1,12 +1,15 @@
 // The clip toolbar (screen 3): it replaces the root toolbar while a clip is
 // selected. ‹ clears the selection; then −1f / +1f nudge the active edge,
 // To playhead trims it there, Split cuts at the playhead, Delete removes the
-// clip. It scrolls sideways; later screens add their tools (Volume, Speed…) to it.
-import type { ReactNode } from 'react';
+// clip, on a second tap within 3 s (there is no undo yet, and a stray tap is easy). It scrolls sideways; later screens add their tools (Volume, Speed…) to it.
+import { useEffect, useState, type ReactNode } from 'react';
 import { BackIcon, DeleteIcon, SplitIcon, ToPlayheadIcon } from './icons.tsx';
 import { edgeName as nameOf, type ClipAction, type ClipActionName, type Edge } from './trim.ts';
 
-export function ClipToolbar({ name, edge, busy, actions, onAction, onClose }: {
+/** How long Delete stays armed after its first tap. */
+export const DELETE_CONFIRM_MS = 3000;
+
+export function ClipToolbar({ name, edge, busy, actions, onAction, onClose, armed: armedAtFirst = false }: {
   name: string;
   edge: Edge;
   /** An edit is in flight: every tool waits. */
@@ -14,8 +17,16 @@ export function ClipToolbar({ name, edge, busy, actions, onAction, onClose }: {
   actions: Record<ClipActionName, ClipAction | null>;
   onAction: (action: ClipAction) => void;
   onClose: () => void;
+  /** Start with Delete armed (the tests). */
+  armed?: boolean;
 }) {
   const edgeName = nameOf(edge);
+  const [armed, setArmed] = useState(armedAtFirst);
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(false), DELETE_CONFIRM_MS);
+    return () => clearTimeout(timer);
+  }, [armed]);
   const tool = (which: ClipActionName, label: ReactNode, aria: string, className = '') => {
     const action = actions[which];
     return (
@@ -34,7 +45,17 @@ export function ClipToolbar({ name, edge, busy, actions, onAction, onClose }: {
         {tool('toPlayhead', <><ToPlayheadIcon /><span>To playhead</span></>, `Trim the ${edgeName} edge to the playhead`)}
         <i className="clipbar-divider" aria-hidden="true" />
         {tool('split', <><SplitIcon /><span>Split</span></>, 'Split at the playhead')}
-        {tool('remove', <><DeleteIcon /><span>Delete</span></>, `Delete ${name}`, ' clipbar-delete')}
+        <button type="button" className={`clipbar-tool clipbar-delete${armed ? ' clipbar-armed' : ''}`}
+          aria-label={armed ? `Tap again to delete ${name}` : `Delete ${name}`} disabled={busy || !actions.remove}
+          onClick={() => {
+            if (!armed) setArmed(true);
+            else if (actions.remove) {
+              setArmed(false);
+              onAction(actions.remove);
+            }
+          }}>
+          <DeleteIcon /><span>{armed ? 'Confirm' : 'Delete'}</span>
+        </button>
       </div>
     </div>
   );

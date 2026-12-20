@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ProjectDoc, Timeline, TimelineItem, TrackFlags } from '../../../src/editor/types.ts';
 import type { MobileProjectDetail } from '../api.ts';
+import { ClipToolbar } from '../ClipToolbar.tsx';
 import { lanesOf, sequenceOf } from '../timeline.ts';
+import { clipActions } from '../trim.ts';
 import { EditorView, type EditorViewProps } from './EditorScreen.tsx';
 
 const item = (id: string, track: string, startFrame: number, durationInFrames: number, extra: Partial<TimelineItem> = {}): TimelineItem =>
@@ -95,6 +97,11 @@ assert.deepEqual(tools(shot), {
   'Delete s4_t1.mp4': true,
 });
 assert.match(shot, /<b>−1f<\/b><span>in edge<\/span>/);
+// Delete takes two taps: the first arms it (the confirm state, rendered here directly).
+assert.match(shot, /class="clipbar-tool clipbar-delete" aria-label="Delete s4_t1\.mp4"[^>]*>.*<span>Delete<\/span>/);
+const armed = renderToStaticMarkup(<ClipToolbar name="s4_t1.mp4" edge="end" busy={false} armed
+  actions={clipActions(lanes[0]!.clips[1]!.item, lanes[0]!, 'end', 50, [])} onAction={noop} onClose={noop} />);
+assert.match(armed, /class="clipbar-tool clipbar-delete clipbar-armed" aria-label="Tap again to delete s4_t1\.mp4"[^>]*>.*<span>Confirm<\/span>/);
 // While an edit is in flight every tool waits and the handles are gone.
 const busy = render({ selectedId: 'shot2', frame: 50, edit: { ...idle, busy: true } });
 assert.ok(Object.values(tools(busy)).every((enabled) => !enabled));

@@ -136,7 +136,7 @@ export function EditorView({
             </p>
           )}
           {found && (
-            <ClipToolbar name={found.clip.item.name} edge={edge} busy={edit.busy}
+            <ClipToolbar key={found.clip.item.id} name={found.clip.item.name} edge={edge} busy={edit.busy}
               actions={clipActions(found.clip.item, found.lane, edge, frame, state.data.doc.assets)}
               onAction={onAction} onClose={() => onSelect(null)} />
           )}

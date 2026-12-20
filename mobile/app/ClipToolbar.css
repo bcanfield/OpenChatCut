@@ -34,3 +34,5 @@
 .clipbar-delete { color: var(--destructive); }
 .clipbar-divider { flex: none; width: 1px; margin: 14px 4px; background: var(--control); }
 .clipbar-tools > :last-child { margin-right: 24px; }
+.clipbar-armed { background: var(--destructive); color: #fff; border-radius: 10px; }
+.clipbar-armed span { color: #fff; font-weight: 600; }
