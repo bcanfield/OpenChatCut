@@ -59,9 +59,12 @@ export type MobileToolCall =
 
 /** POST /api/mobile/v1/projects/:id/edit: the calls run in order in one MCP
  *  edit session, so they all apply or none do. `label` names the step in the
- *  editor's history. */
+ *  editor's history. `updatedAt` is the project's `updatedAt` as the phone last
+ *  saw it: if the project has been saved since, the edit is refused (409, with
+ *  the fresh `detail`), so a stale screen can't undo an edit it never saw. */
 export interface MobileEditRequest {
   calls: MobileToolCall[];
+  updatedAt: number;
   label?: string;
 }
 
@@ -70,7 +73,8 @@ export interface MobileEditResult {
   detail: MobileProjectDetail;
 }
 
-/** Every error response body. */
+/** Every error response body. A refused edit also carries the project as it now is. */
 export interface MobileApiError {
   error: string;
+  detail?: MobileProjectDetail;
 }

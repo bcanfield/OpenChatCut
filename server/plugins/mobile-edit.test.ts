@@ -22,8 +22,9 @@ assert.throws(() => parseEditRequest({ calls: [{ tool: 'toString', args: {} }] }
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item' }] }), /args object/);
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item', args: { editorProjectId: 'x' } }] }), /edit session/);
 assert.throws(() => parseEditRequest({ calls: Array(21).fill({ tool: 'split_item', args: {} }) }), MobileEditError);
-assert.deepEqual(parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], label: 7 }),
-  { calls: [{ tool: 'remove_item', args: { itemId: 'a' } }] });
+assert.throws(() => parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }] }), /updatedAt/);
+assert.deepEqual(parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3, label: 7 }),
+  { calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3 });
 
 assert.equal(mcpUrlFor({ address: '127.0.0.1', family: 'IPv4', port: 5199 })?.href, 'http://127.0.0.1:5199/api/external-mcp/mcp');
 assert.equal(mcpUrlFor({ address: '::', family: 'IPv6', port: 5199 })?.host, '127.0.0.1:5199');
@@ -83,7 +84,8 @@ async function spans(): Promise<Record<string, Span>> {
   return Object.fromEntries(doc.timelines[0].items.map((item) =>
     [item.id, [item.startFrame, item.durationInFrames, 'srcInFrame' in item ? item.srcInFrame : null]]));
 }
-const edit = (...calls: MobileToolCall[]) => runMobileEdit(endpoint, projectId, { calls, label: 'Phone edit' });
+// The revision check is the route's (mobile-api.test.ts); here updatedAt is not read.
+const edit = (...calls: MobileToolCall[]) => runMobileEdit(endpoint, projectId, { calls, updatedAt: 0, label: 'Phone edit' });
 
 /** An agent's MCP connection, as occ_sync.py makes one. */
 async function agent() {
@@ -142,16 +144,23 @@ try {
   assert.equal(after.B![0], before.B![0] - 84);
   assert.equal(after.tB![0], before.tB![0] - 84);
 
-  // The calls of one request apply together or not at all.
+  // The calls of one request apply together or not at all, also when one of them quietly changes nothing.
   before = after;
   await assert.rejects(edit(
     { tool: 'set_item_timing', args: { itemId: 'B', durationInFrames: 50, ripple: true } },
     { tool: 'remove_item', args: { itemId: 'missing' } },
   ));
+  await assert.rejects(edit(
+    { tool: 'set_item_timing', args: { itemId: 'u', durationInFrames: 8 } },
+    { tool: 'split_item', args: { itemId: 'u', atFrame: 1000 } },
+  ), /refused split_item/);
   assert.deepEqual(await spans(), before);
+  // The index's updatedAt (what the route checks) moves with every phone edit.
+  const savedAt = async () => ((await getStoredEntry('projects')).value as Array<{ updatedAt: number }>)[0]!.updatedAt;
+  const firstSave = await savedAt();
 
   // A wrong token is refused before anything runs.
-  await assert.rejects(runMobileEdit({ url, token: 'wrong' }, projectId, { calls: [{ tool: 'remove_item', args: { itemId: 'B' } }] }));
+  await assert.rejects(runMobileEdit({ url, token: 'wrong' }, projectId, { calls: [{ tool: 'remove_item', args: { itemId: 'B' } }], updatedAt: 0 }));
   assert.deepEqual(await spans(), before);
 
   // occ_sync.py's no-overwrite guarantee. While an agent has a draft open, a phone
@@ -168,6 +177,7 @@ try {
 
   // And what the agent's pull reads (read_project, in a session it then discards) is the owner's phone edit.
   await edit({ tool: 'set_item_timing', args: { itemId: 'u', durationInFrames: 12 } });
+  assert.ok(await savedAt() > firstSave, 'a phone edit is a save: updatedAt moves');
   const pull = await agent();
   const { editSessionId } = await pull.call('begin_edit_session', { approvalMode: 'auto', clientName: 'occ_sync' });
   const read = await pull.call('read_project', { view: 'timeline', editSessionId });

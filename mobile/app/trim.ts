@@ -10,6 +10,13 @@ import type { Lane, Sequence } from './timeline.ts';
 /** A clip's in edge (start) or out edge (end). */
 export type Edge = 'start' | 'end';
 
+/** "in" or "out", as labels say it. */
+export const edgeName = (edge: Edge): string => (edge === 'start' ? 'in' : 'out');
+
+/** Where an edge sits on the timeline, in frames. */
+export const edgeAt = (timing: Pick<Timing, 'startFrame' | 'durationInFrames'>, edge: Edge): number =>
+  edge === 'start' ? timing.startFrame : timing.startFrame + timing.durationInFrames;
+
 export interface Timing {
   startFrame: number;
   durationInFrames: number;
@@ -45,9 +52,7 @@ export function trimTiming(item: TimelineItem, edge: Edge, delta: number, lane: 
 
 /** How far the edge moved, in frames. */
 export function edgeDelta(item: TimelineItem, edge: Edge, timing: Timing): number {
-  return edge === 'start'
-    ? timing.startFrame - item.startFrame
-    : timing.startFrame + timing.durationInFrames - (item.startFrame + item.durationInFrames);
+  return edgeAt(timing, edge) - edgeAt(item, edge);
 }
 
 /** The set_item_timing call for a trim: trimStartFrames for the in edge (the tool
@@ -63,6 +68,11 @@ export function trimCall(item: TimelineItem, edge: Edge, timing: Timing, lane: L
 export interface ClipAction {
   call: MobileToolCall;
   label: string;
+}
+
+/** A trim as an action, named by its edge and how far it moved. */
+function trimAction(item: TimelineItem, edge: Edge, timing: Timing, lane: Lane, verb: string): ClipAction {
+  return { call: trimCall(item, edge, timing, lane), label: `${verb} ${edgeName(edge)} edge (${formatFrames(edgeDelta(item, edge, timing))})` };
 }
 
 export type ClipActionName = 'nudgeBack' | 'nudgeForward' | 'toPlayhead' | 'split' | 'remove';
@@ -82,19 +92,18 @@ export function clipActions(
   frame: number,
   assets: readonly MediaAsset[],
 ): Record<ClipActionName, ClipAction | null> {
-  const edgeName = edge === 'start' ? 'in' : 'out';
-  const trim = (delta: number, label: string): ClipAction | null => {
+  const trim = (delta: number, verb: string): ClipAction | null => {
     const timing = trimTiming(item, edge, delta, lane, assets);
-    return timing && { call: trimCall(item, edge, timing, lane), label: `${label} (${formatFrames(edgeDelta(item, edge, timing))})` };
+    return timing && trimAction(item, edge, timing, lane, verb);
   };
-  const end = item.startFrame + item.durationInFrames;
-  const toPlayhead = frame - (edge === 'start' ? item.startFrame : end);
+  const end = edgeAt(item, 'end');
+  const toPlayhead = frame - edgeAt(item, edge);
   const reaches = trimTiming(item, edge, toPlayhead, lane, assets);
   return {
-    nudgeBack: trim(-1, `Nudge ${edgeName} edge`),
-    nudgeForward: trim(1, `Nudge ${edgeName} edge`),
+    nudgeBack: trim(-1, 'Nudge'),
+    nudgeForward: trim(1, 'Nudge'),
     // Only when the edge can land on the playhead, not merely move towards it.
-    toPlayhead: reaches && edgeDelta(item, edge, reaches) === toPlayhead ? trim(toPlayhead, `Trim ${edgeName} edge to playhead`) : null,
+    toPlayhead: reaches && edgeDelta(item, edge, reaches) === toPlayhead ? trimAction(item, edge, reaches, lane, 'Trim to playhead:') : null,
     split: frame > item.startFrame && frame < end
       ? { call: { tool: 'split_item', args: { itemId: item.id, atFrame: frame } }, label: `Split ${item.name}` }
       : null,
@@ -125,4 +134,38 @@ export function edgePreview(doc: ProjectDoc, sequence: Sequence, item: TimelineI
     sequence: { timeline: solo, durationInFrames: timing.durationInFrames },
     frame: edge === 'start' ? 0 : timing.durationInFrames - 1,
   };
+}
+
+/** A trim handle being dragged, or let go and saving. */
+export interface Drag {
+  edge: Edge;
+  /** The clip as drawn: the trim so far. */
+  timing: Timing;
+  /** The playhead when the drag began; the timeline holds it, and the player returns to it. */
+  held: number;
+  saving: boolean;
+}
+
+/** One handle event (Timeline's TrimEvent) applied to the drag: the next drag
+ *  state, and the trim to send when a drag is let go somewhere new. A tap, a
+ *  lost drag or a drag let go where it began sends nothing. In a rippling
+ *  in-edge trim the drawn start moves with the finger, but the editor keeps
+ *  the start and closes up the clips after it, so the clip settles there on
+ *  release (as the desktop Trim tool does). */
+export function dragStep(
+  drag: Drag | null,
+  event: { edge: Edge; delta: number; phase: 'move' | 'end' | 'cancel' },
+  item: TimelineItem,
+  lane: Lane,
+  assets: readonly MediaAsset[],
+  playhead: number,
+): { drag: Drag | null; send: ClipAction | null } {
+  const timing = trimTiming(item, event.edge, event.delta, lane, assets);
+  if (event.phase === 'move') {
+    if (!timing && !drag) return { drag: null, send: null };
+    const own = { startFrame: item.startFrame, durationInFrames: item.durationInFrames, srcInFrame: item.srcInFrame };
+    return { drag: { edge: event.edge, timing: timing ?? own, held: drag?.held ?? playhead, saving: false }, send: null };
+  }
+  if (!drag || event.phase === 'cancel' || !timing) return { drag: null, send: null };
+  return { drag: { ...drag, timing, saving: true }, send: trimAction(item, event.edge, timing, lane, 'Trim') };
 }

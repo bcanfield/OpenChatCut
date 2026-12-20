@@ -10,7 +10,7 @@ import type { MobileFilmstrip } from './api.ts';
 import {
   filmstripStyle, formatSeconds, laneCollapsed, pixelsPerSecond, rulerMarks, ScrubSync, type Lane, type LaneClip, type Sequence,
 } from './timeline.ts';
-import type { Edge, Timing } from './trim.ts';
+import { edgeAt, type Edge, type Timing } from './trim.ts';
 
 /** A trim handle moved `delta` whole frames from where the drag began ('move'),
  *  or was let go ('end'; a tap ends with delta 0), or the drag was lost ('cancel'). */
@@ -108,26 +108,24 @@ const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstr
       </div>
       {lanes.map((lane) => {
         const collapsed = laneCollapsed(lane, lanes.length, selectedId);
+        const selected = lane.clips.find((clip) => clip.item.id === selectedId)?.item;
+        // The selected clip as drawn: its own timing, or the trim being dragged.
+        const shownSelected = selected && draft ? { ...selected, ...draft } : selected;
         return (
           <div key={lane.id} className={`tl-lane${lane.strip ? ' tl-lane-strip' : ''}${collapsed ? ' tl-lane-bar' : ''}${lane.off ? ' tl-lane-off' : ''}`}>
             {!collapsed && <em className="tl-tag" title={lane.name}>{lane.alias}</em>}
             {lane.clips.map((clip) => {
-              const selected = clip.item.id === selectedId;
-              const shown = selected && draft ? { ...clip.item, ...draft } : clip.item;
+              const shown = clip.item === selected ? shownSelected! : clip.item;
               return (
                 <ClipBlock key={clip.item.id} clip={clip} shown={shown} left={pad + shown.startFrame * pxPerFrame} pxPerFrame={pxPerFrame}
-                  fps={fps} labelled={!collapsed} selected={selected}
+                  fps={fps} labelled={!collapsed} selected={clip.item === selected}
                   strip={lane.strip && clip.item.src ? filmstrips[clip.item.src] : undefined} onSelect={onSelect} />
               );
             })}
-            {onTrim && lane.clips.filter((clip) => clip.item.id === selectedId).map((clip) => {
-              const shown = draft ? { ...clip.item, ...draft } : clip.item;
-              const left = pad + shown.startFrame * pxPerFrame;
-              return (['start', 'end'] as const).map((side) => (
-                <TrimHandle key={side} edge={side} active={side === edge} pxPerFrame={pxPerFrame} onTrim={onTrim}
-                  at={side === 'start' ? left : left + shown.durationInFrames * pxPerFrame} />
-              ));
-            })}
+            {onTrim && shownSelected && (['start', 'end'] as const).map((side) => (
+              <TrimHandle key={side} edge={side} active={side === edge} pxPerFrame={pxPerFrame} onTrim={onTrim}
+                at={pad + edgeAt(shownSelected, side) * pxPerFrame} />
+            ))}
           </div>
         );
       })}

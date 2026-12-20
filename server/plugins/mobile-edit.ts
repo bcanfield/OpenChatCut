@@ -45,8 +45,9 @@ export function parseEditRequest(body: unknown): MobileEditRequest {
     if (!args || typeof args !== 'object' || Array.isArray(args)) throw new MobileEditError(`${tool} needs an args object`);
     if ('editSessionId' in args || 'editorProjectId' in args) throw new MobileEditError('the server sets the edit session');
   }
+  if (typeof request.updatedAt !== 'number') throw new MobileEditError('updatedAt is required');
   const label = typeof request.label === 'string' ? request.label.slice(0, 120) : undefined;
-  return { calls: request.calls, ...(label ? { label } : {}) };
+  return { calls: request.calls, updatedAt: request.updatedAt, ...(label ? { label } : {}) };
 }
 
 /** The loopback URL of a listening server's MCP endpoint. */
@@ -87,18 +88,27 @@ export async function runMobileEdit(endpoint: McpEndpoint, projectId: string, re
     await call('target_project', { projectId });
     const begin = () => call('begin_edit_session', { approvalMode: 'auto', clientName: CLIENT_NAME });
     let session = await begin();
-    // A draft left by a phone edit that died midway is resumed, not started
-    // fresh; drop it so its staged calls can't apply with these.
+    // An unfinished draft is resumed, not started fresh. A phone edit that died
+    // midway left it: drop it, so its calls can't apply with these. Anyone
+    // else's is theirs to recover, so wait for it.
     if (session.resumed === true) {
+      if (session.clientName !== CLIENT_NAME) {
+        throw new MobileEditError(`${String(session.clientName)} has an unfinished edit on this project; try again once it is done.`);
+      }
       await call('discard_edit_session', { editSessionId: session.editSessionId });
       session = await begin();
     }
     editSessionId = String(session.editSessionId);
-    for (const { tool, args } of request.calls) await call(tool, { ...args, editSessionId });
     // A refused edit (a locked track, conflicting sync-lock shifts, a split
-    // outside the clip) stages nothing and the tools still answer ok.
-    const staged = await call('get_edit_session', { editSessionId });
-    if (staged.operationCount === 0) throw new MobileEditError('Nothing changed: the editor refused the edit.');
+    // outside the clip) stages nothing while the tool still answers ok, so
+    // each call must stage at least one operation.
+    let staged = 0;
+    for (const { tool, args } of request.calls) {
+      await call(tool, { ...args, editSessionId });
+      const count = Number((await call('get_edit_session', { editSessionId })).operationCount);
+      if (!(count > staged)) throw new MobileEditError(`Nothing changed: the editor refused ${tool}.`);
+      staged = count;
+    }
     const review = await call('review_edit_session', { editSessionId, ...(request.label ? { summary: request.label } : {}) });
     if (review.status !== 'applied') throw new MobileEditError(`The edit ended ${String(review.status)}.`);
     editSessionId = null;

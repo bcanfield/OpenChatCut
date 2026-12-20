@@ -12,19 +12,10 @@ import { PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '..
 import { Preview } from '../Preview.tsx';
 import { Timeline, type TrimEvent } from '../Timeline.tsx';
 import { findClip, formatTimecode, lanesOf, sequenceOf, type Lane, type Sequence } from '../timeline.ts';
-import { clipActions, edgeDelta, edgePreview, formatFrames, trimCall, trimTiming, type ClipAction, type Edge, type Timing } from '../trim.ts';
+import { clipActions, dragStep, edgeAt, edgeDelta, edgePreview, formatFrames, type ClipAction, type Drag, type Edge } from '../trim.ts';
 import { useEdit, type Edit } from '../useEdit.ts';
 import { usePlayback, type Playback } from '../usePlayback.ts';
 import { useProject, type ProjectState } from '../useProjects.ts';
-
-/** A trim handle being dragged, or let go and saving. */
-export interface Drag {
-  edge: Edge;
-  timing: Timing;
-  /** The playhead when the drag began; the timeline holds it, and the player returns to it. */
-  held: number;
-  saving: boolean;
-}
 
 export function EditorScreen({ id }: { id: string }) {
   const { state, replace } = useProject(id);
@@ -36,7 +27,7 @@ export function EditorScreen({ id }: { id: string }) {
   const sequence = useMemo(() => (detail ? sequenceOf(detail) : null), [detail]);
   const lanes = useMemo(() => (sequence ? lanesOf(sequence) : []), [sequence]);
   const playback = usePlayback(player, sequence?.durationInFrames ?? 1);
-  const edit = useEdit(id, replace);
+  const edit = useEdit(id, detail?.project.updatedAt ?? null, replace);
   const found = useMemo(() => findClip(lanes, selectedId), [lanes, selectedId]);
   // Read by the handlers below, so they stay the same functions while the playhead moves.
   const frameNow = useRef(playback.frame);
@@ -46,6 +37,7 @@ export function EditorScreen({ id }: { id: string }) {
   const edgeView = useMemo(() => detail && sequence && found && drag && !drag.saving
     ? edgePreview(detail.doc, sequence, found.clip.item, drag.timing, drag.edge)
     : null, [detail, sequence, found, drag]);
+  // The playhead to return to once the edge preview ends (the drag's `held`, kept past the drag).
   const restore = useRef<number | null>(null);
   const { seek } = playback;
   useEffect(() => {
@@ -58,25 +50,13 @@ export function EditorScreen({ id }: { id: string }) {
   }, [player, edgeView, seek]);
 
   const { run, busy } = edit;
-  const onTrim = useCallback(({ edge: side, delta, phase }: TrimEvent) => {
+  const onTrim = useCallback((event: TrimEvent) => {
     if (!found || !detail || busy) return;
-    const { item } = found.clip;
-    const timing = trimTiming(item, side, delta, found.lane, detail.doc.assets);
-    setEdge(side);
-    if (phase === 'move') {
-      if (!timing) return;
-      if (!drag) restore.current = frameNow.current;
-      setDrag({ edge: side, timing, held: drag?.held ?? frameNow.current, saving: false });
-      return;
-    }
-    // A tap (no drag) only picks the edge.
-    if (!drag || phase === 'cancel' || !timing) {
-      setDrag(null);
-      return;
-    }
-    setDrag({ ...drag, timing, saving: true });
-    run([trimCall(item, side, timing, found.lane)], `Trim ${side === 'start' ? 'in' : 'out'} edge (${formatFrames(edgeDelta(item, side, timing))})`,
-      () => setDrag(null));
+    setEdge(event.edge);
+    const next = dragStep(drag, event, found.clip.item, found.lane, detail.doc.assets, frameNow.current);
+    if (next.drag && !drag) restore.current = next.drag.held;
+    setDrag(next.drag);
+    if (next.send) run([next.send.call], next.send.label, () => setDrag(null));
   }, [found, detail, busy, drag, run]);
 
   const onAction = useCallback((action: ClipAction) => {
@@ -140,7 +120,7 @@ export function EditorView({
             {preview}
             {drag && found && !drag.saving && (
               <span className="editor-edge">
-                {drag.edge === 'start' ? 'IN' : 'OUT'} · {formatTimecode(drag.edge === 'start' ? drag.timing.startFrame : drag.timing.startFrame + drag.timing.durationInFrames, sequence.timeline.fps)}
+                {drag.edge === 'start' ? 'IN' : 'OUT'} · {formatTimecode(edgeAt(drag.timing, drag.edge), sequence.timeline.fps)}
                 {' · '}{formatFrames(edgeDelta(found.clip.item, drag.edge, drag.timing))}
               </span>
             )}

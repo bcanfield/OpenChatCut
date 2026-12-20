@@ -4,7 +4,7 @@
 // clip. It scrolls sideways; later screens add their tools (Volume, Speed…) to it.
 import type { ReactNode } from 'react';
 import { BackIcon, DeleteIcon, SplitIcon, ToPlayheadIcon } from './icons.tsx';
-import type { ClipAction, ClipActionName, Edge } from './trim.ts';
+import { edgeName as nameOf, type ClipAction, type ClipActionName, type Edge } from './trim.ts';
 
 export function ClipToolbar({ name, edge, busy, actions, onAction, onClose }: {
   name: string;
@@ -15,7 +15,7 @@ export function ClipToolbar({ name, edge, busy, actions, onAction, onClose }: {
   onAction: (action: ClipAction) => void;
   onClose: () => void;
 }) {
-  const edgeName = edge === 'start' ? 'in' : 'out';
+  const edgeName = nameOf(edge);
   const tool = (which: ClipActionName, label: ReactNode, aria: string, className = '') => {
     const action = actions[which];
     return (

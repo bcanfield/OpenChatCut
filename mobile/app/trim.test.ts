@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { MediaAsset, ProjectDoc, Timeline, TimelineItem } from '../../src/editor/types.ts';
 import { lanesOf, type Sequence } from './timeline.ts';
-import { clipActions, edgeDelta, edgePreview, formatFrames, ripples, trimCall, trimTiming } from './trim.ts';
+import { clipActions, dragStep, edgeDelta, edgePreview, formatFrames, ripples, trimCall, trimTiming, type Drag } from './trim.ts';
 
 const item = (id: string, track: string, startFrame: number, durationInFrames: number, extra: Partial<TimelineItem> = {}): TimelineItem =>
   ({ id, track, startFrame, durationInFrames, name: id, kind: 'video', ...extra });
@@ -60,7 +60,7 @@ assert.deepEqual(trimCall(t1, 'end', outTrim, text!), { tool: 'set_item_timing',
 const atTwenty = clipActions(a, v1!, 'end', 20, assets);
 assert.deepEqual(atTwenty.nudgeBack, { call: { tool: 'set_item_timing', args: { itemId: 'a', durationInFrames: 47, ripple: true } }, label: 'Nudge out edge (−1f)' });
 assert.deepEqual(atTwenty.nudgeForward?.call.args, { itemId: 'a', durationInFrames: 49, ripple: true });
-assert.deepEqual(atTwenty.toPlayhead, { call: { tool: 'set_item_timing', args: { itemId: 'a', durationInFrames: 20, ripple: true } }, label: 'Trim out edge to playhead (−28f)' });
+assert.deepEqual(atTwenty.toPlayhead, { call: { tool: 'set_item_timing', args: { itemId: 'a', durationInFrames: 20, ripple: true } }, label: 'Trim to playhead: out edge (−28f)' });
 assert.deepEqual(atTwenty.split, { call: { tool: 'split_item', args: { itemId: 'a', atFrame: 20 } }, label: 'Split a' });
 assert.deepEqual(atTwenty.remove, { call: { tool: 'remove_item', args: { itemId: 'a', ripple: true } }, label: 'Delete a' });
 const inEdge = clipActions(a, v1!, 'start', 20, assets);
@@ -95,4 +95,23 @@ assert.equal(inView.frame, 0, 'the in edge shows the first frame kept');
 assert.equal(inView.sequence.timeline.items[0]?.srcInFrame, 16);
 assert.equal(doc.timelines[0], timeline, 'the real document is not touched');
 
-console.log('trim.test: edge clamps, tool calls, toolbar actions and the edge preview passed');
+// Dragging a handle: moves draw the trim (the playhead held from the first move), letting go sends it.
+const move = (delta: number, last: Drag | null, edge: 'start' | 'end' = 'end') => dragStep(last, { edge, delta, phase: 'move' }, a, v1!, assets, 30);
+assert.deepEqual(move(0, null), { drag: null, send: null }, 'a press that has not moved draws nothing');
+const first = move(-6, null);
+assert.deepEqual(first, { drag: { edge: 'end', timing: { startFrame: 0, durationInFrames: 42 }, held: 30, saving: false }, send: null });
+const second = dragStep(first.drag, { edge: 'end', delta: -8, phase: 'move' }, a, v1!, assets, 31);
+assert.equal(second.drag?.held, 30, 'the playhead stays where the drag began');
+// Back to where it began: the clip is drawn as it is, and letting go there sends nothing.
+const back = move(0, second.drag);
+assert.deepEqual(back.drag?.timing, { startFrame: 0, durationInFrames: 48, srcInFrame: 10 });
+assert.deepEqual(dragStep(back.drag, { edge: 'end', delta: 0, phase: 'end' }, a, v1!, assets, 30), { drag: null, send: null });
+// Let go after moving: it saves, and sends the trim.
+const released = dragStep(second.drag, { edge: 'end', delta: -8, phase: 'end' }, a, v1!, assets, 30);
+assert.equal(released.drag?.saving, true);
+assert.deepEqual(released.send, { call: { tool: 'set_item_timing', args: { itemId: 'a', durationInFrames: 40, ripple: true } }, label: 'Trim out edge (−8f)' });
+// A tap (no drag) and a lost drag send nothing.
+assert.deepEqual(dragStep(null, { edge: 'start', delta: 0, phase: 'end' }, a, v1!, assets, 30), { drag: null, send: null });
+assert.deepEqual(dragStep(second.drag, { edge: 'end', delta: -8, phase: 'cancel' }, a, v1!, assets, 30), { drag: null, send: null });
+
+console.log('trim.test: edge clamps, tool calls, toolbar actions, the edge preview and dragging passed');

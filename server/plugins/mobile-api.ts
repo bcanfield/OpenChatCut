@@ -192,7 +192,10 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
   }
 }
 
-/** POST /projects/:id/edit: run the calls, then answer with the project as it now is. */
+/** POST /projects/:id/edit: run the calls on the project the phone saw, then
+ *  answer with the project as it now is. 400: a malformed request. 404: no such
+ *  project. 409: the project changed since the phone loaded it, or the editor
+ *  refused the edit; the body carries the fresh detail. */
 async function handleEdit(req: IncomingMessage, res: ServerResponse, id: string, readEntry: ReadEntry, runEdit: RunEdit): Promise<void> {
   let request: MobileEditRequest;
   try {
@@ -202,11 +205,24 @@ async function handleEdit(req: IncomingMessage, res: ServerResponse, id: string,
     sendJson(res, 400, { error: error.message });
     return;
   }
+  const refuse = async (message: string) => {
+    const detail = await getMobileProject(readEntry, id);
+    sendJson(res, detail ? 409 : 404, detail ? { error: message, detail } : { error: 'project not found' });
+  };
+  const meta = (await activeMetas(readEntry)).find((candidate) => candidate.id === id);
+  if (!meta) {
+    sendJson(res, 404, { error: 'project not found' });
+    return;
+  }
+  if (meta.updatedAt !== request.updatedAt) {
+    await refuse('The project changed since this screen loaded it. Here it is now; try again.');
+    return;
+  }
   try {
     await runEdit(id, request);
   } catch (error) {
     if (!(error instanceof MobileEditError)) throw error;
-    sendJson(res, 409, { error: error.message });
+    await refuse(error.message);
     return;
   }
   const detail = await getMobileProject(readEntry, id);

@@ -170,18 +170,25 @@ const runEdit: RunEdit = async (id, edit) => {
   ran.push([id, edit]);
   if (edit.calls[0]?.tool === 'split_item') throw new MobileEditError('Nothing changed: the editor refused the edit.');
 };
-const trimBody = JSON.stringify({ calls: [{ tool: 'set_item_timing', args: { itemId: 'c1', durationInFrames: 20, ripple: true } }], label: 'Trim' });
+const trimBody = JSON.stringify({ calls: [{ tool: 'set_item_timing', args: { itemId: 'c1', durationInFrames: 20, ripple: true } }], updatedAt: 50, label: 'Trim' });
 const edited = await request('POST', '/projects/doc/edit', trimBody, runEdit);
 assert.equal(edited.statusCode, 200);
 assert.equal(JSON.parse(String(edited.body)).detail.timelineId, 'tl_b', 'the response carries the fresh detail');
 assert.deepEqual(ran, [['doc', JSON.parse(trimBody)]]);
-const refused = await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'split_item', args: { itemId: 'c1', atFrame: 0 } }] }), runEdit);
+const refused = await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'split_item', args: { itemId: 'c1', atFrame: 0 } }], updatedAt: 50 }), runEdit);
 assert.equal(refused.statusCode, 409);
 assert.match(JSON.parse(String(refused.body)).error, /Nothing changed/);
+assert.equal(JSON.parse(String(refused.body)).detail.project.id, 'doc', 'a refusal carries the fresh project');
+// Saved since the phone loaded it: refused before anything runs, with the fresh project.
+const stale = await request('POST', '/projects/doc/edit', trimBody.replace('"updatedAt":50', '"updatedAt":49'), runEdit);
+assert.equal(stale.statusCode, 409);
+assert.match(JSON.parse(String(stale.body)).error, /changed since/);
+assert.equal(JSON.parse(String(stale.body)).detail.project.updatedAt, 50);
+assert.equal((await request('POST', '/projects/nope/edit', trimBody, runEdit)).statusCode, 404);
 const notOpen = await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'clear_timeline', args: {} }] }), runEdit);
 assert.equal(notOpen.statusCode, 400, 'only the listed MCP tools are open to the phone');
 assert.equal((await request('POST', '/projects/doc/edit', 'not json', runEdit)).statusCode, 400);
-assert.equal((await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'remove_item', args: { itemId: 'c1', editSessionId: 'x' } }] }), runEdit)).statusCode, 400,
+assert.equal((await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'remove_item', args: { itemId: 'c1', editSessionId: 'x' } }], updatedAt: 50 }), runEdit)).statusCode, 400,
   'the server owns the edit session');
 assert.equal((await request('POST', '/projects/doc/edit', '{', undefined)).statusCode, 405, 'no edit runner, no writes');
 assert.equal((await request('POST', '/projects/..%2Fx/edit', trimBody, runEdit)).statusCode, 405);
