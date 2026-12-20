@@ -24,33 +24,60 @@ assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item' }] }), /args
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item', args: { editorProjectId: 'x' } }] }), /edit session/);
 assert.throws(() => parseEditRequest({ calls: Array(21).fill({ tool: 'split_item', args: {} }) }), MobileEditError);
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }] }), /updatedAt/);
-assert.throws(() => parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'delete', trackId: 'A1' } }], updatedAt: 3 }), /update a track or add a video track/);
-assert.equal(parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'update', trackId: 'A1', json: '{}' } }], updatedAt: 3 }).calls.length, 1);
-const volumeEdit = (args: object) => parseEditRequest({ calls: [{ tool: 'edit_item', args }], updatedAt: 3 });
+const oneCall = (tool: string, args: object) => parseEditRequest({ calls: [{ tool, args }], updatedAt: 3 });
+// Tracks: mute and ducking, or a new video track; nothing else.
+assert.equal(oneCall('edit_track', { action: 'update', trackId: 'A1', json: '{"muted":true,"role":null}' }).calls.length, 1);
+assert.equal(oneCall('edit_track', { action: 'create', json: '{"trackType":"video","name":"Text"}' }).calls.length, 1);
+for (const args of [
+  { action: 'delete', trackId: 'A1' },
+  { action: 'update', trackId: 'A1', json: '{}' },
+  { action: 'update', trackId: 'A1', json: '{"locked":true}' },
+  { action: 'update', trackId: '', json: '{"muted":true}' },
+  { action: 'create', json: '{"trackType":"audio"}' },
+  { action: 'create', json: '{"trackType":"video","count":5}' },
+  { action: 'create', json: 'not json' },
+]) assert.throws(() => oneCall('edit_track', args), /mute and ducking, or to add a video track/);
+// Clips: a volume, a text height, or a new text clip.
+const volumeEdit = (args: object) => oneCall('edit_item', args);
 assert.equal(volumeEdit({ updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }] }).calls.length, 1);
+assert.equal(volumeEdit({ updates: [{ type: 'text', itemId: 'a', transform: { y: -30 } }] }).calls.length, 1);
+assert.equal(volumeEdit({ adds: [{ type: 'text', text: 'x', name: 'x', track: 'V2', fromFrame: 0, durationInFrames: 48 }] }).calls.length, 1);
 for (const args of [
   { updates: [{ type: 'audio', itemId: 'a', volume: 0.5, assetId: 'x' }] },
   { updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }], deletes: [{ type: 'audio', itemId: 'a' }] },
   { updates: [] },
-  { adds: [{ type: 'text', text: 'x' }] },
-  { adds: [{ type: 'text', text: 'x' }] },
-  { adds: [{ type: 'video', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
+  { updates: [{ type: 'image', itemId: 'a', volume: 0.5 }] },
+  { updates: [{ type: 'audio', itemId: '', volume: 0.5 }] },
+  { updates: [{ type: 'video', itemId: 'a', transform: { y: 5 } }] },
   { updates: [{ type: 'text', itemId: 'a', transform: { x: 5 } }] },
+  { adds: [{ type: 'text', text: 'x' }] },
+  { adds: [{ type: 'text', text: ' ', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
+  { adds: [{ type: 'video', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
   { updates: [{ type: 'text', itemId: 'a', transform: { y: 5 } }], adds: [{ type: 'text', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
 ]) assert.throws(() => volumeEdit(args), /clip volume, text height and new text only/);
-// Screen 5: a text clip's height, a new text clip, its words and style, a text track, a caption's words.
-assert.equal(volumeEdit({ updates: [{ type: 'text', itemId: 'a', transform: { y: -30 } }] }).calls.length, 1);
-assert.equal(volumeEdit({ adds: [{ type: 'text', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 48 }] }).calls.length, 1);
-const oneCall = (tool: string, args: object) => parseEditRequest({ calls: [{ tool, args }], updatedAt: 3 });
-assert.equal(oneCall('update_item_props', { itemId: 'a', props: { text: 'Hi', fontSize: 64, bgEnabled: true } }).calls.length, 1);
-assert.throws(() => oneCall('update_item_props', { itemId: 'a', props: { text: { nested: 1 } } }), /plain values/);
-assert.throws(() => oneCall('update_item_props', { itemId: 'a', props: {}, extra: 1 }), /plain values/);
-assert.equal(oneCall('edit_track', { action: 'create', json: '{"trackType":"video","name":"Text"}' }).calls.length, 1);
-for (const json of ['{"trackType":"audio"}', '{"trackType":"video","count":5}', 'not json']) {
-  assert.throws(() => oneCall('edit_track', { action: 'create', json }), /add a video track/);
-}
-assert.equal(oneCall('edit_captions', { action: 'display_text', captionTrackId: 'C1', json: '{}' }).calls.length, 1);
-assert.throws(() => oneCall('edit_captions', { action: 'style', json: '{}' }), /display_text only/);
+// Props: a clip's words (a string in a words key) and its preset's style fields.
+assert.equal(oneCall('update_item_props', { itemId: 'a', props: { text: 'Hi', fontSize: 64, fontWeight: 700, bgEnabled: true } }).calls.length, 1);
+assert.equal(oneCall('update_item_props', { itemId: 'a', props: { title: 'Hi' } }).calls.length, 1);
+for (const args of [
+  { itemId: 'a', props: { text: { nested: 1 } } },
+  { itemId: 'a', props: {} },
+  { itemId: 'a', props: { text: 'x' }, extra: 1 },
+  { itemId: 'a', props: { code: 'evil()' } },
+  { itemId: 'a', props: { fontSize: '64' } },
+  { itemId: '', props: { text: 'x' } },
+]) assert.throws(() => oneCall('update_item_props', args), /words and text style only/);
+// Captions: word overrides only, each naming its word.
+const words = (overrides: unknown) => ({ action: 'display_text', captionTrackId: 'C1', json: JSON.stringify({ overrides }) });
+assert.equal(oneCall('edit_captions', words([{ wordRef: 'r', text: 'x', hidden: false, forcePageBreak: true }, { wordIndex: 2, hidden: true }])).calls.length, 1);
+for (const args of [
+  { action: 'style', json: '{}' },
+  { action: 'display_text', captionTrackId: 'C1', json: '{"clearOverrides":true}' },
+  words([]),
+  words([{ text: 'x' }]),
+  words([{ wordRef: 'r', clear: true }]),
+  words([{ wordIndex: -1, text: 'x' }]),
+  { ...words([{ wordRef: 'r', text: 'x' }]), trackId: 'A1' },
+]) assert.throws(() => oneCall('edit_captions', args), /display_text word overrides only/);
 assert.deepEqual(parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3, label: 7 }),
   { calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3 });
 
@@ -275,6 +302,9 @@ try {
   const later = withLane.items.find((entry) => (entry.props as { text?: string } | undefined)?.text === 'Later')!;
   assert.ok(later.track !== v2 && later.track !== withLane.items.find((entry) => entry.id === 'B')!.track, 'on the new lane');
   assert.deepEqual([withLane.tracks[later.track]!.kind, withLane.tracks[later.track]!.name], ['video', 'Text']);
+  // It is the top video lane, so V3 (the alias captions.ts addText names it by) is this lane.
+  const videoLanes = withLane.trackOrder.filter((id) => withLane.tracks[id]!.kind === 'video');
+  assert.deepEqual([videoLanes.length, videoLanes[0]], [3, later.track]);
 
   // A caption cue's words, as captions.ts cueEdit sends them: the first word holds the line, the rest hide,
   // the next cue's first word keeps its page. The transcript (here the track's own words) is left alone.

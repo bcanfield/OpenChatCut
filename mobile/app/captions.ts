@@ -46,6 +46,17 @@ export type Row = TextRow | CueRow;
 /** A clip with words to edit: a text clip, or a motion graphic with a text field (as the desktop's on-canvas editor finds them). */
 export const hasWords = (item: TimelineItem): boolean => !!previewTextEditFields(item)?.textKey;
 
+/** A page's word as display_text names it: by its stable ref, else (single-stream
+ *  pages, which carry each word's source index beside its ref) by index; null when neither. */
+function targetAt(page: { wordRefs: string[]; srcIdxs: number[] }, position: number): WordTarget | null {
+  const ref = page.wordRefs[position];
+  if (ref) return { wordRef: ref };
+  return page.srcIdxs.length === page.wordRefs.length && position < page.srcIdxs.length ? { wordIndex: page.srcIdxs[position]! } : null;
+}
+
+/** A history step's name: what changed, and the words, kept short. */
+const label = (what: string, words: string): string => `${what} · ${words}`.slice(0, 80);
+
 /** Every text and caption row of the timeline, in time order. */
 export function textRows(timeline: Timeline): Row[] {
   const { fps } = timeline;
@@ -63,12 +74,9 @@ export function textRows(timeline: Timeline): Row[] {
     const pages = buildCaptionPages(captions, timeline.items, fps);
     const where = `Caption · ${trackAlias(timeline, track)}`;
     return pages.map((page, index) => {
-      // Single-stream pages carry each word's source index beside its ref; lanes carry refs only.
-      const targets = page.wordRefs.map((ref, position): WordTarget | null => ref ? { wordRef: ref }
-        : page.srcIdxs.length === page.wordRefs.length ? { wordIndex: page.srcIdxs[position]! } : null);
+      const targets = page.wordRefs.map((_, position) => targetAt(page, position));
       const next = pages.slice(index + 1).find((later) => later.laneId === page.laneId);
-      const nextTarget = next ? (next.wordRefs[0] ? { wordRef: next.wordRefs[0] }
-        : next.srcIdxs.length ? { wordIndex: next.srcIdxs[0]! } : null) : null;
+      const nextTarget = next ? targetAt(next, 0) : null;
       return {
         kind: 'cue', id: `${track}:${page.id}`, captionTrackId: track, where,
         text: joinCaptionWords(page.page.words),
@@ -108,11 +116,13 @@ export function tapRow(ui: CaptionsUi, row: Row): { ui: CaptionsUi; seek: number
   return { ui: row.words.length ? { ...ui, editing: row.id } : ui, seek: null };
 }
 
-/** The edit that gives a cue new words, or null when nothing changes. As the
- *  desktop's cue editor does it (src/captions/captionCues.ts cueTextPatch): the
- *  first word shows the whole new line and starts a page, the rest are hidden,
- *  and the next cue's first word starts a page too, so the cues around it keep
- *  their words. Clearing the line hides every word. */
+/** The edit that gives a cue new words, or null when nothing changes. Adapted
+ *  from the desktop's cue editor (src/captions/captionCues.ts cueTextPatch,
+ *  outside the engine, so not importable here), sent as display_text overrides:
+ *  the first word shows the whole new line and starts a page, the rest are
+ *  hidden, and the next cue's first word starts a page too, so the cues around
+ *  it keep their words. Unlike the desktop, "next" is the next cue on the same
+ *  lane of a multi-lane track. Clearing the line hides every word. */
 export function cueEdit(row: CueRow, text: string): { call: MobileToolCall; label: string } | null {
   const line = text.trim();
   if (!row.words.length || line === row.text) return null;
@@ -123,7 +133,7 @@ export function cueEdit(row: CueRow, text: string): { call: MobileToolCall; labe
     : row.words.map((word) => ({ ...word, hidden: true }));
   return {
     call: { tool: 'edit_captions', args: { action: 'display_text', captionTrackId: row.captionTrackId, json: JSON.stringify({ overrides }) } },
-    label: `Caption · ${line || 'cleared'}`.slice(0, 80),
+    label: label('Caption', line || 'cleared'),
   };
 }
 
@@ -154,7 +164,7 @@ export interface TextDraft {
 export function textDraftOf(row: TextRow): TextDraft {
   const { item } = row;
   const props = item.props ?? {};
-  // TextLayer's defaults for fields never set.
+  // TextLayer's defaults for fields never set (src/editor/TimelineGraphicLayers.tsx: fontWeight 700, fontSize 96, no box).
   const look = { fontSize: props.fontSize ?? 96, fontWeight: props.fontWeight ?? 700, bgEnabled: !!props.bgEnabled };
   const style = item.kind !== 'text' ? null : (Object.keys(TEXT_STYLES) as TextStyle[])
     .find((name) => Object.entries(TEXT_STYLES[name]).every(([key, value]) => look[key as keyof typeof look] === value)) ?? null;
@@ -214,7 +224,7 @@ export function textSave(row: TextRow, saved: TextDraft, draft: TextDraft): { ca
   }
   if (change.inDelta) calls.push({ tool: 'set_item_timing', args: { itemId: item.id, trimStartFrames: change.inDelta } });
   if (change.duration !== null) calls.push({ tool: 'set_item_timing', args: { itemId: item.id, durationInFrames: change.duration } });
-  return calls.length ? { calls, label: `Text · ${draft.text || item.name}`.slice(0, 80) } : null;
+  return calls.length ? { calls, label: label('Text', draft.text || item.name) } : null;
 }
 
 /** The sequence with the draft applied to the clip, for the player to show before it's saved. */
@@ -239,6 +249,10 @@ export function textPreview(doc: ProjectDoc, sequence: Sequence, row: TextRow, s
   };
 }
 
+/** Where the player goes when a clip's words open from its toolbar: its start, unless the playhead is already on it (null). */
+export const seekInto = (item: Pick<TimelineItem, 'startFrame' | 'durationInFrames'>, frame: number): number | null =>
+  frame >= item.startFrame && frame < item.startFrame + item.durationInFrames ? null : item.startFrame;
+
 /** A new text clip's length. */
 export const NEW_TEXT_SECONDS = 2;
 
@@ -255,8 +269,8 @@ export function addText(timeline: Timeline, lanes: readonly Lane[], frame: numbe
     && lane.clips.every(({ item }) => item.startFrame >= end || item.startFrame + item.durationInFrames <= frame));
   const add = (track: string): MobileToolCall =>
     ({ tool: 'edit_item', args: { adds: [{ type: 'text', text: line, name: line.slice(0, 40), track, fromFrame: frame, durationInFrames }] } });
-  const label = `Add text · ${line}`.slice(0, 80);
-  return free
-    ? { calls: [add(free.id)], label }
-    : { calls: [{ tool: 'edit_track', args: { action: 'create', json: JSON.stringify({ trackType: 'video', name: 'Text' }) } }, add(`V${video.length + 1}`)], label };
+    return free
+    ? { calls: [add(free.id)], label: label('Add text', line) }
+    : { calls: [{ tool: 'edit_track', args: { action: 'create', json: JSON.stringify({ trackType: 'video', name: 'Text' }) } }, add(`V${video.length + 1}`)],
+      label: label('Add text', line) };
 }

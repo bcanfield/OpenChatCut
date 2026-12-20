@@ -12,7 +12,7 @@
 import type { PlayerRef } from '@remotion/player';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  addText, cueEdit, hasWords, openCaptions, tapRow, textDraftOf, textPreview, textRows, textSave, type CaptionsUi, type CueRow, type Row,
+  addText, cueEdit, hasWords, openCaptions, seekInto, tapRow, textDraftOf, textPreview, textRows, textSave, type CaptionsUi, type CueRow, type Row,
   type TextDraft, type TextRow,
 } from '../captions.ts';
 import { CaptionsSheet, TextEditor } from '../CaptionsSheet.tsx';
@@ -146,8 +146,8 @@ export function EditorScreen({ id }: { id: string }) {
       onText={() => {
         if (!item) return;
         setCaptions(openCaptions(item.id));
-        // So the preview shows the words being edited.
-        if (frameNow.current < item.startFrame || frameNow.current >= item.startFrame + item.durationInFrames) seek(item.startFrame);
+        const to = seekInto(item, frameNow.current); // so the preview shows the words being edited
+        if (to !== null) seek(to);
       }}
       keyboard={keyboard}
       sheet={found && item && sequence && saved && draft ? (

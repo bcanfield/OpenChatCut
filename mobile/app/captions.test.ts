@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { ProjectDoc, Timeline, TimelineItem } from '../../src/editor/types.ts';
 import {
-  addText, cueEdit, edgeToFrame, hasWords, openCaptions, placementOf, retime, rowAt, tapRow, textDraftOf, textPreview, textRows, textSave,
+  addText, cueEdit, edgeToFrame, hasWords, openCaptions, placementOf, seekInto, retime, rowAt, tapRow, textDraftOf, textPreview, textRows, textSave,
   type CueRow, type TextRow,
 } from './captions.ts';
 import { lanesOf, sequenceOf, type Sequence } from './timeline.ts';
@@ -135,6 +135,11 @@ assert.deepEqual(textSave(lower, textDraftOf(lower), { ...textDraftOf(lower), te
 const shown = textPreview(doc, sequence, title, saved, draft).sequence.timeline.items.find((candidate) => candidate.id === 'title')!;
 assert.deepEqual([shown.startFrame, shown.durationInFrames, shown.transform?.y, shown.props], [6, 40, -30,
   { text: 'Ohio, 1890', fontSize: 96, fontWeight: 700, bgEnabled: false }]);
+
+// The Text tool seeks into its clip unless the playhead is on it already.
+assert.equal(seekInto(title.item, 10), null);
+assert.equal(seekInto(lower.item, 10), 46);
+assert.equal(seekInto(lower.item, 95), 46, 'its end is past it');
 
 // New text: 2 s at the playhead, on the first text lane with room, else on a new lane on top (the next V alias).
 assert.deepEqual(addText(timeline, lanes, 100, ' Later that day '), {
