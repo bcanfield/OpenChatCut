@@ -22,3 +22,7 @@ export const DeleteIcon = () => <Icon><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-1
 export const ToPlayheadIcon = () => <Icon><path d="M14 3v18" /><path d="M4 8h6v8H4" /></Icon>;
 export const CheckIcon = () => <Icon><path d="M5 12.5l4.5 4.5L19 7" strokeWidth="2.4" /></Icon>;
 export const VolumeIcon = () => <Icon><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" /></Icon>;
+/** Captions: a line of text in a frame. */
+export const CaptionsIcon = () => <Icon><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M7 15h6M15 15h2M7 11h2M11 11h6" /></Icon>;
+/** Text: a T. */
+export const TextIcon = () => <Icon><path d="M5 6V4h14v2M12 4v16M9 20h6" /></Icon>;

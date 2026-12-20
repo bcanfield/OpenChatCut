@@ -18,6 +18,8 @@ const EDIT_TOOLS: Record<MobileToolCall['tool'], true> = {
   remove_item: true,
   edit_item: true,
   edit_track: true,
+  update_item_props: true,
+  edit_captions: true,
 };
 
 const CLIENT_NAME = 'openchatcut-mobile';
@@ -46,23 +48,48 @@ export function parseEditRequest(body: unknown): MobileEditRequest {
     }
     if (!args || typeof args !== 'object' || Array.isArray(args)) throw new MobileEditError(`${tool} needs an args object`);
     if ('editSessionId' in args || 'editorProjectId' in args) throw new MobileEditError('the server sets the edit session');
-    // Tracks are only updated (mute, ducking) from the phone, never created, deleted or reordered.
-    if (tool === 'edit_track' && (args as { action?: unknown }).action !== 'update') throw new MobileEditError('edit_track is open to the phone for update only');
-    // And clips only get a volume: no adds, deletes, swaps or other fields.
-    if (tool === 'edit_item' && !volumeOnly(args)) throw new MobileEditError('edit_item is open to the phone for clip volume only');
+    const refusal = ARG_CHECKS[tool as keyof typeof ARG_CHECKS]?.(args as Record<string, unknown>);
+    if (refusal) throw new MobileEditError(refusal);
   }
   if (typeof request.updatedAt !== 'number') throw new MobileEditError('updatedAt is required');
   const label = typeof request.label === 'string' ? request.label.slice(0, 120) : undefined;
   return { calls: request.calls, updatedAt: request.updatedAt, ...(label ? { label } : {}) };
 }
 
-/** edit_item args holding only `updates` of { type, itemId, volume }. */
-function volumeOnly(args: object): boolean {
-  const { updates, ...rest } = args as { updates?: unknown };
-  return Object.keys(rest).length === 0 && Array.isArray(updates) && updates.length > 0
-    && updates.every((update) => !!update && typeof update === 'object'
-      && Object.keys(update).every((key) => key === 'type' || key === 'itemId' || key === 'volume'));
-}
+type Args = Record<string, unknown>;
+const isObject = (value: unknown): value is Args => !!value && typeof value === 'object' && !Array.isArray(value);
+/** `value` is an object holding no keys but `allowed`. */
+const only = (value: unknown, ...allowed: string[]): value is Args =>
+  isObject(value) && Object.keys(value).every((key) => allowed.includes(key));
+/** A non-empty list whose every entry passes `check`. */
+const listOf = (value: unknown, check: (entry: unknown) => boolean): boolean =>
+  Array.isArray(value) && value.length > 0 && value.every(check);
+const jsonOf = (value: unknown): unknown => {
+  try { return typeof value === 'string' ? JSON.parse(value) : undefined; } catch { return undefined; }
+};
+
+/** Each multi-purpose tool, narrowed to what the phone's screens send (MobileToolCall); a refusal says why. */
+const ARG_CHECKS: Partial<Record<MobileToolCall['tool'], (args: Args) => string | null>> = {
+  // A clip's volume or height, or a new text clip: no deletes, swaps or other fields.
+  edit_item: (args) => {
+    const updates = only(args, 'updates') && listOf(args.updates, (update) =>
+      (only(update, 'type', 'itemId', 'volume') && typeof update.volume === 'number')
+      || (only(update, 'type', 'itemId', 'transform') && only(update.transform, 'y') && typeof update.transform.y === 'number'));
+    const adds = only(args, 'adds') && listOf(args.adds, (add) =>
+      only(add, 'type', 'text', 'name', 'track', 'fromFrame', 'durationInFrames') && add.type === 'text' && typeof add.text === 'string'
+      && typeof add.track === 'string' && typeof add.fromFrame === 'number' && typeof add.durationInFrames === 'number');
+    return updates || adds ? null : 'edit_item is open to the phone for clip volume, text height and new text only';
+  },
+  update_item_props: (args) => only(args, 'itemId', 'props') && isObject(args.props)
+    && Object.values(args.props).every((value) => ['string', 'number', 'boolean'].includes(typeof value))
+    ? null : 'update_item_props takes an itemId and props of plain values',
+  // Tracks are updated (mute, ducking) or a text track added, never deleted or reordered.
+  edit_track: (args) => args.action === 'update'
+    || (args.action === 'create' && only(jsonOf(args.json), 'trackType', 'name') && (jsonOf(args.json) as Args).trackType === 'video')
+    ? null : 'edit_track is open to the phone to update a track or add a video track',
+  // Caption words only: display overrides, never the style, sources or language.
+  edit_captions: (args) => args.action === 'display_text' ? null : 'edit_captions is open to the phone for display_text only',
+};
 
 /** The loopback URL of a listening server's MCP endpoint. */
 export function mcpUrlFor(address: AddressInfo | string | null | undefined): URL | null {
@@ -81,8 +108,9 @@ interface ToolResult {
 /** A tool's result, or a MobileEditError with its message when the tool failed. */
 function resultOf(name: string, result: ToolResult): Record<string, unknown> {
   const body = result.structuredContent ?? {};
-  if (result.isError || (typeof body.error === 'string' && body.ok !== true)) {
-    const message = body.message ?? body.error ?? 'failed';
+  // Some tools answer ok: false with a list of errors (edit_captions display_text, for a stale word).
+  if (result.isError || body.ok === false || (typeof body.error === 'string' && body.ok !== true)) {
+    const message = body.message ?? body.error ?? (Array.isArray(body.errors) ? body.errors.join('; ') : 'failed');
     throw new MobileEditError(`${name}: ${String(message)}`);
   }
   return body;

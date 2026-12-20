@@ -7,7 +7,7 @@
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   overflow: hidden;
 }
-.editor > :not(.tl, .vol) { flex: none; } /* the timeline (Timeline.css), or a tool sheet over it, takes the rest */
+.editor > :not(.tl, .vol, .cap) { flex: none; } /* the timeline (Timeline.css), or a tool sheet over it, takes the rest */
 
 .editor-top { display: flex; align-items: center; height: 44px; padding: 0 4px; }
 .editor-back { width: var(--target); height: var(--target); display: grid; place-items: center; }
@@ -15,6 +15,8 @@
 .editor-note { margin: 24px 16px; color: var(--text-2); font-size: 13.5px; text-align: center; }
 
 .editor-preview { position: relative; height: 42%; min-height: 160px; background: var(--black); }
+/* The keyboard is open (useKeyboard.ts): the preview shrinks to a strip so the sheet's line stays above the keys. */
+.editor-kb .editor-preview { height: 24%; min-height: 80px; }
 
 .editor-transport { display: flex; align-items: center; height: 44px; padding: 0 8px; }
 .editor-timecode, .editor-transport-end { flex: 1 1 0; min-width: 0; }

@@ -69,8 +69,19 @@ export type MobileToolCall =
   } }
   /** Clip volume, 0..2 linear (1 = 0 dB); a clip with a volume curve has the whole curve scaled. */
   | { tool: 'edit_item'; args: { updates: Array<{ type: 'audio' | 'video'; itemId: string; volume: number }> } }
+  /** A text or motion-graphic clip's height on the canvas: transform.y, in % of the canvas height (0 = centred). */
+  | { tool: 'edit_item'; args: { updates: Array<{ type: 'text' | 'motion-graphic'; itemId: string; transform: { y: number } }> } }
+  /** A new text clip on a video track (a stable id or a Vn alias), named for the timeline. */
+  | { tool: 'edit_item'; args: { adds: Array<{ type: 'text'; text: string; name: string; track: string; fromFrame: number; durationInFrames: number }> } }
+  /** A text clip's words and style fields (merged into its props). */
+  | { tool: 'update_item_props'; args: { itemId: string; props: Record<string, string | number | boolean> } }
   /** A track's mute and ducking role: `json` is the JSON of { muted?, role?, audioRouting? } (TrackUpdate). */
   | { tool: 'edit_track'; args: { action: 'update'; trackId: string; json: string } }
+  /** A new video track for text, on top: `json` is the JSON of { trackType: 'video', name? }. */
+  | { tool: 'edit_track'; args: { action: 'create'; json: string } }
+  /** A caption cue's words: `json` is the JSON of { overrides: [{ wordRef | wordIndex, text?, hidden?, forcePageBreak? }] },
+   *  display overrides that leave the transcript alone. */
+  | { tool: 'edit_captions'; args: { action: 'display_text'; captionTrackId: string; json: string } }
   | { tool: 'split_item'; args: { itemId: string; atFrame: number } }
   | { tool: 'remove_item'; args: { itemId: string; ripple?: boolean } };
 

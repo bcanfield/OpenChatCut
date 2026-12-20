@@ -8,7 +8,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "build": "tsc -p tsconfig.json && vite build",
-    "test": "node check-boundary.mjs && tsx ../server/plugins/mobile-api.test.ts && tsx ../server/plugins/mobile-edit.test.ts && tsx --tsconfig tsconfig.json app/format.test.ts && tsx --tsconfig tsconfig.json app/timeline.test.ts && tsx --tsconfig tsconfig.json app/trim.test.ts && tsx --tsconfig tsconfig.json app/volume.test.ts && tsx --tsconfig tsconfig.json app/useFetch.test.ts && tsx --tsconfig tsconfig.json app/screens/ProjectsScreen.test.tsx && tsx --tsconfig tsconfig.json app/screens/EditorScreen.test.tsx && tsx --tsconfig tsconfig.json app/VolumeSheet.test.tsx"
+    "test": "node check-boundary.mjs && tsx ../server/plugins/mobile-api.test.ts && tsx ../server/plugins/mobile-edit.test.ts && tsx --tsconfig tsconfig.json app/format.test.ts && tsx --tsconfig tsconfig.json app/timeline.test.ts && tsx --tsconfig tsconfig.json app/trim.test.ts && tsx --tsconfig tsconfig.json app/volume.test.ts && tsx --tsconfig tsconfig.json app/useFetch.test.ts && tsx --tsconfig tsconfig.json app/screens/ProjectsScreen.test.tsx && tsx --tsconfig tsconfig.json app/screens/EditorScreen.test.tsx && tsx --tsconfig tsconfig.json app/VolumeSheet.test.tsx && tsx --tsconfig tsconfig.json app/captions.test.ts && tsx --tsconfig tsconfig.json app/CaptionsSheet.test.tsx"
   },
   "dependencies": {
     "@remotion/player": "4.0.542",
