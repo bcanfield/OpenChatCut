@@ -1,0 +1,80 @@
+/* The captions sheet and its text editor (CaptionsSheet.tsx): they take the
+   timeline zone under the transport, as on the design page's screen 5. A
+   header, a line to add text, then the transcript list, which scrolls. */
+.cap {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  border-radius: 14px 14px 0 0;
+}
+.cap-grab { flex: none; height: 18px; display: grid; place-items: center; }
+.cap-grab i { width: 36px; height: 5px; border-radius: 3px; background: #48484a; }
+.cap-head { flex: none; display: flex; align-items: center; height: var(--target); padding: 0 4px; }
+.cap-side { flex: none; min-width: 56px; height: var(--target); display: grid; place-items: center; }
+.cap-done, .cap-ok { color: var(--accent); font-weight: 600; }
+.cap-head button:disabled { opacity: 0.35; }
+.cap-title { flex: 1; min-width: 0; text-align: center; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cap-add { flex: none; display: flex; gap: 8px; padding: 4px 12px 8px; }
+.cap-add input, .cap-edit textarea, .cap-words {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16 px keeps iOS Safari from zooming in on focus */
+}
+.cap-add input:focus, .cap-edit textarea:focus, .cap-words:focus { outline: none; border-color: var(--accent); }
+.cap-add button, .cap-edit-actions button { flex: none; height: 38px; padding: 0 14px; border-radius: 10px; background: var(--control); font-weight: 600; }
+.cap-add button:disabled { opacity: 0.35; }
+
+.cap-list { flex: 1; min-height: 0; margin: 0; padding: 0 0 16px; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.cap-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  padding: 9px 16px;
+  text-align: left;
+  border-left: 3px solid transparent;
+}
+.cap-row .cap-time { grid-row: span 2; padding-top: 2px; }
+.cap-time { font-size: 11.5px; color: var(--text-2); white-space: nowrap; }
+.cap-text { font-size: 15px; overflow-wrap: anywhere; }
+.cap-where { font-size: 11.5px; color: var(--text-2); }
+/* Under the playhead: the caption colour; picked by a tap: the accent. */
+.cap-now { background: rgba(141, 109, 69, 0.22); border-left-color: var(--caption); }
+.cap-row[aria-pressed="true"] { border-left-color: var(--accent); }
+.cap-row[aria-pressed="true"] .cap-where { color: var(--accent); }
+
+.cap-edit { display: flex; flex-direction: column; gap: 6px; padding: 9px 16px; border-left: 3px solid var(--accent); background: var(--control); }
+.cap-edit textarea { background: var(--base); resize: none; }
+.cap-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.cap-edit-actions button { background: var(--base); }
+.cap-edit-actions .cap-save { background: var(--accent); color: var(--accent-ink); }
+.cap-edit-actions button:disabled { opacity: 0.5; }
+
+.cap-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; display: flex; flex-direction: column; }
+.cap-words { flex: none; resize: none; }
+.cap-h { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.cap-timing { display: flex; align-items: center; gap: 6px; min-height: var(--target); }
+.cap-timing-name { flex: 1; min-width: 0; font-size: 14px; color: var(--text-2); white-space: nowrap; }
+.cap-timing-name b { color: var(--text); font-weight: 600; }
+.cap-timing button { flex: none; height: 36px; padding: 0 10px; border-radius: 9px; background: var(--control); font-size: 13px; font-weight: 600; }
+.cap-timing button:disabled { opacity: 0.35; }
+.cap-seg { align-self: flex-start; display: flex; padding: 2px; border-radius: 9px; background: var(--control); }
+.cap-seg button { height: 34px; padding: 0 14px; border-radius: 7px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.cap-seg button[aria-pressed="true"] { background: #636366; color: var(--text); font-weight: 600; }
+.cap-seg button:disabled { opacity: 0.5; }
+.cap-note { margin: 6px 16px 0; font-size: 12px; color: var(--text-2); }
+.cap-body .cap-note { margin: 6px 0 0; }
+@media (max-width: 359px) {
+  .cap-row { padding: 8px 12px; column-gap: 8px; }
+  .cap-timing button { padding: 0 7px; }
+  .cap-seg button { padding: 0 10px; }
+}

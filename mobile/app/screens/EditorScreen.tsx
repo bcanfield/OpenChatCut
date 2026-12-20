@@ -1,22 +1,30 @@
-// Screens 2 to 4, the main editor: top bar, the preview (the export's own
+// Screens 2 to 5, the main editor: top bar, the preview (the export's own
 // frames), the transport, and the timeline under a fixed centre playhead.
 // Scrolling the timeline scrubs; tapping a clip selects it. A selected clip
 // (screen 3) gets trim handles on the timeline and the clip toolbar: nudge or
 // trim its active edge, split it at the playhead, delete it, or open the
-// volume sheet (screen 4) over the timeline. Every edit is an agent MCP tool
-// call, sent through useEdit. While a handle is dragged the preview shows the
-// clip's edge frame (trim.ts edgePreview); while the volume sheet is open it
-// plays the sheet's draft (volume.ts volumePreview).
+// volume sheet (screen 4) over the timeline. With nothing selected, the root
+// toolbar opens the captions sheet (screen 5); a text clip's toolbar opens it
+// on that clip. Every edit is an agent MCP tool call, sent through useEdit.
+// While a handle is dragged the preview shows the clip's edge frame (trim.ts
+// edgePreview); while a sheet holds a draft it plays it (volume.ts
+// volumePreview, captions.ts textPreview).
 import type { PlayerRef } from '@remotion/player';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  addText, cueEdit, hasWords, openCaptions, seekInto, tapRow, textDraftOf, textPreview, textRows, textSave, type CaptionsUi, type CueRow, type Row,
+  type TextDraft, type TextRow,
+} from '../captions.ts';
+import { CaptionsSheet, TextEditor } from '../CaptionsSheet.tsx';
 import { ClipToolbar } from '../ClipToolbar.tsx';
-import { PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '../icons.tsx';
+import { CaptionsIcon, PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '../icons.tsx';
 import { Preview } from '../Preview.tsx';
 import { Timeline, type TrimEvent } from '../Timeline.tsx';
 import { findClip, formatTimecode, lanesOf, sequenceOf, type Lane, type Sequence } from '../timeline.ts';
 import { clipActions, dragStep, edgeAt, edgeDelta, edgePreview, formatFrames, type ClipAction, type Drag, type Edge } from '../trim.ts';
 import { useEdit, type Edit } from '../useEdit.ts';
 import { usePlayback, type Playback } from '../usePlayback.ts';
+import { useKeyboardViewport, type KeyboardViewport } from '../useKeyboard.ts';
 import { useProject, type ProjectState } from '../useProjects.ts';
 import { hasSound, hasVoiceLane, volumeOf, volumePreview, volumeSave, type VolumeSettings } from '../volume.ts';
 import { VolumeSheet } from '../VolumeSheet.tsx';
@@ -29,6 +37,8 @@ export function EditorScreen({ id }: { id: string }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The volume sheet's draft, while it is open. */
   const [volume, setVolume] = useState<VolumeSettings | null>(null);
+  /** The captions sheet, while it is open. */
+  const [captions, setCaptions] = useState<CaptionsUi | null>(null);
   const detail = state.status === 'ready' ? state.data : null;
   const sequence = useMemo(() => (detail ? sequenceOf(detail) : null), [detail]);
   const lanes = useMemo(() => (sequence ? lanesOf(sequence) : []), [sequence]);
@@ -89,7 +99,42 @@ export function EditorScreen({ id }: { id: string }) {
     if (!save) setVolume(null);
     else run(save.calls, save.label, (applied) => { if (applied) setVolume(null); });
   }, [item, saved, draft, sequence, run]);
-  const shown = edgeView ?? heard;
+
+  // The captions sheet: its rows, and the text clip open in its editor with the draft the player shows.
+  const rows = useMemo(() => captions && sequence ? textRows(sequence.timeline) : [], [captions, sequence]);
+  const textRow = captions?.text ? rows.find((row): row is TextRow => row.kind === 'text' && row.id === captions.text!.id) ?? null : null;
+  const textLane = textRow ? findClip(lanes, textRow.id)?.lane ?? null : null;
+  const textSaved = useMemo(() => textRow ? textDraftOf(textRow) : null, [textRow]);
+  const textDraft = textSaved ? captions?.text?.draft ?? textSaved : null;
+  const textShown = useMemo(() => detail && sequence && textRow && textSaved && textDraft && textDraft !== textSaved
+    ? textPreview(detail.doc, sequence, textRow, textSaved, textDraft) : null, [detail, sequence, textRow, textSaved, textDraft]);
+  const setText = useCallback((draft: TextDraft | null) =>
+    setCaptions((ui) => ui?.text ? { ...ui, text: draft ? { ...ui.text, draft } : null } : ui), []);
+  const onTapRow = useCallback((row: Row) => {
+    if (!captions) return;
+    const next = tapRow(captions, row);
+    setCaptions(next.ui);
+    if (next.seek !== null) seek(next.seek);
+  }, [captions, seek]);
+  const onSaveCue = useCallback((row: CueRow, text: string) => {
+    const save = cueEdit(row, text);
+    const close = () => setCaptions((ui) => ui && { ...ui, editing: null });
+    if (!save) close();
+    else run([save.call], save.label, (applied) => { if (applied) close(); });
+  }, [run]);
+  const onAddText = useCallback((text: string, done: () => void) => {
+    const add = sequence && addText(sequence.timeline, lanes, frameNow.current, text);
+    if (add) run(add.calls, add.label, (applied) => { if (applied) done(); });
+  }, [sequence, lanes, run]);
+  const onApplyText = useCallback(() => {
+    if (!textRow || !textSaved || !textDraft) return;
+    const save = textSave(textRow, textSaved, textDraft);
+    if (!save) setText(null);
+    else run(save.calls, save.label, (applied) => { if (applied) setText(null); });
+  }, [textRow, textSaved, textDraft, run, setText]);
+  const keyboard = useKeyboardViewport();
+
+  const shown = edgeView ?? heard ?? textShown;
 
   return (
     <EditorView state={state} sequence={sequence} lanes={lanes} playback={playback}
@@ -97,11 +142,27 @@ export function EditorScreen({ id }: { id: string }) {
       selectedId={selectedId} onSelect={onSelect}
       edge={edge} drag={drag} edit={edit} onTrim={onTrim} onAction={onAction}
       onVolume={() => setVolume(saved)}
-      sheet={found && item && sequence && saved && draft && (
+      onCaptions={() => setCaptions(openCaptions())}
+      onText={() => {
+        if (!item) return;
+        setCaptions(openCaptions(item.id));
+        const to = seekInto(item, frameNow.current); // so the preview shows the words being edited
+        if (to !== null) seek(to);
+      }}
+      keyboard={keyboard}
+      sheet={found && item && sequence && saved && draft ? (
         <VolumeSheet item={item} lane={found.lane} fps={sequence.timeline.fps} saved={saved} draft={draft}
           voiceLane={hasVoiceLane(sequence.timeline, item.track)} busy={busy}
           onChange={setVolume} onApply={onApply} onClose={() => setVolume(null)} />
-      )}
+      ) : captions && sequence && detail && (textRow && textLane && textSaved && textDraft ? (
+        <TextEditor row={textRow} lane={textLane} assets={detail.doc.assets} fps={sequence.timeline.fps} frame={playback.frame}
+          saved={textSaved} draft={textDraft} busy={busy} onChange={setText} onApply={onApplyText}
+          onBack={() => setText(null)} />
+      ) : (
+        <CaptionsSheet rows={rows} fps={sequence.timeline.fps} frame={playback.frame} picked={captions.picked} editing={captions.editing}
+          busy={busy} onTap={onTapRow} onSaveCue={onSaveCue} onCancelCue={() => setCaptions({ ...captions, editing: null })}
+          onAdd={onAddText} onClose={() => setCaptions(null)} />
+      ))}
       preview={detail && sequence && (
         <Preview doc={shown?.doc ?? detail.doc} sequence={shown?.sequence ?? sequence} ref={setPlayer} />
       )} />
@@ -125,19 +186,27 @@ export interface EditorViewProps {
   onAction: (action: ClipAction) => void;
   /** Opens the volume sheet on the selected clip; offered only on a clip with sound. */
   onVolume?: () => void;
-  /** An open tool sheet (VolumeSheet): it takes the timeline's and the clip toolbar's place. */
+  /** Opens the captions sheet (the root toolbar's Captions). */
+  onCaptions?: () => void;
+  /** Opens the captions sheet on the selected clip's words; offered only on a clip with words. */
+  onText?: () => void;
+  /** The on-screen keyboard, while it is open: the editor fits above it. */
+  keyboard?: KeyboardViewport | null;
+  /** An open tool sheet (VolumeSheet, CaptionsSheet): it takes the timeline's and the toolbars' place. */
   sheet?: ReactNode;
   /** The player; a slot so the tests can render the view without one. */
   preview: ReactNode;
 }
 
 export function EditorView({
-  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, sheet, preview,
+  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onText,
+  keyboard, sheet, preview,
 }: EditorViewProps) {
   const project = state.status === 'ready' ? state.data.project : undefined;
   const found = findClip(lanes, selectedId);
   return (
-    <div className="editor">
+    <div className={`editor${keyboard ? ' editor-kb' : ''}`}
+      style={keyboard ? { height: keyboard.height, transform: `translateY(${keyboard.top}px)` } : undefined}>
       <header className="editor-top">
         <a className="editor-back" href="#/" aria-label="Back to projects"><BackIcon /></a>
         <span className="editor-name">{project?.name ?? ''}</span>
@@ -172,7 +241,15 @@ export function EditorView({
           {found && !sheet && (
             <ClipToolbar key={found.clip.item.id} name={found.clip.item.name} edge={edge} busy={edit.busy}
               actions={clipActions(found.clip.item, found.lane, edge, frame, state.data.doc.assets)}
-              onAction={onAction} onVolume={hasSound(found.clip.item) ? onVolume : undefined} onClose={() => onSelect(null)} />
+              onAction={onAction} onVolume={hasSound(found.clip.item) ? onVolume : undefined}
+              onText={hasWords(found.clip.item) ? onText : undefined} onClose={() => onSelect(null)} />
+          )}
+          {!found && !sheet && onCaptions && (
+            <div className="clipbar" role="toolbar" aria-label="Tools">
+              <div className="clipbar-tools">
+                <button type="button" className="clipbar-tool" onClick={onCaptions}><CaptionsIcon /><span>Captions</span></button>
+              </div>
+            </div>
           )}
         </>
       )}

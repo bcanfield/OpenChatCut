@@ -10,6 +10,7 @@ import './app/Timeline.css';
 import './app/screens/EditorScreen.css';
 import './app/ClipToolbar.css';
 import './app/VolumeSheet.css';
+import './app/CaptionsSheet.css';
 
 // Register local font faces, as the desktop does; the composition loads used Google faces on demand.
 loadProjectFonts();

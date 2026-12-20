@@ -5,6 +5,7 @@ import type { MobileProjectDetail } from '../api.ts';
 import { ClipToolbar } from '../ClipToolbar.tsx';
 import { lanesOf, sequenceOf } from '../timeline.ts';
 import { clipActions } from '../trim.ts';
+import { keyboardViewport } from '../useKeyboard.ts';
 import { EditorView, type EditorViewProps } from './EditorScreen.tsx';
 
 const item = (id: string, track: string, startFrame: number, durationInFrames: number, extra: Partial<TimelineItem> = {}): TimelineItem =>
@@ -131,9 +132,23 @@ assert.match(sheet, /<div class="editor-transport">.*<\/div><section class="fake
 assert.doesNotMatch(sheet, /class="tl"|class="clipbar"/);
 assert.match(render({ selectedId: 'line', sheet: <section />, edit: { ...idle, error: 'Nothing changed' } }), /editor-toast/, 'a failed save still says why');
 
+// Captions (screen 5): with nothing selected the root toolbar opens the sheet; a clip with words gets a Text tool.
+assert.match(render({ onCaptions: noop }), /<div class="clipbar" role="toolbar" aria-label="Tools">.*<span>Captions<\/span><\/button>/);
+assert.doesNotMatch(render({}), /aria-label="Tools"/, 'no root toolbar without a handler');
+assert.doesNotMatch(render({ onCaptions: noop, selectedId: 'line' }), /aria-label="Tools"/, 'a selection shows the clip toolbar instead');
+assert.doesNotMatch(render({ onCaptions: noop, sheet: <section /> }), /aria-label="Tools"/, 'a sheet takes its place');
+assert.match(render({ selectedId: 'title', onText: noop }), /aria-label="Words of Title"[^>]*>.*<span>Text<\/span>/);
+assert.doesNotMatch(render({ selectedId: 'line', onText: noop }), /Words of/, 'a sound has no words');
+// The keyboard: the editor fits the space above it and the preview shrinks (CSS).
+assert.match(render({ keyboard: { height: 400, top: 120 } }), /^<div class="editor editor-kb" style="height:400px;transform:translateY\(120px\)">/);
+assert.match(html, /^<div class="editor">/);
+assert.deepEqual(keyboardViewport(844, { height: 420.4, offsetTop: 300 }), { height: 420, top: 300 });
+assert.equal(keyboardViewport(844, { height: 790, offsetTop: 0 }), null, 'a toolbar’s worth of difference is no keyboard');
+assert.equal(keyboardViewport(844, null), null);
+
 // Loading, error and no-sequence states.
 assert.match(render({ state: { status: 'loading' } }), /Loading…/);
 assert.match(render({ state: { status: 'error', message: 'project not found' } }), /Couldn&#x27;t open this project: project not found/);
 assert.match(render({ sequence: null, lanes: [] }), /no sequence to play/);
 
-console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, fade ramps and states passed');
+console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, captions and text tools, keyboard, fade ramps and states passed');

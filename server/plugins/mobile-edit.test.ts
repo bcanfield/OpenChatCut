@@ -2,8 +2,8 @@
 // (handleMcpRequest behind the same bearer check the plugin uses) and a
 // throwaway project store. Covers the trims, split and delete screen 3 sends,
 // sync-lock followers, refusals, screen 4's volume, fades, lane mute and
-// ducking, and that agents (occ_sync.py) see phone edits and are never
-// overwritten by one.
+// ducking, screen 5's text and caption edits, and that agents (occ_sync.py)
+// see phone edits and are never overwritten by one.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -24,16 +24,60 @@ assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item' }] }), /args
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item', args: { editorProjectId: 'x' } }] }), /edit session/);
 assert.throws(() => parseEditRequest({ calls: Array(21).fill({ tool: 'split_item', args: {} }) }), MobileEditError);
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }] }), /updatedAt/);
-assert.throws(() => parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'delete', trackId: 'A1' } }], updatedAt: 3 }), /update only/);
-assert.equal(parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'update', trackId: 'A1', json: '{}' } }], updatedAt: 3 }).calls.length, 1);
-const volumeEdit = (args: object) => parseEditRequest({ calls: [{ tool: 'edit_item', args }], updatedAt: 3 });
+const oneCall = (tool: string, args: object) => parseEditRequest({ calls: [{ tool, args }], updatedAt: 3 });
+// Tracks: mute and ducking, or a new video track; nothing else.
+assert.equal(oneCall('edit_track', { action: 'update', trackId: 'A1', json: '{"muted":true,"role":null}' }).calls.length, 1);
+assert.equal(oneCall('edit_track', { action: 'create', json: '{"trackType":"video","name":"Text"}' }).calls.length, 1);
+for (const args of [
+  { action: 'delete', trackId: 'A1' },
+  { action: 'update', trackId: 'A1', json: '{}' },
+  { action: 'update', trackId: 'A1', json: '{"locked":true}' },
+  { action: 'update', trackId: '', json: '{"muted":true}' },
+  { action: 'create', json: '{"trackType":"audio"}' },
+  { action: 'create', json: '{"trackType":"video","count":5}' },
+  { action: 'create', json: 'not json' },
+]) assert.throws(() => oneCall('edit_track', args), /mute and ducking, or to add a video track/);
+// Clips: a volume, a text height, or a new text clip.
+const volumeEdit = (args: object) => oneCall('edit_item', args);
 assert.equal(volumeEdit({ updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }] }).calls.length, 1);
+assert.equal(volumeEdit({ updates: [{ type: 'text', itemId: 'a', transform: { y: -30 } }] }).calls.length, 1);
+assert.equal(volumeEdit({ adds: [{ type: 'text', text: 'x', name: 'x', track: 'V2', fromFrame: 0, durationInFrames: 48 }] }).calls.length, 1);
 for (const args of [
   { updates: [{ type: 'audio', itemId: 'a', volume: 0.5, assetId: 'x' }] },
   { updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }], deletes: [{ type: 'audio', itemId: 'a' }] },
   { updates: [] },
+  { updates: [{ type: 'image', itemId: 'a', volume: 0.5 }] },
+  { updates: [{ type: 'audio', itemId: '', volume: 0.5 }] },
+  { updates: [{ type: 'video', itemId: 'a', transform: { y: 5 } }] },
+  { updates: [{ type: 'text', itemId: 'a', transform: { x: 5 } }] },
   { adds: [{ type: 'text', text: 'x' }] },
-]) assert.throws(() => volumeEdit(args), /clip volume only/);
+  { adds: [{ type: 'text', text: ' ', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
+  { adds: [{ type: 'video', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
+  { updates: [{ type: 'text', itemId: 'a', transform: { y: 5 } }], adds: [{ type: 'text', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
+]) assert.throws(() => volumeEdit(args), /clip volume, text height and new text only/);
+// Props: a clip's words (a string in a words key) and its preset's style fields.
+assert.equal(oneCall('update_item_props', { itemId: 'a', props: { text: 'Hi', fontSize: 64, fontWeight: 700, bgEnabled: true } }).calls.length, 1);
+assert.equal(oneCall('update_item_props', { itemId: 'a', props: { title: 'Hi' } }).calls.length, 1);
+for (const args of [
+  { itemId: 'a', props: { text: { nested: 1 } } },
+  { itemId: 'a', props: {} },
+  { itemId: 'a', props: { text: 'x' }, extra: 1 },
+  { itemId: 'a', props: { code: 'evil()' } },
+  { itemId: 'a', props: { fontSize: '64' } },
+  { itemId: '', props: { text: 'x' } },
+]) assert.throws(() => oneCall('update_item_props', args), /words and text style only/);
+// Captions: word overrides only, each naming its word.
+const words = (overrides: unknown) => ({ action: 'display_text', captionTrackId: 'C1', json: JSON.stringify({ overrides }) });
+assert.equal(oneCall('edit_captions', words([{ wordRef: 'r', text: 'x', hidden: false, forcePageBreak: true }, { wordIndex: 2, hidden: true }])).calls.length, 1);
+for (const args of [
+  { action: 'style', json: '{}' },
+  { action: 'display_text', captionTrackId: 'C1', json: '{"clearOverrides":true}' },
+  words([]),
+  words([{ text: 'x' }]),
+  words([{ wordRef: 'r', clear: true }]),
+  words([{ wordIndex: -1, text: 'x' }]),
+  { ...words([{ wordRef: 'r', text: 'x' }]), trackId: 'A1' },
+]) assert.throws(() => oneCall('edit_captions', args), /display_text word overrides only/);
 assert.deepEqual(parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3, label: 7 }),
   { calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3 });
 
@@ -51,18 +95,28 @@ const { resetSqliteStoreForTests } = await import('../storage/sqlite-store.ts');
 const { resetSearchForTests } = await import('../storage/fulltext-search.ts');
 const { externalMcpAuthorized } = await import('../editor-auth.ts');
 const { handleMcpRequest, resetMcpSessionsForTest } = await import('../external-agent/mcp.ts');
+const { buildCaptionPages } = await import('../../src/captions/captionPages.ts');
+const { resolveCaptionWordRefs } = await import('../../src/captions/resolve.ts');
 
 const clip = (id: string, track: string, startFrame: number, durationInFrames: number, kind: 'video' | 'audio' | 'text') => ({
   id, track, startFrame, durationInFrames, kind, name: id,
   ...(kind === 'text' ? {} : { src: `/media/uploads/${id}.mp4`, srcInFrame: 0 }),
+});
+// Two caption cues, with a pause between them.
+const captionWords = ['Stone', 'dust', 'could', 'kill', 'a', 'cutter.', 'He', 'knew', 'it.'].map((text, i) => {
+  const at = 1000 + i * 300 + (i >= 6 ? 1500 : 0);
+  return { id: `w${i}`, text, start: at, end: at + 250 };
 });
 // Three V1 shots; B and C each sync-locked with a text and a sound on other tracks; u is free.
 const fixture = () => ({
   version: CURRENT_PROJECT_VERSION, assets: [], mediaFolders: [], activeTimelineId: 'tl',
   timelines: [{
     id: 'tl', name: 'Reel', order: 0, fps: 24, width: 1080, height: 1920, selectedId: null,
-    trackOrder: ['V1', 'V2', 'A1', 'A2'],
-    tracks: { V1: { kind: 'video' }, V2: { kind: 'video' }, A1: { kind: 'audio' }, A2: { kind: 'audio' } },
+    trackOrder: ['C1', 'V2', 'V1', 'A1', 'A2'],
+    tracks: {
+      C1: { kind: 'caption', captions: { enabled: true, template: 'plain', pacing: 'phrase', words: captionWords, offsetFrames: 0 } },
+      V1: { kind: 'video' }, V2: { kind: 'video' }, A1: { kind: 'audio' }, A2: { kind: 'audio' },
+    },
     items: [
       clip('A', 'V1', 0, 96, 'video'), clip('B', 'V1', 96, 96, 'video'), clip('C', 'V1', 192, 96, 'video'),
       clip('tB', 'V2', 100, 60, 'text'), clip('sB', 'A1', 96, 60, 'audio'), clip('sC', 'A1', 192, 96, 'audio'),
@@ -216,6 +270,64 @@ try {
   ), /no track/);
   assert.deepEqual(await audioOf(), set);
 
+  // Screen 5. A new text clip on a free lane, then its words, style, height, in and out in one edit (captions.ts textSave).
+  type Item = Record<string, unknown> & { id: string; track: string; kind: string; startFrame: number; durationInFrames: number };
+  const timelineNow = async () => ((await getStoredEntry(`project:${projectId}`)).value as Doc).timelines[0]! as unknown as {
+    items: Item[]; tracks: Record<string, Record<string, unknown>>; trackOrder: string[];
+  };
+  const textsBefore = new Set((await timelineNow()).items.map((entry) => entry.id));
+  await edit({ tool: 'edit_item', args: { adds: [{ type: 'text', text: 'Ohio, 1890', name: 'Ohio, 1890', track: 'V2', fromFrame: 400, durationInFrames: 48 }] } });
+  const added = (await timelineNow()).items.filter((entry) => !textsBefore.has(entry.id));
+  assert.equal(added.length, 1);
+  const v2 = (await timelineNow()).items.find((entry) => entry.id === 'tB')!.track; // V2, under its stable id
+  assert.equal(added[0]!.name, 'Ohio, 1890');
+  assert.deepEqual([added[0]!.kind, added[0]!.track, added[0]!.startFrame, added[0]!.durationInFrames, (added[0]!.props as { text: string }).text],
+    ['text', v2, 400, 48, 'Ohio, 1890']);
+  const textId = added[0]!.id;
+  await edit(
+    { tool: 'update_item_props', args: { itemId: textId, props: { text: 'Ohio · 1890', fontSize: 64, fontWeight: 700, bgEnabled: true } } },
+    { tool: 'edit_item', args: { updates: [{ type: 'text', itemId: textId, transform: { y: -30 } }] } },
+    { tool: 'set_item_timing', args: { itemId: textId, trimStartFrames: 6 } },
+    { tool: 'set_item_timing', args: { itemId: textId, durationInFrames: 30 } },
+  );
+  const text = (await timelineNow()).items.find((entry) => entry.id === textId)!;
+  assert.deepEqual([text.startFrame, text.durationInFrames, (text.transform as { y: number }).y], [406, 30, -30]);
+  assert.deepEqual(text.props, { text: 'Ohio · 1890', fontSize: 64, fontWeight: 700, bgEnabled: true, color: '#ffffff', align: 'center' });
+  // With no room on a text lane, a new video lane goes on top and takes the next alias (V3), in the same edit.
+  await edit(
+    { tool: 'edit_track', args: { action: 'create', json: JSON.stringify({ trackType: 'video', name: 'Text' }) } },
+    { tool: 'edit_item', args: { adds: [{ type: 'text', text: 'Later', track: 'V3', fromFrame: 410, durationInFrames: 24 }] } },
+  );
+  const withLane = await timelineNow();
+  const later = withLane.items.find((entry) => (entry.props as { text?: string } | undefined)?.text === 'Later')!;
+  assert.ok(later.track !== v2 && later.track !== withLane.items.find((entry) => entry.id === 'B')!.track, 'on the new lane');
+  assert.deepEqual([withLane.tracks[later.track]!.kind, withLane.tracks[later.track]!.name], ['video', 'Text']);
+  // It is the top video lane, so V3 (the alias captions.ts addText names it by) is this lane.
+  const videoLanes = withLane.trackOrder.filter((id) => withLane.tracks[id]!.kind === 'video');
+  assert.deepEqual([videoLanes.length, videoLanes[0]], [3, later.track]);
+
+  // A caption cue's words, as captions.ts cueEdit sends them: the first word holds the line, the rest hide,
+  // the next cue's first word keeps its page. The transcript (here the track's own words) is left alone.
+  type Captions = Parameters<typeof buildCaptionPages>[0];
+  const captionsNow = async () => {
+    const now = await timelineNow();
+    const lane = Object.values(now.tracks).find((track) => track.kind === 'caption')!; // C1, under its stable id
+    return { captions: lane.captions as Captions, items: now.items as unknown as Parameters<typeof buildCaptionPages>[1] };
+  };
+  const { captions, items: captionItems } = await captionsNow();
+  const refs = resolveCaptionWordRefs(captions, captionItems, 24);
+  const overrides = [{ wordRef: refs[0], text: 'Stone dust killed cutters.', hidden: false, forcePageBreak: true },
+    ...refs.slice(1, 6).map((wordRef) => ({ wordRef, hidden: true })), { wordRef: refs[6], forcePageBreak: true }];
+  await edit({ tool: 'edit_captions', args: { action: 'display_text', captionTrackId: 'C1', json: JSON.stringify({ overrides }) } });
+  const edited = await captionsNow();
+  assert.deepEqual(buildCaptionPages(edited.captions, edited.items, 24).map((page) => page.page.words.map((word) => word.text).join(' ')),
+    ['Stone dust killed cutters.', 'He knew it.']);
+  assert.deepEqual((edited.captions as { words: unknown }).words, captionWords, 'the words under the captions are untouched');
+  // A word that isn't there any more (a stale screen) fails the edit, which applies nothing: the tool answers ok: false.
+  await assert.rejects(edit({ tool: 'edit_captions', args: { action: 'display_text', captionTrackId: 'C1',
+    json: JSON.stringify({ overrides: [{ wordRef: refs[1], text: 'x' }, { wordRef: 'cw2.gone', text: 'y' }] }) } }), /unknown or stale wordRef/);
+  assert.deepEqual((await captionsNow()).captions, edited.captions);
+
   // And what the agent's pull reads (read_project, in a session it then discards) is the owner's phone edit.
   await edit({ tool: 'set_item_timing', args: { itemId: 'u', durationInFrames: 12 } });
   assert.ok(await savedAt() > firstSave, 'a phone edit is a save: updatedAt moves');
@@ -236,4 +348,4 @@ try {
   await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 10 });
 }
 
-console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals, volume, fades, mute and ducking, and agent safety passed');
+console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals, volume, fades, mute and ducking, text and caption edits, and agent safety passed');
