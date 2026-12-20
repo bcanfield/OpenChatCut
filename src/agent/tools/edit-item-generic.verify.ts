@@ -50,6 +50,7 @@ function recorder(relinkResult: MediaRelinkResult = { ok: true, changed: true })
       return relinkResult;
     },
     setItemBackgroundFill: rec('setItemBackgroundFill'),
+    renameItem: rec('renameItem'), setItemDenoise: rec('setItemDenoise'),
     removeItem: rec('removeItem'), rippleDeleteItem: rec('rippleDeleteItem'),
   };
   return { calls, commands };
@@ -66,6 +67,26 @@ function recorder(relinkResult: MediaRelinkResult = { ok: true, changed: true })
   assert.deepEqual(calls.find((c) => c[0] === 'moveItem')![2], { track: 'V1', startFrame: 30 }, 'move gets track+startFrame');
   assert.deepEqual(calls.find((c) => c[0] === 'setItemTiming')![2], { durationInFrames: 60, srcInFrame: undefined }, 'timing gets duration (not startFrame — no double-apply)');
   assert.deepEqual(calls.find((c) => c[0] === 'setItemFade')![2], { fadeInFrames: 30, fadeOutFrames: undefined }, 'fade 1s→30f @30fps');
+}
+
+// ── clip name and voice isolation round-trip through a generic update ──
+{
+  const assets = [
+    { id: 'iso', kind: 'audio', name: 'iso', src: '/media/iso.wav', durationInFrames: 90 },
+    { id: 'pic', kind: 'image', name: 'pic', src: '/media/pic.png', durationInFrames: 90 },
+  ] as MediaAsset[];
+  const plan = validateGenericUpdate(state, { type: 'video', itemId: 'v1_abc', name: '  Shot 3  ', voiceIsolation: { denoisedAssetId: 'iso', strength: 40 } }, assets);
+  assert.equal(plan.error, undefined, 'name + voiceIsolation validate');
+  const { calls, commands } = recorder();
+  applyGeneric(plan, commands);
+  assert.deepEqual(calls.find((c) => c[0] === 'renameItem'), ['renameItem', 'v1_abc', 'Shot 3'], 'name is trimmed and renamed');
+  assert.deepEqual(calls.find((c) => c[0] === 'setItemDenoise'), ['setItemDenoise', 'v1_abc', '/media/iso.wav', 40], 'isolation re-attaches the asset src');
+  const cleared = recorder();
+  applyGeneric(validateGenericUpdate(state, { type: 'video', itemId: 'v1_abc', voiceIsolation: null }, assets), cleared.commands);
+  assert.deepEqual(cleared.calls, [['setItemDenoise', 'v1_abc', null, null]], 'null clears isolation');
+  assert.ok(validateGenericUpdate(state, { type: 'video', itemId: 'v1_abc', name: ' ' }, assets).error, 'blank name rejected');
+  assert.ok(validateGenericUpdate(state, { type: 'video', itemId: 'v1_abc', voiceIsolation: { denoisedAssetId: 'pic' } }, assets).error, 'non-audio isolation asset rejected');
+  assert.ok(validateGenericUpdate(state, { type: 'video', itemId: 'v1_abc', voiceIsolation: { denoisedAssetId: 'iso', strength: 101 } }, assets).error, 'strength out of range rejected');
 }
 
 // ── clamps: volume >2 clamps to 2; negative duration floors to 1 ──

@@ -28,6 +28,19 @@ assert.deepStrictEqual([secondCaption.created[0].alias, secondCaption.created[0]
 const afterCreate = await execTrackTool('edit_track', { action: 'list' }, ctx) as { id: string; alias: string }[];
 assert.strictEqual(afterCreate.find((track) => track.id === oldV2)!.alias, 'V2', 'stable id survives alias calculation');
 
+// Track order and collapse round-trip: list reports what update takes.
+{
+  const v2 = afterCreate.find((track) => track.alias === 'V2')!.id;
+  const updated = await execTrackTool('edit_track', { action: 'update', trackId: v2, json: '{"collapsed":true,"order":0}' }, ctx) as {
+    track: { id: string; alias: string; order: number; collapsed: boolean };
+  };
+  assert.deepStrictEqual([updated.track.alias, updated.track.order, updated.track.collapsed], ['V1', 0, true], 'collapse and order are settable and reported');
+  await execTrackTool('edit_track', { action: 'update', trackId: v2, json: '{"collapsed":false,"order":1}' }, ctx);
+  const restored = (await execTrackTool('edit_track', { action: 'list' }, ctx) as { id: string; alias: string; collapsed: boolean }[])
+    .find((track) => track.id === v2)!;
+  assert.deepStrictEqual([restored.alias, restored.collapsed], ['V2', false]);
+}
+
 await execTrackTool('edit_track', { action: 'tighten', trackId: 'A1' }, ctx);
 assert.deepStrictEqual(draft.getState().items.filter((item) => item.track === draft.getState().items[0].track).map((item) => item.startFrame), [10, 20]);
 assert.deepStrictEqual(await execTrackTool('edit_track', { action: 'delete', trackId: 'A1' }, ctx), {

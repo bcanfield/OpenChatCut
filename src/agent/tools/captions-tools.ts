@@ -50,6 +50,8 @@ export async function execCaptionsTool(name: string, args: Args, ctx: AgentConte
         template: c.template,
         pacing: c.pacing,
         motionPreset: c.motionPreset ?? 'none',
+        styleOverride: c.styleOverride ?? null,
+        layout: c.layout ?? null,
         note: 'source track has no transcript words',
       };
       const indices = resolveCaptionWordIndices(c, s.items, s.fps);
@@ -92,6 +94,8 @@ export async function execCaptionsTool(name: string, args: Args, ctx: AgentConte
         template: c.template,
         pacing: c.pacing,
         motionPreset: c.motionPreset ?? 'none',
+        styleOverride: c.styleOverride ?? null,
+        layout: c.layout ?? null,
         track: item ? trackAlias(s, item.track) : null,
         ...(c.sourceEntries?.length ? { sources: sourceList(c, s).sources } : {}),
         pageCount: pagesOut.length,

@@ -28,7 +28,7 @@ const { verifyOfflineCommitAndProjectionScenarios } =
 
 const toolNames = new Set(offlineExternalToolSchemas().map((schema) => schema.name));
 
-for (const allowed of ['begin_edit_session', 'read_timeline', 'read_project', 'read_transcript', 'read_captions', 'read_agent_artifact', 'set_aspect_ratio', 'edit_captions', 'update_watermark', 'import_timeline', 'edit_item', 'manage_effects', 'list_templates', 'search_templates', 'list_audio', 'browse_library', 'add_motion_graphic', 'add_audio', 'import_asset', 'import_assets', 'import_folder', 'browse_local_media', 'export_jianying_draft', 'export_video']) {
+for (const allowed of ['begin_edit_session', 'read_timeline', 'read_project', 'read_transcript', 'read_captions', 'read_agent_artifact', 'set_aspect_ratio', 'edit_captions', 'update_watermark', 'import_timeline', 'manage_link_group', 'edit_item', 'manage_effects', 'list_templates', 'search_templates', 'list_audio', 'browse_library', 'add_motion_graphic', 'add_audio', 'import_asset', 'import_assets', 'import_folder', 'browse_local_media', 'export_jianying_draft', 'export_video']) {
   assert.equal(toolNames.has(allowed), true, `${allowed} is server-direct`);
 }
 // edit_item / manage_effects / the catalog tools moved into the server-direct set
@@ -165,6 +165,34 @@ assert(imported && typeof imported === 'object' && 'timelineId' in imported);
 await importRuntime.execute('review_edit_session', { editSessionId: importSessionId });
 assert.equal(importStore.current.timelines.length, 2, 'offline MCP commits the imported editable timeline');
 assert.equal(importStore.current.timelines[1]!.items[0]!.sourceAssetId, 'clip-asset');
+
+// Link groups are a draft edit offline too (audit B1): a tab-less session can sync-lock
+// clips, read the membership back and commit it at review.
+const linkDoc = projectDoc();
+linkDoc.timelines[0]!.items = [
+  { id: 'shot', track: 'track-v1', startFrame: 0, durationInFrames: 30, name: 'shot', kind: 'solid' },
+  { id: 'card', track: 'track-v1', startFrame: 30, durationInFrames: 30, name: 'card', kind: 'solid' },
+];
+const linkStore = new MemoryPersistence(linkDoc);
+const linkRuntime = await OfflineExternalEditRuntime.create(projectId, editorUrl, {
+  persistence: linkStore,
+  isBrowserConnected: () => false,
+});
+const linkSessionId = editSessionId(await linkRuntime.execute('begin_edit_session', { approvalMode: 'auto' }));
+const locked = await linkRuntime.execute('manage_link_group', {
+  editSessionId: linkSessionId, action: 'sync_lock', itemIds: ['shot', 'card'],
+});
+assert(locked && typeof locked === 'object' && 'ok' in locked && locked.ok === true, JSON.stringify(locked));
+const linkRead = await linkRuntime.execute('read_timeline', { editSessionId: linkSessionId }) as {
+  items: Array<{ id: string; linkGroups: Array<{ mode: string }> }>;
+};
+assert.deepEqual(linkRead.items.map((item) => item.linkGroups.map((group) => group.mode)), [['sync-lock'], ['sync-lock']]);
+await linkRuntime.execute('review_edit_session', { editSessionId: linkSessionId });
+assert.deepEqual(
+  linkStore.current.timelines[0]!.linkGroups?.map((group) => [group.mode, group.itemIds]),
+  [['sync-lock', ['shot', 'card']]],
+  'the offline review commits the sync-lock',
+);
 
 const resumeStore = new MemoryPersistence(projectDoc());
 const interruptedRuntime = await OfflineExternalEditRuntime.create(projectId, editorUrl, {

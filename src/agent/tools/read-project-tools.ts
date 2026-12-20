@@ -1,12 +1,11 @@
 export { READ_PROJECT_TOOL_SCHEMAS, READ_PROJECT_TOOL_NAMES } from './schemas/read-project-tools';
 import type { AgentContext } from '../context';
 import {
+  DEFAULT_WATERMARK,
   captionTrackEntries,
-  captionsOnTrack,
   resolveTrackId,
   timelineTrackIds,
   trackAlias,
-  trackKind,
   selectedIdsOf,
   type Timeline,
   type TimelineItem,
@@ -14,9 +13,15 @@ import {
   type TimelineState,
 } from '../../editor/types';
 import { backgroundFillStrengthOf } from '../../editor/backgroundFill';
+import type { CaptionsData } from '../../captions/types';
 import { hasOperationalTranscript } from '../../transcript/types';
 import { resolveTimeline } from './timeline-target';
-import { projectTimelineItem } from './timeline-item-projection';
+import {
+  projectLinkGroups,
+  projectTimelineItem,
+  projectTimelineTracks,
+  projectTransition,
+} from './timeline-item-projection';
 
 // read_project returns one overview of project state, including timeline and assets.
 // Aggregates existing store/doc fields; no separate backend.
@@ -79,6 +84,16 @@ export function trackGaps(
     end = Math.max(end, it.startFrame + it.durationInFrames);
   }
   return gaps;
+}
+
+/** Caption styling an owner can edit; edit_captions style/layout/animation write it back. */
+function captionStyleFields(captions: CaptionsData | null | undefined) {
+  return {
+    pacing: captions?.pacing ?? null,
+    motionPreset: captions?.motionPreset ?? 'none',
+    styleOverride: captions?.styleOverride ?? null,
+    layout: captions?.layout ?? null,
+  };
 }
 
 function itemsOverlap(it: TimelineItem, from?: number, to?: number): boolean {
@@ -173,29 +188,15 @@ export async function execReadProjectTool(
         name: it.name,
         kind: it.kind,
       })),
-      tracks: timelineTrackIds(state).map((id) => {
+      tracks: projectTimelineTracks(state).map((track) => {
         // The gaps are calculated based on the entire track (not affected by from/to, itemId filtering), otherwise the holes reported are false.
-        const gaps = trackKind(state, id) === 'caption' ? [] : trackGaps(state.items, id);
-        return {
-          id,
-          alias: trackAlias(state, id),
-          trackType: trackKind(state, id),
-          name: state.tracks?.[id]?.name,
-          locked: state.tracks?.[id]?.locked ?? false,
-          hidden: trackKind(state, id) === 'caption' ? !captionsOnTrack(state, id)?.enabled : state.tracks?.[id]?.hidden ?? false,
-          ...(gaps.length ? { gaps } : {}),
-        };
+        const gaps = track.trackType === 'caption' ? [] : trackGaps(state.items, track.id);
+        return { ...track, ...(gaps.length ? { gaps } : {}) };
       }),
       items: items.map((it) => slimItem(it, state, doc.assets, offlineSrcs)),
-      transitions: (state.transitions ?? []).map((t) => ({
-        id: t.id,
-        type: t.type,
-        assetId: `builtin:tr-${t.type}`,
-        durationInFrames: t.durationInFrames,
-        outgoingItemId: t.outgoingItemId,
-        incomingItemId: t.incomingItemId,
-        trackId: t.trackId,
-      })),
+      transitions: (state.transitions ?? []).map(projectTransition),
+      linkGroups: projectLinkGroups(state),
+      watermark: state.watermark ?? DEFAULT_WATERMARK,
       markers: (state.markers ?? []).map((m) => ({
         id: m.id,
         scope: m.scope,
@@ -213,6 +214,7 @@ export async function execReadProjectTool(
             trackAlias: captionTrack ? trackAlias(state, captionTrack) : null,
             sourceItemId: state.captions.sourceItemId ?? null,
             bilingual: state.captions.bilingual ?? false,
+            ...captionStyleFields(state.captions),
           }
         : null,
       captionTracks: captionTracks.map((entry) => ({
@@ -223,6 +225,7 @@ export async function execReadProjectTool(
         template: entry.captions?.template ?? null,
         sourceItemId: entry.captions?.sourceItemId ?? null,
         bilingual: entry.captions?.bilingual ?? false,
+        ...captionStyleFields(entry.captions),
       })),
     };
   }

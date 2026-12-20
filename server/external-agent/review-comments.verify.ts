@@ -1,0 +1,58 @@
+// manage_review_comments reads, replies to and resolves the editor's review comments
+// (kv `review:<projectId>`) without an edit session. Runs against an in-memory locked store.
+//   npx tsx server/external-agent/review-comments.verify.ts
+import assert from 'node:assert/strict';
+import type { LockedProjectStore } from '../plugins/project-store.ts';
+import { createReviewComment, type ReviewComment } from '../../src/review/reviewModel.ts';
+import { ExternalEditorCallError } from './broker.ts';
+import { MCP_CONTROL_TOOLS } from './mcp-controls.ts';
+import { manageReviewComments } from './review-comments.ts';
+
+const entries = new Map<string, unknown>();
+let writes = 0;
+const store = {
+  readEntry: async (key: string) => entries.has(key) ? { found: true, value: entries.get(key) } : { found: false },
+  writeEntry: async (key: string, value: unknown) => { writes += 1; entries.set(key, structuredClone(value)); },
+} as unknown as LockedProjectStore;
+const runLocked = <T>(work: (locked: LockedProjectStore) => Promise<T>) => work(store);
+const call = (args: Record<string, unknown>) => manageReviewComments('proj', args, runLocked) as Promise<{
+  ok: boolean; openCount: number; comments: ReviewComment[]; comment?: ReviewComment;
+}>;
+
+assert.ok(MCP_CONTROL_TOOLS.some((tool) => tool.name === 'manage_review_comments'), 'exposed as a control tool');
+
+// An empty project lists nothing and writes nothing.
+assert.deepEqual(await call({}), { ok: true, projectId: 'proj', openCount: 0, comments: [] });
+assert.equal(writes, 0);
+
+const first = createReviewComment({ timelineId: 'tl', frame: 48, itemId: 'shot3', sourceFrame: 60 }, 'Hold this a beat longer', 1, 'comment-one');
+const second = createReviewComment({ timelineId: 'tl', frame: 90 }, 'Music too loud here', 2, 'comment-two');
+entries.set('review:proj', [first, second, { id: 'junk' }]);
+
+const listed = await call({ action: 'list' });
+assert.equal(listed.comments.length, 2, 'malformed stored entries are dropped');
+assert.equal(listed.openCount, 2);
+assert.deepEqual(listed.comments[0]?.anchor, { timelineId: 'tl', frame: 48, itemId: 'shot3', sourceFrame: 60 }, 'anchors are returned as stored');
+
+const replied = await call({ action: 'reply', commentId: 'comment-o', text: '  Held 12 more frames.  ' });
+assert.deepEqual(replied.comment?.replies.map((reply) => reply.text), ['Held 12 more frames.'], 'reply by unique prefix, trimmed');
+assert.equal((entries.get('review:proj') as ReviewComment[])[0]?.replies.length, 1, 'reply is persisted');
+
+const resolved = await call({ action: 'resolve', commentId: 'comment-one' });
+assert.equal(resolved.comment?.resolved, true);
+assert.equal(resolved.openCount, 1);
+const reopened = await call({ action: 'resolve', commentId: 'comment-one', resolved: false });
+assert.equal(reopened.comment?.resolved, false, 'resolved:false reopens');
+
+const rejected = async (args: Record<string, unknown>, pattern: RegExp) => {
+  await assert.rejects(() => call(args), (error) => error instanceof ExternalEditorCallError
+    && error.outcome === 'rejected' && pattern.test(error.message));
+};
+await rejected({ action: 'reply', commentId: 'comment-', text: 'x' }, /ambiguous/);
+await rejected({ action: 'reply', commentId: 'nope', text: 'x' }, /not found/);
+await rejected({ action: 'reply', commentId: 'comment-two', text: '   ' }, /reply text/);
+await rejected({ action: 'resolve' }, /commentId is required/);
+await rejected({ action: 'delete', commentId: 'comment-two' }, /action must be/);
+assert.equal((entries.get('review:proj') as ReviewComment[]).length, 2, 'failed calls change nothing');
+
+console.log('review-comments.verify: list, reply and resolve over MCP ok');

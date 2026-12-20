@@ -29,6 +29,7 @@ function describe(state: TimelineState, id: TrackId) {
     hidden: kind === 'caption' ? !captionsOnTrack(state, id)?.enabled : config.hidden ?? false,
     muted: config.muted ?? false,
     locked: config.locked ?? false,
+    collapsed: config.collapsed ?? false,
     role: config.role ?? null,
     audioRouting: config.audioRouting ?? null,
     clips: state.items.filter((item) => item.track === id).length,
@@ -89,13 +90,14 @@ export async function execTrackTool(name: string, args: Args, ctx: AgentContext)
       if (typeof data.hidden === 'boolean') patch.hidden = data.hidden;
       if (typeof data.muted === 'boolean') patch.muted = data.muted;
       if (typeof data.locked === 'boolean') patch.locked = data.locked;
+      if (typeof data.collapsed === 'boolean') patch.collapsed = data.collapsed;
       if (typeof data.name === 'string') patch.name = data.name.trim();
       if (data.role === null || data.role === 'anchor' || data.role === 'follower') patch.role = data.role as TrackRole | null;
       const routing = data.audioRouting as Args | undefined;
       if (routing && (routing.duckDepthDb === null || typeof routing.duckDepthDb === 'number')) {
         patch.audioRouting = { duckDepthDb: routing.duckDepthDb === null ? null : Math.max(-60, Math.min(0, Number(routing.duckDepthDb))) };
       }
-      if (!Object.keys(patch).length) return { error: 'update json must include order, hidden, muted, locked, name, role, or audioRouting' };
+      if (!Object.keys(patch).length) return { error: 'update json must include order, hidden, muted, locked, collapsed, name, role, or audioRouting' };
       ctx.commands.updateTrack(id, patch);
       const after = ctx.getState();
       return { ok: true, track: describe(after, id), tracks: list(after) };

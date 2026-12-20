@@ -3,7 +3,15 @@ import type { AgentContext } from '../context';
 import type { FxDef, FxProperty } from '../../gl/fx/uniforms';
 import type { MediaAsset } from '../../editor/types';
 import { generateAgentText } from '../client';
-import { getCustomTransition, registerCustomTransition, type CustomTransitionDef } from '../../gl/customTransitions';
+import {
+  FORBIDDEN_GLSL_DIRECTIVES as FORBIDDEN,
+  MAX_GLSL_LEN,
+  getCustomTransition,
+  registerCustomTransition,
+  validateTransitionShaderSource,
+  type CustomTransitionDef,
+} from '../../gl/customTransitions';
+export { validateTransitionShaderSource } from '../../gl/customTransitions';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // submit_shader: natural-language description → LLM-generated GLSL fragment shader → static and browser
@@ -36,8 +44,6 @@ interface RawProp {
 // min/max so buildProps returns those fields without repeated narrowing.
 type NumberProp = Extract<FxProperty, { min: number }>;
 
-const MAX_GLSL_LEN = 20000;                          // Reasonable upper bound for a fragment shader.
-const FORBIDDEN = ['#include', '#import', '#pragma import']; // Fragment shaders never permit imports.
 
 /** Strip an optional ```glsl ... ``` fence from LLM output, matching tools.ts generateMgCode. */
 export function stripCodeFences(text: string): string {
@@ -119,24 +125,6 @@ export function buildCustomFxDef(name: string, frag: string, rawProps?: RawProp[
 
 // ── type=transition: double input transition variant (submit_shader type=transition)──────
 // The transition shader contract is different from per-clip fx: two inputs u_outgoing / u_incoming + progress u_progress.
-
-/** Static verification transition shader (double input contract). By returning null, otherwise return the Chinese reason.*/
-export function validateTransitionShaderSource(glsl: string): string | null {
-  const src = glsl.trim();
-  if (!src) return '生成的着色器为空';
-  if (src.length > MAX_GLSL_LEN) return `着色器过长（${src.length} > ${MAX_GLSL_LEN}）`;
-  for (const tok of FORBIDDEN) if (src.includes(tok)) return `禁止的指令：${tok}`;
-  if (!src.includes('u_outgoing')) return '转场着色器必须采样前一段 u_outgoing';
-  if (!src.includes('u_incoming')) return '转场着色器必须采样后一段 u_incoming';
-  if (!src.includes('u_progress')) return '转场着色器必须用进度 u_progress（0→1）驱动混合';
-  if (!/\bmain\b/.test(src)) return '着色器缺少 main() 入口';
-  if (!/fragColor|gl_FragColor/.test(src)) return '着色器必须写出颜色（fragColor / gl_FragColor）';
-  // Only two samplers u_outgoing / u_incoming are bound at runtime; other sampler2D will sample unbound units → reject
-  const samplers = [...src.matchAll(/\buniform\s+sampler2D\s+(\w+)/g)].map((m) => m[1]);
-  const unknown = samplers.filter((n) => n !== 'u_outgoing' && n !== 'u_incoming');
-  if (unknown.length) return `未知的采样器（运行时只提供 u_outgoing / u_incoming）：${unknown.join(', ')}`;
-  return null;
-}
 
 /** Assemble a custom transition def (unique custom:tr-* id, inline frag, attribute schema). Pure function, measurable.*/
 export function buildCustomTransitionDef(name: string, frag: string, rawProps?: RawProp[]): CustomTransitionDef {

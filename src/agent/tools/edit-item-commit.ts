@@ -1,5 +1,5 @@
 import type { AgentContext } from '../context';
-import type { ClipEffect, TimelineItem, TransitionType, ZoomEffect } from '../../editor/types';
+import type { ClipEffect, TimelineItem, TransitionItem, TransitionType, ZoomEffect } from '../../editor/types';
 import { applyGeneric } from './edit-item-generic';
 import { transitionAssetId } from './library-catalog';
 import { describeClip, findItem, type OpResult } from './edit-item-shared';
@@ -86,10 +86,7 @@ function commitZoom(ctx: AgentContext, plan: OpResult): OpResult {
 
 function commitTransitionPlan(ctx: AgentContext, plan: OpResult): OpResult {
   if (plan.plan === 'setTransition') {
-    ctx.commands.setTransition(
-      String(plan.id),
-      plan.patch as Partial<{ type: TransitionType; durationInFrames: number }>,
-    );
+    ctx.commands.setTransition(String(plan.id), plan.patch as Partial<TransitionItem>);
     return { ok: true, kind: 'transition', id: plan.id, patch: plan.patch };
   }
   if (plan.plan === 'removeTransition') {
@@ -102,6 +99,7 @@ function commitTransitionPlan(ctx: AgentContext, plan: OpResult): OpResult {
     plan.durationInFrames as number | undefined,
     plan.custom as { frag: string; uniforms: Record<string, number>; label: string } | undefined,
   );
+  if (plan.extras) ctx.commands.setTransition(id, plan.extras as Partial<TransitionItem>);
   return {
     ok: true,
     kind: 'transition',

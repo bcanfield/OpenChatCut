@@ -16,6 +16,8 @@ export interface GenericCommands {
   setItemTiming: (id: string, timing: { startFrame?: number; durationInFrames?: number; srcInFrame?: number }) => void;
   slipItem: (id: string, deltaInFrames: number) => SlipResult;
   updateItemProps: (id: string, patch: Record<string, unknown>) => void;
+  renameItem: (id: string, name: string) => void;
+  setItemDenoise: (id: string, denoisedSrc: string | null, strength?: number | null) => void;
   setItemVolume: (id: string, volume: number) => void;
   setItemFade: (id: string, fade: { fadeInFrames?: number; fadeOutFrames?: number }) => void;
   setItemKeyframe: (id: string, prop: KeyframeProp, frame: number, value: number, easing?: Keyframe['easing']) => void;
@@ -43,6 +45,11 @@ export function applyGeneric(plan: OpResult, commands: GenericCommands): OpResul
       commands.setItemTiming(id, { durationInFrames: plan.durationInFrames as number | undefined, srcInFrame: plan.srcInFrame as number | undefined });
     }
     if (plan.props !== undefined) commands.updateItemProps(id, plan.props as Record<string, unknown>);
+    if (plan.name !== undefined) commands.renameItem(id, plan.name as string);
+    if (plan.voiceIsolation !== undefined) {
+      const isolation = plan.voiceIsolation as { src: string; strength: number } | null;
+      commands.setItemDenoise(id, isolation?.src ?? null, isolation?.strength ?? null);
+    }
     if (plan.volume !== undefined) commands.setItemVolume(id, plan.volume as number);
     if (plan.fadeInFrames !== undefined || plan.fadeOutFrames !== undefined) {
       commands.setItemFade(id, { fadeInFrames: plan.fadeInFrames as number | undefined, fadeOutFrames: plan.fadeOutFrames as number | undefined });

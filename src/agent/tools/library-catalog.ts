@@ -4,6 +4,7 @@
 
 import { SOUND_EFFECTS } from '../../audio/soundLibrary';
 import {
+  AUDIO_TRANSITION_ORDER,
   TRANSITION_LABELS,
   TRANSITION_ORDER,
   ZOOM_SHAPE_LABELS,
@@ -48,10 +49,11 @@ export function transitionAssetId(type: TransitionType): string {
   return `builtin:tr-${type}`;
 }
 
-/** parse builtin:tr-* or bare TransitionType */
+/** parse builtin:tr-* or bare TransitionType (visual or audio-cross-fade) */
 export function parseTransitionAssetId(assetId: string): TransitionType | null {
   const raw = assetId.replace(/^builtin:tr-/, '');
   if ((TRANSITION_ORDER as readonly string[]).includes(raw)) return raw as TransitionType;
+  if ((AUDIO_TRANSITION_ORDER as readonly string[]).includes(raw)) return raw as TransitionType;
   return null;
 }
 

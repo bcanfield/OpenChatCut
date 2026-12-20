@@ -49,6 +49,12 @@ export function applyClipAction(s: TimelineState, a: Action): TimelineState | un
         selectedIds: [item.id],
       };
     }
+    case 'renameItem': {
+      const name = a.name.trim();
+      const target = s.items.find((it) => it.id === a.id);
+      if (!name || !target || target.name === name || lockedItem(s, a.id)) return s;
+      return { ...s, items: s.items.map((it) => (it.id === a.id ? { ...it, name } : it)) };
+    }
     case 'updateProps':
       if (lockedItem(s, a.id)) return s;
       return {

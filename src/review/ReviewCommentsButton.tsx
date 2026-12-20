@@ -11,7 +11,7 @@ import {
   setReviewResolved,
   type ReviewComment,
 } from './reviewModel';
-import { loadReviewComments, saveReviewComments } from './reviewStore';
+import { loadReviewComments, updateReviewComments } from './reviewStore';
 
 interface ReviewCommentsButtonProps {
   projectId: string;
@@ -36,7 +36,7 @@ interface ReviewPanelProps extends ReviewCommentsButtonProps {
   busy: boolean;
   error: string;
   target: ReviewOpenRequest | null;
-  commit: (next: ReviewComment[]) => Promise<boolean>;
+  commit: (update: (current: ReviewComment[]) => ReviewComment[]) => Promise<boolean>;
   onClose: () => void;
 }
 
@@ -44,7 +44,7 @@ export function ReviewCommentsButton(props: ReviewCommentsButtonProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<ReviewOpenRequest | null>(null);
-  const { comments, busy, error, commit } = useStoredComments(props.projectId);
+  const { comments, busy, error, commit, reload } = useStoredComments(props.projectId);
   const openCount = comments.filter((comment) => !comment.resolved).length;
 
   useEffect(() => {
@@ -54,7 +54,10 @@ export function ReviewCommentsButton(props: ReviewCommentsButtonProps) {
   }, [props.openRequest]);
 
   const toggle = () => {
-    if (!open) setTarget(null);
+    if (!open) {
+      setTarget(null);
+      reload();
+    }
     setOpen(!open);
   };
 
@@ -93,11 +96,16 @@ function useStoredComments(projectId: string) {
     return () => { cancelled = true; };
   }, [projectId, t]);
 
-  const commit = async (next: ReviewComment[]) => {
+  // Opening the panel re-reads, so replies and resolves made over MCP show up.
+  const reload = () => {
+    void loadReviewComments(projectId).then(setComments).catch(() => undefined);
+  };
+
+  const commit = async (update: (current: ReviewComment[]) => ReviewComment[]) => {
     setBusy(true);
     setError('');
     try {
-      await saveReviewComments(projectId, next);
+      const next = await updateReviewComments(projectId, update);
       setComments(next);
       return true;
     } catch (cause) {
@@ -107,7 +115,7 @@ function useStoredComments(projectId: string) {
       setBusy(false);
     }
   };
-  return { comments, busy, error, commit };
+  return { comments, busy, error, commit, reload };
 }
 
 function ReviewPanel(props: ReviewPanelProps) {
@@ -141,11 +149,11 @@ function ReviewPanel(props: ReviewPanelProps) {
       props.state,
       selectedItem,
     );
-    return props.commit([...props.comments, createReviewComment(anchor, text)])
+    return props.commit((current) => [...current, createReviewComment(anchor, text)])
       .then((saved) => { if (saved) setText(''); });
   };
   const addReply = (commentId: string) => props.commit(
-    appendReviewReply(props.comments, commentId, reply),
+    (current) => appendReviewReply(current, commentId, reply),
   ).then((saved) => {
     if (saved) {
       setReply('');
@@ -237,12 +245,12 @@ function CommentCard({ comment, ...props }: CommentListProps & { comment: Review
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
         <button type="button" onClick={startReply} style={smallButton}>{t('回复')}</button>
         <button type="button" disabled={props.busy}
-          onClick={() => void props.commit(setReviewResolved(props.comments, comment.id, !comment.resolved))} style={smallButton}>
+          onClick={() => void props.commit((current) => setReviewResolved(current, comment.id, !comment.resolved))} style={smallButton}>
           {comment.resolved ? t('重新打开') : t('解决')}
         </button>
         <span style={{ flex: 1 }} />
         <button type="button" disabled={props.busy} title={t('删除评论')}
-          onClick={() => void props.commit(removeReviewComment(props.comments, comment.id))} style={iconButton}>
+          onClick={() => void props.commit((current) => removeReviewComment(current, comment.id))} style={iconButton}>
           <Icon name="trash" size={12} />
         </button>
       </div>

@@ -18,6 +18,7 @@ const DRAFT_EDIT_TOOL_NAMES = new Set([
   'edit_item', 'manage_effects', 'edit_captions', 'update_watermark',
   'manage_markers', 'apply_caption_avoidance', 'place_graphics_in_safe_zone', 'auto_reframe',
   'manage_design_style',
+  'manage_link_group',
   'import_timeline',
   'export_jianying_draft',
   // Local-path media import lands assets in the session's pool; the file copy
@@ -62,6 +63,9 @@ const SERVER_DIRECT_EDIT_TOOL_NAMES: Record<string, true> = {
   edit_captions: true,
   update_watermark: true,
   manage_markers: true,
+  // Link / sync-lock membership is pure timeline state (linkGroups.ts), applied
+  // to the draft with applyState like every other draft edit.
+  manage_link_group: true,
   import_timeline: true,
   // Reviewed for server-side execution: both run against the draft's EditorCore
   // commands with state/doc only. Their GL catalogs import shaders with Vite's

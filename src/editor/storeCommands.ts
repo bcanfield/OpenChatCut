@@ -98,6 +98,8 @@ export interface EditorCommands {
     align?: 'left' | 'center' | 'right';
   }) => string;
   updateItemProps: (id: string, patch: Record<string, unknown>) => void;
+  /** Rename one timeline clip (its label; the pool asset keeps its own name). */
+  renameItem: (id: string, name: string) => void;
   moveItem: (id: string, to: { track?: TrackId; startFrame?: number }) => void;
   setItemTiming: (id: string, timing: { startFrame?: number; durationInFrames?: number; srcInFrame?: number; ripple?: boolean; rippleEdge?: 'start' | 'end' }) => void;
   slipItem: (id: string, deltaInFrames: number) => SlipResult;

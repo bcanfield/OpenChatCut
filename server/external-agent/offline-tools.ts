@@ -13,6 +13,7 @@ import { EDIT_ITEM_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/edit-item-
 import { EFFECT_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/effect-tools.js';
 import { LIBRARY_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/library-tools.js';
 import { MARKERS_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/markers-tools.js';
+import { MULTICAM_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/multicam-tools.js';
 import { READ_PROJECT_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/read-project-tools.js';
 import { SCRIPT_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/script-tools.js';
 import { TIMELINE_TOOL_SCHEMAS } from '../../src/agent/tools/schemas/timeline-tools.js';
@@ -49,6 +50,7 @@ const OFFLINE_SCHEMA_GROUPS = [
   CAPTIONS_TOOL_SCHEMAS,
   WATERMARK_TOOL_SCHEMAS,
   MARKERS_TOOL_SCHEMAS,
+  MULTICAM_TOOL_SCHEMAS,
   READ_PROJECT_TOOL_SCHEMAS,
   TRANSCRIPT_TOOL_SCHEMAS,
   TIMELINE_IMPORT_TOOL_SCHEMAS,

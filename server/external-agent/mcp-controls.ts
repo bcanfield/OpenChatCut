@@ -46,6 +46,27 @@ export const MCP_CONTROL_TOOLS: Tool[] = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: 'manage_review_comments',
+    description: [
+      'Read, reply to and resolve the review comments pinned in the editor\'s Comments panel for the project this',
+      'session is bound to. Needs no edit session and works with or without an open editor tab.',
+      'action=list (default) returns every comment with id, text, createdAt, resolved, replies and its anchor',
+      '{timelineId, frame, itemId?, assetId?, sourceFrame?, region?}; action=reply adds text to commentId;',
+      'action=resolve sets resolved (default true; false reopens) on commentId. commentId accepts a unique prefix.',
+    ].join(' '),
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['list', 'reply', 'resolve'] },
+        commentId: { type: 'string' },
+        text: { type: 'string', description: 'Reply text (reply).' },
+        resolved: { type: 'boolean', description: 'resolve: true (default) resolves, false reopens.' },
+        projectId: { type: 'string' },
+      },
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
     name: 'get_editor_url',
     description: 'Return the OpenChatCut editor URL for this session project or an explicitly named project.',
     inputSchema: {

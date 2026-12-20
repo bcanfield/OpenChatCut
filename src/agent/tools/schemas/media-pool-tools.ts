@@ -3,7 +3,7 @@ import type { AgentToolSchema } from '../../tool-schema';
 export const MEDIA_POOL_TOOL_SCHEMAS: AgentToolSchema[] = [{
   name: 'manage_media_pool',
   description:
-    'Organize the project media pool: list, create/rename/delete empty folders, move assets, rename display names, favorite/unfavorite, delete assets from the pool, or relink an offline/missing master to a new same-origin media path. Folder and metadata actions do not change timeline clips; relink_asset updates the pool asset and every clip that uses that master.',
+    'Organize the project media pool: list, create/rename/delete empty folders, move assets, rename display names, favorite/unfavorite, delete assets no clip uses, or relink an offline/missing master to a new same-origin media path. Folder and metadata actions do not change timeline clips; relink_asset updates the pool asset and every clip that uses that master.',
   input_schema: {
     type: 'object',
     properties: {
@@ -44,7 +44,7 @@ export const MEDIA_POOL_TOOL_SCHEMAS: AgentToolSchema[] = [{
       confirm: {
         type: 'boolean',
         description:
-          'delete_assets: when any selected asset is still referenced by timeline clips, first call returns needsConfirm; resend with confirm:true to delete pool entries only (clips keep their copied media).',
+          'Ignored. delete_assets refuses (code ASSET_IN_USE) any asset a timeline clip still uses, because deleting a pool asset also removes its clips; remove or relink those clips first.',
       },
     },
     required: ['action'],
