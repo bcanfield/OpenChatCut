@@ -89,3 +89,33 @@
   background: var(--playhead);
   border-radius: 2px 2px 5px 5px;
 }
+
+/* Trim handles: 14 px tabs just outside the selected clip's edges, 44 px to
+   touch (the ::before), lit on the active edge. touch-action none: a drag on
+   one trims, it doesn't scroll the timeline. */
+.tl-handle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  z-index: 3;
+  width: 14px;
+  background: var(--accent);
+  opacity: 0.55;
+  touch-action: none;
+}
+.tl-handle::before { content: ""; position: absolute; top: -8px; bottom: -8px; left: -15px; right: -15px; }
+.tl-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 40%;
+  max-height: 18px;
+  transform: translate(-50%, -50%);
+  border-radius: 1px;
+  background: var(--accent-ink);
+}
+.tl-handle-start { margin-left: -14px; border-radius: 5px 0 0 5px; }
+.tl-handle-end { border-radius: 0 5px 5px 0; }
+.tl-handle-on { opacity: 1; }

@@ -1,5 +1,6 @@
 // The HTTP contract between the server and the phone UI in mobile/. Types only.
 // Change a shape here and both sides fail to typecheck until they agree.
+// Reads are GET routes; the one write route runs agent MCP edit tools (MobileToolCall).
 import type { ProjectDoc } from '../src/editor/types.ts';
 import type { ReviewStatus } from './review-status.ts';
 
@@ -45,6 +46,28 @@ export interface MobileFilmstrip {
   url: string;
   /** The source's length in sequence frames, which the strip spans end to end. */
   sourceFrames: number;
+}
+
+/** One call of an agent MCP edit tool, with the arguments that tool's schema
+ *  takes (assets/agent/openchatcut-tool-schemas.json), minus the edit session,
+ *  which the server adds. Only the tools listed here may be called from the
+ *  phone; a screen that needs another adds it here. */
+export type MobileToolCall =
+  | { tool: 'set_item_timing'; args: { itemId: string; durationInFrames?: number; trimStartFrames?: number; ripple?: boolean } }
+  | { tool: 'split_item'; args: { itemId: string; atFrame: number } }
+  | { tool: 'remove_item'; args: { itemId: string; ripple?: boolean } };
+
+/** POST /api/mobile/v1/projects/:id/edit: the calls run in order in one MCP
+ *  edit session, so they all apply or none do. `label` names the step in the
+ *  editor's history. */
+export interface MobileEditRequest {
+  calls: MobileToolCall[];
+  label?: string;
+}
+
+/** The edit's response: the project as it is after the edit (the detail route's shape). */
+export interface MobileEditResult {
+  detail: MobileProjectDetail;
 }
 
 /** Every error response body. */

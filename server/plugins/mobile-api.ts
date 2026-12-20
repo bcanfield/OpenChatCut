@@ -1,14 +1,19 @@
-// Read-only HTTP facade for the phone UI (mobile/). It turns the project
-// store's raw entries into the small shapes in shared/mobile-api.ts, so the
-// phone app never depends on the ProjectDoc schema or the store's key layout.
-// Edits are not served here: they go through the same tools agents use.
+// HTTP facade for the phone UI (mobile/). Reads turn the project store's raw
+// entries into the small shapes in shared/mobile-api.ts, so the phone app never
+// depends on the ProjectDoc schema or the store's key layout. The one write
+// route hands agent MCP tool calls to mobile-edit.ts, which runs them through
+// the MCP server like any agent: nothing here writes the store.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import type { MobileFilmstrip, MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
+import type {
+  MobileEditRequest, MobileEditResult, MobileFilmstrip, MobileProject, MobileProjectDetail, MobileProjectList,
+} from '../../shared/mobile-api.ts';
 import type { ProjectDoc } from '../../src/editor/types.ts';
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
 import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-status.ts';
-import { projectStoreReadAuthorized } from '../project-store-http-auth.ts';
+import { externalMcpToken } from '../editor-auth.ts';
+import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
+import { mcpUrlFor, MobileEditError, parseEditRequest, runMobileEdit } from './mobile-edit.ts';
 import { getStoredEntry } from './project-store.ts';
 
 export const MOBILE_API_PREFIX = '/api/mobile/v1';
@@ -16,6 +21,9 @@ const PROJECT_ID = /^[a-zA-Z0-9_-]{1,160}$/;
 
 /** The one store read this module needs; injectable for the verify. */
 export type ReadEntry = (key: string) => Promise<{ found: boolean; value?: unknown }>;
+/** Runs a phone edit on a project (mobile-edit.ts runMobileEdit); injectable for the verify. */
+export type RunEdit = (projectId: string, request: MobileEditRequest) => Promise<void>;
+const EDIT_BODY_LIMIT_BYTES = 64 * 1024;
 
 interface IndexMeta {
   id: string;
@@ -169,17 +177,60 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+async function readJson(req: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  for await (const chunk of req) {
+    bytes += (chunk as Buffer).length;
+    if (bytes > EDIT_BODY_LIMIT_BYTES) throw new MobileEditError('request body is too large');
+    chunks.push(chunk as Buffer);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+  } catch {
+    throw new MobileEditError('request body is not JSON');
+  }
+}
+
+/** POST /projects/:id/edit: run the calls, then answer with the project as it now is. */
+async function handleEdit(req: IncomingMessage, res: ServerResponse, id: string, readEntry: ReadEntry, runEdit: RunEdit): Promise<void> {
+  let request: MobileEditRequest;
+  try {
+    request = parseEditRequest(await readJson(req));
+  } catch (error) {
+    if (!(error instanceof MobileEditError)) throw error;
+    sendJson(res, 400, { error: error.message });
+    return;
+  }
+  try {
+    await runEdit(id, request);
+  } catch (error) {
+    if (!(error instanceof MobileEditError)) throw error;
+    sendJson(res, 409, { error: error.message });
+    return;
+  }
+  const detail = await getMobileProject(readEntry, id);
+  if (detail) sendJson(res, 200, { detail } satisfies MobileEditResult);
+  else sendJson(res, 404, { error: 'project not found' });
+}
+
 /** Handles a request under MOBILE_API_PREFIX (req.url already has the prefix stripped). */
 export async function handleMobileApi(
   req: IncomingMessage,
   res: ServerResponse,
   readEntry: ReadEntry,
+  runEdit?: RunEdit,
 ): Promise<void> {
+  const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+  const editId = /^\/projects\/([^/]+)\/edit$/.exec(path)?.[1];
+  if (req.method === 'POST' && editId && PROJECT_ID.test(editId) && runEdit) {
+    await handleEdit(req, res, editId, readEntry, runEdit);
+    return;
+  }
   if (req.method !== 'GET') {
     sendJson(res, 405, { error: 'method not allowed' });
     return;
   }
-  const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   if (path === '/projects') {
     sendJson(res, 200, await listMobileProjects(readEntry));
     return;
@@ -213,12 +264,20 @@ export function mobileApiPlugin(readEntry: ReadEntry = getStoredEntry): Plugin {
   return {
     name: 'openchatcut-mobile-api',
     configureServer(server) {
+      // Edits go to this server's own MCP endpoint, over loopback.
+      const runEdit: RunEdit = async (projectId, request) => {
+        const url = mcpUrlFor(server.httpServer?.address());
+        if (!url) throw new Error('the dev server is not listening');
+        await runMobileEdit({ url, token: externalMcpToken() }, projectId, request);
+      };
       server.middlewares.use(MOBILE_API_PREFIX, (req, res) => {
-        if (!projectStoreReadAuthorized(req)) {
+        // Writes also need a same-origin Origin header, as the project store's do.
+        const authorized = req.method === 'GET' ? projectStoreReadAuthorized(req) : projectStoreHttpAuthorized(req);
+        if (!authorized) {
           sendJson(res, 403, { error: 'untrusted request' });
           return;
         }
-        handleMobileApi(req, res, readEntry).catch((error: unknown) => {
+        handleMobileApi(req, res, readEntry, runEdit).catch((error: unknown) => {
           server.config.logger.error(`[mobile-api] ${error instanceof Error ? error.message : String(error)}`);
           if (!res.headersSent) sendJson(res, 500, { error: 'mobile api failed' });
         });
