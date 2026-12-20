@@ -13,7 +13,7 @@ const noop = () => {};
 const render = (props: Partial<TransitionSheetProps> & { draft?: TransitionDraft }) => {
   const cut = props.cut ?? bare;
   return renderToStaticMarkup(
-    <TransitionSheet cut={cut} fps={24} saved={draftOf(cut)} draft={draftOf(cut)} laneCuts={[cut]} busy={false}
+    <TransitionSheet cut={cut} fps={24} saved={draftOf(cut)} draft={draftOf(cut)} laneCuts={[cut]} assets={[]} busy={false}
       onChange={noop} onApply={noop} onApplyAll={noop} onClose={noop} {...props} />,
   );
 };
@@ -42,6 +42,14 @@ assert.match(whip, /<span>0\.25 s<\/span><span>max 1\.50 s<\/span>/);
 assert.match(whip, /aria-label="Direction"><button type="button" aria-pressed="false">Left<\/button><button type="button" aria-pressed="false">Right<\/button><button type="button" aria-pressed="true">Up<\/button>/);
 assert.match(whip, /role="switch" aria-checked="true" aria-label="Transition on"/);
 assert.match(whip, /<button type="button" class="trs-all">Apply to all 4 V1 cuts<\/button>/);
+// A soft wipe has a direction too; past the footage either side of the cut, a note says the ends hold still.
+const footage = [{ id: 'm', src: '/media/uploads/b', durationInFrames: 200 }] as never;
+const wipe = render({ cut: { ...bare, incoming: { ...bare.incoming, srcInFrame: 4 } }, assets: footage,
+  draft: { type: 'soft-wipe', durationInFrames: 12, direction: 'left', enabled: true } });
+assert.match(wipe, /aria-label="Direction"/);
+assert.match(wipe, /The footage runs out past 0\.38 s: longer, the clips hold a still frame at the ends\./, '4 frames before the cut: 9 frames in all');
+assert.doesNotMatch(render({ cut: { ...bare, incoming: { ...bare.incoming, srcInFrame: 40 } }, assets: footage,
+  draft: { type: 'soft-wipe', durationInFrames: 12, direction: 'left', enabled: true } }), /footage runs out/);
 // A flash has no direction; off says what that means.
 const off = render({ draft: { type: 'flash', durationInFrames: 12, direction: 'left', enabled: false } });
 assert.doesNotMatch(off, /Direction/);
@@ -66,7 +74,7 @@ assert.doesNotMatch(render({}), /custom-shader/, 'not offered at a cut without o
 // A cut between sounds offers the cross-fade only.
 const sounds = render({ cut: { ...bare, audio: true } });
 assert.equal((sounds.match(/class="trs-type"/g) ?? []).length, 2);
-assert.match(sounds, /<span>Audio Cross-fade<\/span>/);
+assert.match(sounds, /<span>Audio Cross-Fade<\/span>/);
 
 // While an edit is in flight every control waits.
 const busy = render({ draft: { type: 'whip-pan', durationInFrames: 12, direction: 'up', enabled: true }, laneCuts: laneOf(bare, 1), busy: true });

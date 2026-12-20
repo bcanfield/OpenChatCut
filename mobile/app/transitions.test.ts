@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import type { ProjectDoc, Timeline, TimelineItem, TransitionItem } from '../../src/editor/types.ts';
 import { lanesOf, sequenceOf, type Lane } from './timeline.ts';
 import {
-  cutsOf, cutWindow, draftOf, durationStops, formatDuration, hasDirection, maxFrames, openCut, transitionName, transitionPreview, transitionSave,
-  transitionSaveAll, typesFor, type Cut,
+  cutsOf, cutWindow, draftOf, durationStops, formatDuration, hasDirection, laneCutsOf, maxFrames, mediaFrames, openCut, openedCut, transitionApply,
+  transitionName, transitionPreview, transitionSave, transitionSaveAll, typesFor, type Cut,
 } from './transitions.ts';
 
 const item = (id: string, track: string, startFrame: number, durationInFrames: number, kind: TimelineItem['kind'] = 'video'): TimelineItem =>
@@ -36,14 +36,23 @@ assert.deepEqual(typesFor(sound), ['audio-cross-fade'], 'a cut between sounds ta
 assert.equal(typesFor(at('b')).length, 16);
 assert.ok(!typesFor(at('b')).includes('audio-cross-fade'));
 // A picture and a sound on one lane don't make a cut.
-const mixed: Lane = { ...v1, clips: [{ item: item('p', 'v1', 0, 24), tone: 'video' }, { item: item('q', 'v1', 24, 24, 'audio'), tone: 'voice' }] };
-assert.deepEqual(cutsOf(mixed, undefined), []);
+const laneOf = (...items: TimelineItem[]): Lane => ({ ...v1, clips: items.map((entry) => ({ item: entry, tone: 'video' as const })) });
+const pairs = (lane: Lane) => cutsOf(lane, undefined).map((cut) => `${cut.outgoing.id}>${cut.incoming.id}`);
+assert.deepEqual(pairs(laneOf(item('p', 'v1', 0, 24), item('q', 'v1', 24, 24, 'audio'))), []);
+// As the engine's reconcile has it: no cut where a third clip spans the seam, and of two clips
+// that end together the later-starting one is the outgoing clip, whatever the lane's order.
+assert.deepEqual(pairs(laneOf(item('p', 'v1', 0, 24), item('over', 'v1', 10, 30), item('q', 'v1', 24, 24))), []);
+assert.deepEqual(pairs(laneOf(item('p', 'v1', 0, 24), item('r', 'v1', 12, 12), item('q', 'v1', 24, 24))), ['r>q']);
+assert.deepEqual(pairs(laneOf(item('r', 'v1', 12, 12), item('p', 'v1', 0, 24), item('q', 'v1', 24, 24))), ['r>q']);
+// A clip that starts with the incoming one is no outgoing clip.
+assert.deepEqual(pairs(laneOf(item('z', 'v1', 24, 0), item('q', 'v1', 24, 24))), []);
 
 // Names (the desktop's English), direction only where the export's shader reads it.
 assert.equal(transitionName('cross-dissolve'), 'Cross Dissolve');
 assert.equal(transitionName('custom-shader', { ...whip, type: 'custom-shader', customLabel: 'Ink bleed' }), 'Ink bleed');
-assert.equal(transitionName('custom-shader'), 'Custom shader');
-assert.deepEqual([hasDirection('whip-pan'), hasDirection('soft-wipe'), hasDirection(null)], [true, false, false]);
+assert.equal(transitionName('custom-shader'), 'Custom Shader');
+assert.equal(transitionName('audio-cross-fade'), 'Audio Cross-Fade');
+assert.deepEqual([hasDirection('whip-pan'), hasDirection('soft-wipe'), hasDirection('flash'), hasDirection(null)], [true, true, false, false]);
 
 // Drafts: what's saved, or None with the reducer's default length, capped by the shorter clip.
 assert.deepEqual(draftOf(at('b')), { type: 'whip-pan', durationInFrames: 12, direction: 'up', enabled: true });
@@ -83,7 +92,7 @@ assert.equal(transitionSave(at('c'), { ...draftOf(at('c')), type: 'custom-shader
 
 // Apply to all: every cut of the lane in one call, each capped by its own clips; nothing for a custom shader.
 const flash = { type: 'flash' as const, durationInFrames: 24, direction: 'left' as const, enabled: true };
-assert.deepEqual(transitionSaveAll(cuts, flash), {
+assert.deepEqual(transitionSaveAll([...cuts, sound], at('c'), flash), {
   calls: [{ tool: 'edit_item', args: {
     adds: [
       { type: 'transition', assetId: 'builtin:tr-flash', incomingItemId: 'c', durationInFrames: 24 },
@@ -93,15 +102,33 @@ assert.deepEqual(transitionSaveAll(cuts, flash), {
   } }],
   label: 'Transitions · every V1 cut',
 });
-assert.deepEqual(transitionSaveAll(cuts, { ...flash, type: null })!.calls[0]!.args, { deletes: [{ type: 'transition', id: 'tw' }] });
-assert.equal(transitionSaveAll(cuts, { ...flash, type: 'custom-shader' }), null);
-assert.equal(transitionSaveAll([at('c')], draftOf(at('c'))), null);
+assert.deepEqual(transitionSaveAll(cuts, at('c'), { ...flash, type: null })!.calls[0]!.args, { deletes: [{ type: 'transition', id: 'tw' }] });
+assert.equal(transitionSaveAll(cuts, at('c'), { ...flash, type: 'custom-shader' }), null);
+assert.equal(transitionSaveAll([at('c')], at('c'), draftOf(at('c'))), null);
+// Another cut's custom shader is left alone (the phone couldn't put it back); the open cut's own is replaced.
+const withShader = cuts.map((cut) => cut.id === 'b' ? custom : cut);
+assert.deepEqual(transitionSaveAll(withShader, at('c'), flash)!.calls[0]!.args,
+  { adds: [{ type: 'transition', assetId: 'builtin:tr-flash', incomingItemId: 'c', durationInFrames: 24 }, { type: 'transition', assetId: 'builtin:tr-flash', incomingItemId: 'e', durationInFrames: 10 }] });
+assert.deepEqual(transitionSaveAll(withShader, at('c'), { ...flash, type: null }), null, 'nothing else to remove');
+const fromShader = transitionSaveAll(withShader, custom, flash)!.calls[0]!.args as { adds: unknown[]; updates: unknown[] };
+assert.deepEqual([fromShader.adds.length, fromShader.updates], [2, [{ type: 'transition', id: 'tw', assetId: 'builtin:tr-flash', durationInFrames: 24 }]]);
+// The sheet's ✓ and Apply to all, from what's open.
+const ui = { cutId: 'c', draft: flash };
+assert.equal(openedCut(cuts, ui), at('c'));
+assert.equal(openedCut(cuts, { ...ui, cutId: 'gone' }), null, 'an edit removed the cut');
+assert.equal(openedCut(cuts, null), null);
+assert.deepEqual(laneCutsOf([...cuts, sound], at('c')), cuts);
+assert.deepEqual(transitionApply(cuts, ui, false), transitionSave(at('c'), flash));
+assert.deepEqual(transitionApply(cuts, ui, true), transitionSaveAll(cuts, at('c'), flash));
+assert.equal(transitionApply(cuts, { ...ui, cutId: 'gone' }, true), null);
 
 // The preview: the draft in place of the cut's transition, the rest untouched.
-const shown = transitionPreview(doc, sequence, at('c'), { type: 'soft-wipe', durationInFrames: 99, direction: 'left', enabled: false });
+const shown = transitionPreview(doc, sequence, at('c'), { type: 'soft-wipe', durationInFrames: 99, direction: 'down', enabled: false });
 assert.deepEqual(shown.sequence.timeline.transitions, [whip, {
-  id: 'draft-c', type: 'soft-wipe', durationInFrames: 40, outgoingItemId: 'b', incomingItemId: 'c', trackId: 'v1', direction: 'left', enabled: false,
+  id: 'draft-c', type: 'soft-wipe', durationInFrames: 40, outgoingItemId: 'b', incomingItemId: 'c', trackId: 'v1', direction: 'down', enabled: false,
 }]);
+assert.equal(transitionPreview(doc, sequence, at('b'), { ...draftOf(at('b')), type: 'flash', direction: 'left' }).sequence.timeline.transitions![0]!.direction, 'up',
+  'a type without a direction previews what saving keeps');
 assert.equal(shown.doc.timelines[0], shown.sequence.timeline);
 assert.equal(sequence.timeline.transitions!.length, 1, 'the saved sequence is untouched');
 const kept = transitionPreview(doc, sequence, custom, { ...draftOf(custom), durationInFrames: 6 }).sequence.timeline.transitions!;
@@ -112,7 +139,16 @@ assert.deepEqual(transitionPreview(doc, sequence, at('b'), { ...draftOf(at('b'))
 assert.deepEqual(cutWindow(at('b'), draftOf(at('b')), 24, sequence.durationInFrames), [48 - 6 - 24, 48 + 6 + 24]);
 assert.deepEqual(cutWindow(at('c'), draftOf(at('c')), 24, sequence.durationInFrames), [122 - 24, 122 + 24], 'None: the hard cut');
 assert.deepEqual(cutWindow(at('e'), { ...draftOf(at('e')), type: 'flash' }, 24, sequence.durationInFrames), [195 - 5 - 24, sequence.durationInFrames - 1]);
+// The footage past the cut: the incoming clip starts 10 source frames in (5 frames before the cut at most, so 11),
+// the outgoing one has 30 source frames left after its 48 (30 × 2 = 60). Unknown sources (pictures) don't limit it.
+const assets = [{ id: 'm1', src: '/media/uploads/a', durationInFrames: 78 }, { id: 'm2', src: '/media/uploads/b', durationInFrames: 200 }] as never;
+const footage: Cut = { ...at('b'), outgoing: { ...at('b').outgoing, srcInFrame: 0 }, incoming: { ...at('b').incoming, srcInFrame: 5 } };
+assert.equal(mediaFrames(footage, assets), 11);
+assert.equal(mediaFrames({ ...footage, incoming: { ...footage.incoming, srcInFrame: 50 } }, assets), 60);
+assert.equal(mediaFrames(footage, []), null, 'no source lengths known');
+assert.equal(mediaFrames({ ...footage, outgoing: { ...footage.outgoing, kind: 'image' }, incoming: { ...footage.incoming, kind: 'image' } }, assets), null);
+
 // Tapping a cut opens the sheet on what it has, at the start of its loop.
 assert.deepEqual(openCut(at('b'), 24, sequence.durationInFrames), { ui: { cutId: 'b', draft: draftOf(at('b')) }, seek: 18 });
 
-console.log('transitions.test: cuts, names, drafts, duration stops, saves, apply to all, preview, loop and opening passed');
+console.log('transitions.test: cuts, names, drafts, duration stops, saves, apply to all, preview, loop, footage, opening and the sheet saves passed');

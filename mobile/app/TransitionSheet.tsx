@@ -2,13 +2,14 @@
 // the timeline zone, and the preview above loops the cut, playing the draft.
 // Header: Reset (back to what's saved) · the cut · ✓ (save). The grabber closes
 // it without saving. A row of types, None first (None removes the transition),
-// then its duration in quarter seconds up to the shorter clip, its direction
+// then its duration in quarter seconds up to the shorter clip (with a note past
+// the footage either side of the cut), its direction
 // where the type has one, on/off, and Apply to all the lane's cuts.
 // Controlled: the screen holds the draft (transitions.ts) and saves it through useEdit.
-import type { TransitionType } from '../../src/editor/types.ts';
+import type { MediaAsset, TransitionType } from '../../src/editor/types.ts';
 import { CheckIcon } from './icons.tsx';
 import {
-  durationStops, formatDuration, hasDirection, maxFrames, transitionName, typesFor, type Cut, type TransitionDraft,
+  cutName, durationStops, formatDuration, hasDirection, maxFrames, mediaFrames, transitionName, typesFor, type Cut, type TransitionDraft,
 } from './transitions.ts';
 import { Slider } from './VolumeSheet.tsx';
 
@@ -20,6 +21,8 @@ export interface TransitionSheetProps {
   draft: TransitionDraft;
   /** The lane's cuts, this one included: Apply to all shows when there's more than one. */
   laneCuts: Cut[];
+  /** The project's media, for how much footage runs past the cut. */
+  assets: readonly MediaAsset[];
   busy: boolean;
   onChange: (draft: TransitionDraft) => void;
   onApply: () => void;
@@ -34,7 +37,7 @@ const DIRECTIONS = [
   { value: 'down', label: 'Down' },
 ] as const;
 
-export function TransitionSheet({ cut, fps, saved, draft, laneCuts, busy, onChange, onApply, onApplyAll, onClose }: TransitionSheetProps) {
+export function TransitionSheet({ cut, fps, saved, draft, laneCuts, assets, busy, onChange, onApply, onApplyAll, onClose }: TransitionSheetProps) {
   const set = (patch: Partial<TransitionDraft>) => onChange({ ...draft, ...patch });
   const max = maxFrames(cut);
   const stops = durationStops(fps, max, saved.durationInFrames);
@@ -42,7 +45,8 @@ export function TransitionSheet({ cut, fps, saved, draft, laneCuts, busy, onChan
   const index = at < 0 ? stops.length - 1 : at;
   // A custom shader is listed while the cut has one: the phone can keep it but not make one.
   const types: readonly TransitionType[] = saved.type === 'custom-shader' ? ['custom-shader', ...typesFor(cut)] : typesFor(cut);
-  const title = `${cut.lane.alias} cut ${cut.number}`;
+  const title = cutName(cut);
+  const media = mediaFrames(cut, assets);
   // Apply to all sets the draft at every cut; with None, it shows only when there is something to remove.
   const all = laneCuts.length > 1 && draft.type !== 'custom-shader' && (draft.type || laneCuts.some((other) => other.transition));
   return (
@@ -66,6 +70,9 @@ export function TransitionSheet({ cut, fps, saved, draft, laneCuts, busy, onChan
             <Slider label="Duration" text={formatDuration(stops[index]!, fps)} min={0} max={stops.length - 1} step={1} value={index}
               ends={[formatDuration(stops[0]!, fps), `max ${formatDuration(max, fps)}`]} busy={busy}
               onChange={(next) => set({ durationInFrames: stops[next]! })} />
+            {media !== null && stops[index]! > media && (
+              <p className="vol-note">The footage runs out past {formatDuration(media, fps)}: longer, the clips hold a still frame at the ends.</p>
+            )}
             {hasDirection(draft.type) && (
               <div className="vol-row">
                 <span>Direction</span>

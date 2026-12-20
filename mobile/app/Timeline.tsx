@@ -5,15 +5,15 @@
 // dragging one reports frames moved (onTrim) and the screen draws the result
 // back as `draft`. The edit itself is the screen's (useEdit), not this component's.
 // Audio clips draw their waveform, and clips with fades draw the ramps.
-// With `onCut`, each cut (two clips that meet) has a button that opens the
-// transition sheet (screen 6), drawn filled when the cut has a transition.
+// Given `cuts` and `onCut`, each cut (two clips that meet) has a button that
+// opens the transition sheet (screen 6), drawn filled when it has a transition.
 import { memo, useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { TimelineItem } from '../../src/editor/types.ts';
 import type { MobileFilmstrip } from './api.ts';
 import {
   filmstripStyle, formatSeconds, laneCollapsed, pixelsPerSecond, rulerMarks, ScrubSync, waveformPath, type Lane, type LaneClip, type Sequence,
 } from './timeline.ts';
-import { cutsOf, transitionName, type Cut } from './transitions.ts';
+import { cutName, transitionName, type Cut } from './transitions.ts';
 import { edgeAt, type Edge, type Timing } from './trim.ts';
 import { usePeaks } from './usePeaks.ts';
 
@@ -43,14 +43,15 @@ export interface TimelineProps {
   draft?: Timing | null;
   /** Trim handle drags; without it the selected clip has no handles. */
   onTrim?: (event: TrimEvent) => void;
-  /** A cut was tapped; without it cuts have no buttons. */
+  /** The cuts (transitions.ts cutsOf) and what tapping one does; without both, cuts have no buttons. */
+  cuts?: Cut[];
   onCut?: (cut: Cut) => void;
 }
 
 /** Phone width, until the first measurement (and in the tests). */
 const DEFAULT_WIDTH = 390;
 
-export function Timeline({ sequence, lanes, filmstrips, waveforms, frame, selectedId, onSeek, onSelect, edge = 'end', draft = null, onTrim, onCut }: TimelineProps) {
+export function Timeline({ sequence, lanes, filmstrips, waveforms, frame, selectedId, onSeek, onSelect, edge = 'end', draft = null, onTrim, cuts, onCut }: TimelineProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
@@ -86,7 +87,7 @@ export function Timeline({ sequence, lanes, filmstrips, waveforms, frame, select
     <div className="tl" ref={rootRef}>
       <div className="tl-scroll" ref={scrollRef} onScroll={onScroll} onClick={() => onSelect(null)}>
         <TimelineContent sequence={sequence} lanes={lanes} filmstrips={filmstrips} waveforms={waveforms} width={width} pxPerFrame={pxPerFrame}
-          selectedId={selectedId} onSelect={onSelect} edge={edge} draft={draft} onTrim={onTrim} onCut={onCut} />
+          selectedId={selectedId} onSelect={onSelect} edge={edge} draft={draft} onTrim={onTrim} cuts={onCut ? cuts : undefined} onCut={onCut} />
       </div>
       <i className="tl-playhead" aria-hidden="true" />
     </div>
@@ -94,7 +95,7 @@ export function Timeline({ sequence, lanes, filmstrips, waveforms, frame, select
 }
 
 /** The ruler and lanes. Memoized: during playback only the scroll position changes. */
-const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstrips, waveforms, width, pxPerFrame, selectedId, onSelect, edge, draft, onTrim, onCut }: {
+const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstrips, waveforms, width, pxPerFrame, selectedId, onSelect, edge, draft, onTrim, cuts, onCut }: {
   sequence: Sequence;
   lanes: Lane[];
   filmstrips: Record<string, MobileFilmstrip>;
@@ -106,6 +107,7 @@ const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstr
   edge: Edge;
   draft: Timing | null;
   onTrim: ((event: TrimEvent) => void) | undefined;
+  cuts: Cut[] | undefined;
   onCut: ((cut: Cut) => void) | undefined;
 }) {
   const { fps } = sequence.timeline;
@@ -135,7 +137,7 @@ const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstr
               );
             })}
             {/* The selected clip's lane has its trim handles at those edges instead. */}
-            {onCut && !collapsed && !selected && cutsOf(lane, sequence.timeline.transitions).map((cut) => (
+            {onCut && !collapsed && !selected && cuts?.filter((cut) => cut.lane.id === lane.id).map((cut) => (
               <CutButton key={cut.id} cut={cut} at={pad + cut.incoming.startFrame * pxPerFrame} onCut={onCut} />
             ))}
             {onTrim && shownSelected && (['start', 'end'] as const).map((side) => (
@@ -192,7 +194,7 @@ function CutButton({ cut, at, onCut }: { cut: Cut; at: number; onCut: (cut: Cut)
   const what = transition ? `${transitionName(transition.type, transition)}${transition.enabled === false ? ', off' : ''}` : 'no transition';
   return (
     <button type="button" className={`tl-cut${state}`} style={{ left: at }}
-      aria-label={`${cut.lane.alias} cut ${cut.number}: ${what}`}
+      aria-label={`${cutName(cut)}: ${what}`}
       onClick={(event) => { event.stopPropagation(); onCut(cut); }}><i /></button>
   );
 }

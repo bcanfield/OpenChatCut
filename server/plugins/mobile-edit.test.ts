@@ -58,11 +58,13 @@ for (const args of [
 // Transitions: built-in types added at a clip, their fields changed, or removed; never a custom shader's GLSL.
 const fade = { type: 'transition', assetId: 'builtin:tr-whip-pan', incomingItemId: 'b', durationInFrames: 12, direction: 'up', enabled: false };
 assert.equal(volumeEdit({ adds: [fade], updates: [{ type: 'transition', id: 't', enabled: true }], deletes: [{ type: 'transition', id: 'u' }] }).calls.length, 1);
+// An audio cut's transition is the built-in cross-fade.
 assert.equal(volumeEdit({ updates: [{ type: 'transition', id: 't', assetId: 'builtin:tr-audio-cross-fade', durationInFrames: 2 }] }).calls.length, 1);
 for (const args of [
   { adds: [{ ...fade, assetId: 'builtin:tr-custom-shader' }] },
   { adds: [{ ...fade, customFrag: 'void main(){}' }] },
   { adds: [{ ...fade, assetId: 'custom:tr-1' }] },
+  { adds: [{ ...fade, assetId: 'builtin:tr-made-up' }] },
   { adds: [{ ...fade, durationInFrames: undefined }] },
   { adds: [{ ...fade, durationInFrames: 1 }] },
   { adds: [{ ...fade, direction: 'sideways' }] },

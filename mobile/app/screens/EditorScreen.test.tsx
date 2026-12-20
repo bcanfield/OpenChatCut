@@ -4,6 +4,7 @@ import type { ProjectDoc, Timeline, TimelineItem, TrackFlags } from '../../../sr
 import type { MobileProjectDetail } from '../api.ts';
 import { ClipToolbar } from '../ClipToolbar.tsx';
 import { lanesOf, sequenceOf } from '../timeline.ts';
+import { cutsOf } from '../transitions.ts';
 import { clipActions } from '../trim.ts';
 import { keyboardViewport } from '../useKeyboard.ts';
 import { EditorView, type EditorViewProps } from './EditorScreen.tsx';
@@ -150,18 +151,20 @@ assert.equal(keyboardViewport(844, null), null);
 // not on the selected clip's lane (its handles sit there), nor while an edit is in flight.
 const cutButtons = (markup: string) => [...markup.matchAll(/<button type="button" class="(tl-cut[^"]*)" style="left:([\d.]+)px" aria-label="([^"]+)"/g)]
   .map((match) => [match[1], Number(match[2]), match[3]]);
+const cuts = lanes.flatMap((lane) => cutsOf(lane, timeline.transitions));
 const pxPerFrame = 390 / (sequence.durationInFrames / 24) / 24; // the whole reel across the default 390 px
-assert.deepEqual(cutButtons(render({ onCut: noop })), [['tl-cut', 195 + 36 * pxPerFrame, 'V1 cut 1: no transition']]);
-assert.deepEqual(cutButtons(render({})), [], 'no handler, no buttons');
+assert.deepEqual(cutButtons(render({ cuts, onCut: noop })), [['tl-cut', 195 + 36 * pxPerFrame, 'V1 cut 1: no transition']]);
+assert.deepEqual(cutButtons(render({ cuts })), [], 'no handler, no buttons');
 const withTransition = { ...detail, doc: { ...detail.doc, timelines: [{ ...timeline, transitions: [
   { id: 't', type: 'whip-pan' as const, durationInFrames: 12, outgoingItemId: 'shot1', incomingItemId: 'shot2', trackId: 'track_v1', enabled: false },
 ] }] } as unknown as ProjectDoc };
 const transitionSequence = sequenceOf(withTransition)!;
-assert.deepEqual(cutButtons(render({ onCut: noop, state: { status: 'ready', data: withTransition, loadedAt: 0 }, sequence: transitionSequence, lanes: lanesOf(transitionSequence) }))
+assert.deepEqual(cutButtons(render({ onCut: noop, state: { status: 'ready', data: withTransition, loadedAt: 0 }, sequence: transitionSequence,
+  lanes: lanesOf(transitionSequence), cuts: lanesOf(transitionSequence).flatMap((lane) => cutsOf(lane, transitionSequence.timeline.transitions)) }))
   .map(([className, , label]) => [className, label]), [['tl-cut tl-cut-off', 'V1 cut 1: Whip Pan, off']]);
-assert.deepEqual(cutButtons(render({ onCut: noop, selectedId: 'shot2' })), [], 'the selected clip\'s lane shows its handles instead');
-assert.equal(cutButtons(render({ onCut: noop, selectedId: 'line' })).length, 1, 'other lanes keep theirs');
-assert.deepEqual(cutButtons(render({ onCut: noop, edit: { ...idle, busy: true } })), []);
+assert.deepEqual(cutButtons(render({ cuts, onCut: noop, selectedId: 'shot2' })), [], 'the selected clip\'s lane shows its handles instead');
+assert.equal(cutButtons(render({ cuts, onCut: noop, selectedId: 'line' })).length, 1, 'other lanes keep theirs');
+assert.deepEqual(cutButtons(render({ cuts, onCut: noop, edit: { ...idle, busy: true } })), []);
 
 // Loading, error and no-sequence states.
 assert.match(render({ state: { status: 'loading' } }), /Loading…/);

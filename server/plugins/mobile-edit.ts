@@ -10,6 +10,7 @@ import type { AddressInfo } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { MobileEditRequest, MobileToolCall } from '../../shared/mobile-api.ts';
+import { AUDIO_TRANSITION_ORDER, TRANSITION_ORDER } from '../../src/editor/transitionTypes.ts';
 
 /** The tools the phone may call, kept equal to MobileToolCall's by the type below. */
 const EDIT_TOOLS: Record<MobileToolCall['tool'], true> = {
@@ -83,18 +84,18 @@ const wordOverride = (entry: unknown): boolean => only(entry, 'wordRef', 'wordIn
   && (entry.forcePageBreak === undefined || typeof entry.forcePageBreak === 'boolean');
 
 const DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
-/** A transition's optional fields, as the phone sends them. A custom shader can't be added
- *  or switched to: it needs its GLSL (customFrag), which the phone never writes. */
+/** The built-in types' library ids. Not a custom shader: it needs its GLSL (customFrag), which the phone never writes. */
+const BUILTIN_TRANSITIONS = new Set([...TRANSITION_ORDER, ...AUDIO_TRANSITION_ORDER].map((type) => `builtin:tr-${type}`));
+/** A transition's optional fields, as the phone sends them. */
 const transitionFields = (entry: Args): boolean =>
-  (entry.assetId === undefined || (typeof entry.assetId === 'string' && /^builtin:tr-[a-z-]+$/.test(entry.assetId)
-    && entry.assetId !== 'builtin:tr-custom-shader'))
+  (entry.assetId === undefined || BUILTIN_TRANSITIONS.has(entry.assetId as string))
   && (entry.durationInFrames === undefined || (Number.isInteger(entry.durationInFrames) && (entry.durationInFrames as number) >= 2))
   && (entry.direction === undefined || DIRECTIONS.has(entry.direction as string))
   && (entry.enabled === undefined || typeof entry.enabled === 'boolean');
 const transitionAdd = (add: unknown): boolean => only(add, 'type', 'assetId', 'incomingItemId', 'durationInFrames', 'direction', 'enabled')
   && add.type === 'transition' && text(add.assetId) && text(add.incomingItemId) && add.durationInFrames !== undefined && transitionFields(add);
 const transitionUpdate = (update: unknown): boolean => only(update, 'type', 'id', 'assetId', 'durationInFrames', 'direction', 'enabled')
-  && update.type === 'transition' && text(update.id) && Object.keys(update).length > 2 && transitionFields(update);
+  && update.type === 'transition' && text(update.id) && Object.keys(update).length > 2 /* a field besides type and id */ && transitionFields(update);
 const transitionDelete = (entry: unknown): boolean => only(entry, 'type', 'id') && entry.type === 'transition' && text(entry.id);
 /** edit_item's transition lists: at least one, every entry a transition. */
 const transitionEdit = (args: Args): boolean => only(args, 'adds', 'updates', 'deletes')

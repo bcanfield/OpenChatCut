@@ -3,8 +3,9 @@
 // the sequence the player previews it in, and the edit_item transition call
 // that saves it. Pure, so the tests cover it; TransitionSheet draws it and
 // EditorScreen wires it up.
+import { remainingSourceFrames, sourceFramesToTimelineFrames } from '../../src/editor/sourceLimit.ts';
 import {
-  AUDIO_TRANSITION_ORDER, TRANSITION_ORDER, type ProjectDoc, type Timeline, type TimelineItem, type TransitionDirection, type TransitionItem,
+  AUDIO_TRANSITION_ORDER, TRANSITION_ORDER, type MediaAsset, type ProjectDoc, type Timeline, type TimelineItem, type TransitionDirection, type TransitionItem,
   type TransitionType,
 } from '../../src/editor/types.ts';
 import type { MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate } from './api.ts';
@@ -32,21 +33,28 @@ export interface TransitionDraft {
   enabled: boolean;
 }
 
-/** The engine's adjacency rule (src/editor/reducerTrackActions.ts addTransition, and
- *  src/agent/tools/edit-item-shared.ts findAdjacentOutgoing, which the MCP tool runs):
- *  the outgoing clip is the latest-ending clip of the same lane and kind (sound or
- *  picture) that ends at most 2 frames after the incoming starts, and starts at most 2 before. */
-const ADJACENT_FRAMES = 2;
+/** Adapted from the engine's cut rule, which is outside the boundary: the transition
+ *  reconcile every edit runs (src/editor/transitionReconcile.ts), stricter than the
+ *  add-time checks (reducerTrackActions.ts addTransition, edit-item-shared.ts
+ *  findAdjacentOutgoing), so a cut offered here is one a transition survives on.
+ *  Among clips of the lane of the same kind (sound or picture), the outgoing clip starts
+ *  before the incoming one and ends within 2 frames of its start, the latest-ending
+ *  (then latest-starting) such clip; and no third clip spans the seam. */
+const SEAM_FRAMES = 2;
 const isSound = (item: TimelineItem) => item.kind === 'audio';
 const endOf = (item: TimelineItem) => item.startFrame + item.durationInFrames;
 
 function outgoingOf(clips: TimelineItem[], incoming: TimelineItem): TimelineItem | null {
+  const seam = incoming.startFrame;
   let outgoing: TimelineItem | null = null;
   for (const item of clips) {
-    if (item === incoming || isSound(item) !== isSound(incoming) || endOf(item) > incoming.startFrame + ADJACENT_FRAMES) continue;
-    if (!outgoing || endOf(item) > endOf(outgoing)) outgoing = item;
+    if (item === incoming || isSound(item) !== isSound(incoming) || item.startFrame >= seam || endOf(item) > seam + SEAM_FRAMES) continue;
+    if (!outgoing || endOf(item) > endOf(outgoing) || (endOf(item) === endOf(outgoing) && item.startFrame > outgoing.startFrame)) outgoing = item;
   }
-  return outgoing && incoming.startFrame - endOf(outgoing) <= ADJACENT_FRAMES ? outgoing : null;
+  if (!outgoing || Math.abs(seam - endOf(outgoing)) > SEAM_FRAMES) return null;
+  const covered = clips.some((item) => item !== incoming && item !== outgoing && isSound(item) === isSound(incoming)
+    && item.startFrame < seam && endOf(item) > seam);
+  return covered ? null : outgoing;
 }
 
 /** A lane's cuts in time order, each with its transition. */
@@ -69,8 +77,8 @@ export function typesFor(cut: Cut): readonly TransitionType[] {
   return cut.audio ? AUDIO_TRANSITION_ORDER : TRANSITION_ORDER;
 }
 
-/** The desktop's English names (src/i18n/dict/en/editor.ts, keyed by TRANSITION_LABELS;
- *  the boundary keeps mobile/ out of src/i18n). */
+/** The desktop's English names (src/i18n/dict/en/editor.ts and en/components.ts, keyed by
+ *  TRANSITION_LABELS; the boundary keeps mobile/ out of src/i18n). */
 const NAMES: Record<TransitionType, string> = {
   'anticipation-zoom': 'Anticipation Zoom',
   'clean-line-wipe': 'Clean Line Wipe',
@@ -88,17 +96,18 @@ const NAMES: Record<TransitionType, string> = {
   'radial-blur': 'Radial Blur',
   'glitch-cut': 'Glitch Cut',
   'dip-to-color': 'Dip to Color',
-  'audio-cross-fade': 'Audio Cross-fade',
-  'custom-shader': 'Custom shader',
+  'audio-cross-fade': 'Audio Cross-Fade',
+  'custom-shader': 'Custom Shader',
 };
 
 export function transitionName(type: TransitionType, transition?: TransitionItem | null): string {
   return type === 'custom-shader' && transition?.customLabel ? transition.customLabel : NAMES[type];
 }
 
-/** Only the whip pan reads its direction in the export's shader (src/gl/transitions.ts u_dir).
- *  The desktop also offers it on the soft wipe, where only the preview's CSS stand-in uses it. */
-export const hasDirection = (type: TransitionType | null): boolean => type === 'whip-pan';
+/** The types with a direction, as the desktop's inspector has them (InspectorMediaControls.tsx
+ *  needsDir): the whip pan's shader reads it (src/gl/transitions.ts u_dir), and the soft wipe's
+ *  CSS entrance (src/editor/transitionPreview.tsx), which clips the GL path can't texture export with. */
+export const hasDirection = (type: TransitionType | null): boolean => type === 'whip-pan' || type === 'soft-wipe';
 /** The engine's default when none is set (TimelineComposition, `t.direction ?? 'left'`). */
 const DEFAULT_DIRECTION: TransitionDirection = 'left';
 
@@ -106,6 +115,20 @@ const DEFAULT_DIRECTION: TransitionDirection = 'left';
  *  setTransition and addTransition clamp, which keeps it off freeze frames). */
 export function maxFrames(cut: Cut): number {
   return Math.max(2, Math.min(cut.outgoing.durationInFrames, cut.incoming.durationInFrames));
+}
+
+/** The longest transition the footage covers: the composition plays floor(L/2) frames of
+ *  the incoming clip from before its in-point and the rest of the outgoing clip from past
+ *  its out-point, and holds a frame where the source runs out (sourceLimit.ts sourceFrameAt).
+ *  Null when neither side's source length is known (pictures, text, unindexed media). */
+export function mediaFrames(cut: Cut, assets: readonly MediaAsset[]): number | null {
+  const { outgoing, incoming } = cut;
+  const tail = remainingSourceFrames(outgoing, outgoing.srcInFrame ?? 0, assets);
+  const outRoom = tail === null ? Infinity : Math.max(0, tail - outgoing.durationInFrames);
+  const inRoom = remainingSourceFrames(incoming, incoming.srcInFrame ?? 0, assets) === null
+    ? Infinity : Math.floor(sourceFramesToTimelineFrames(incoming, incoming.srcInFrame ?? 0));
+  const frames = Math.min(2 * inRoom + 1, 2 * outRoom);
+  return Number.isFinite(frames) ? frames : null;
 }
 
 /** A new transition's length: the reducer's addTransition default (30 frames, 15 for sound), capped. */
@@ -163,7 +186,8 @@ function addEntries(entries: Entries, cut: Cut, draft: TransitionDraft): void {
   if (durationInFrames !== was.durationInFrames) update.durationInFrames = durationInFrames;
   if (directed && draft.direction !== was.direction) update.direction = draft.direction;
   if (draft.enabled !== was.enabled) update.enabled = draft.enabled;
-  if (Object.keys(update).length > 2) entries.updates.push(update);
+  const changed = Object.keys(update).length > 2; // more than type and id
+  if (changed) entries.updates.push(update);
 }
 
 function editOf({ adds, updates, deletes }: Entries): MobileToolCall | null {
@@ -173,7 +197,7 @@ function editOf({ adds, updates, deletes }: Entries): MobileToolCall | null {
   } };
 }
 
-const cutName = (cut: Cut) => `${cut.lane.alias} cut ${cut.number}`;
+export const cutName = (cut: Cut) => `${cut.lane.alias} cut ${cut.number}`;
 
 /** What ✓ does: the edit that saves the draft at this cut, named for the editor's
  *  history, or null when nothing changed (the sheet just closes). */
@@ -184,15 +208,18 @@ export function transitionSave(cut: Cut, draft: TransitionDraft): { calls: Mobil
   return call ? { calls: [call], label: `Transition · ${cutName(cut)}` } : null;
 }
 
-/** Apply to all: the draft at every cut of the lane (each capped by its own clips),
- *  as one edit. Null when it changes nothing, or for a custom shader, which only
+/** Apply to all: the draft at `cut` and every other cut of its lane (each capped by its
+ *  own clips), as one edit. Other cuts' custom shaders are left alone, since the phone
+ *  can't put one back. Null when it changes nothing, or for a custom shader, which only
  *  its own cut has. */
-export function transitionSaveAll(cuts: Cut[], draft: TransitionDraft): { calls: MobileToolCall[]; label: string } | null {
-  if (draft.type === 'custom-shader' || !cuts.length) return null;
+export function transitionSaveAll(cuts: Cut[], cut: Cut, draft: TransitionDraft): { calls: MobileToolCall[]; label: string } | null {
+  if (draft.type === 'custom-shader') return null;
   const entries: Entries = { adds: [], updates: [], deletes: [] };
-  for (const cut of cuts) addEntries(entries, cut, draft);
+  for (const other of cuts) {
+    if (other.lane.id === cut.lane.id && (other.id === cut.id || other.transition?.type !== 'custom-shader')) addEntries(entries, other, draft);
+  }
   const call = editOf(entries);
-  return call ? { calls: [call], label: `Transitions · every ${cuts[0]!.lane.alias} cut` } : null;
+  return call ? { calls: [call], label: `Transitions · every ${cut.lane.alias} cut` } : null;
 }
 
 /** The sequence with the draft at this cut, for the player to play before it's saved. */
@@ -212,7 +239,7 @@ export function transitionPreview(doc: ProjectDoc, sequence: Sequence, cut: Cut,
       outgoingItemId: cut.outgoing.id,
       incomingItemId: cut.incoming.id,
       trackId: cut.incoming.track,
-      direction: draft.direction,
+      direction: hasDirection(draft.type) ? draft.direction : cut.transition?.direction,
       enabled: draft.enabled,
     }] : others,
   };
@@ -243,4 +270,21 @@ export interface TransitionUi {
 export function openCut(cut: Cut, fps: number, durationInFrames: number): { ui: TransitionUi; seek: number } {
   const draft = draftOf(cut);
   return { ui: { cutId: cut.id, draft }, seek: cutWindow(cut, draft, fps, durationInFrames)[0] };
+}
+
+/** The lane's cuts, the open one included: what Apply to all covers. */
+export function laneCutsOf(cuts: Cut[], cut: Cut): Cut[] {
+  return cuts.filter((other) => other.lane.id === cut.lane.id);
+}
+
+/** The open cut, as the project has it now; null when an edit has removed it (the sheet closes). */
+export function openedCut(cuts: Cut[], ui: TransitionUi | null): Cut | null {
+  return ui ? cuts.find((cut) => cut.id === ui.cutId) ?? null : null;
+}
+
+/** ✓ (or Apply to all, `all`): the edit that saves the open sheet's draft, or null when it changes nothing. */
+export function transitionApply(cuts: Cut[], ui: TransitionUi, all: boolean): { calls: MobileToolCall[]; label: string } | null {
+  const cut = openedCut(cuts, ui);
+  if (!cut) return null;
+  return all ? transitionSaveAll(cuts, cut, ui.draft) : transitionSave(cut, ui.draft);
 }
