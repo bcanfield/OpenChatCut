@@ -58,7 +58,7 @@ export function ExportSheet({ project, control, onClose }: ExportSheetProps) {
                 <video className="exp-video" src={job.file.url} controls playsInline preload="metadata" />
                 <span className="exp-file">
                   <span>{fileLine(job)}</span>
-                  <a className="exp-download" href={job.file.url} download={job.file.name}>Download</a>
+                  <a className="exp-download" href={job.file.downloadUrl} download={job.file.name}>Download</a>
                 </span>
                 <span className="exp-hint">
                   {isOlderCut(job, project) && 'The project has changed since this export. '}The Mac keeps the file for about an hour.

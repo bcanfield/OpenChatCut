@@ -119,8 +119,9 @@ export interface MobileExportJob {
   startedAt: number;
   /** The project's `updatedAt` when it was exported, so the sheet can say it has changed since. */
   projectUpdatedAt: number;
-  /** The finished file, served from the editor's media uploads until the server cleans it up (about an hour). */
-  file: { url: string; name: string; width: number | null; height: number | null; sizeBytes: number | null } | null;
+  /** The finished file, served from the editor's media uploads until the server cleans it up (about an hour):
+   *  `url` plays it, `downloadUrl` (GET /projects/:id/export/file) saves it as `name` (an attachment, which iOS saves rather than plays). */
+  file: { url: string; downloadUrl: string; name: string; width: number | null; height: number | null; sizeBytes: number | null } | null;
   /** Why it failed or stopped. */
   error: string | null;
 }

@@ -45,10 +45,10 @@ assert.match(running, /<button type="button" class="exp-go" disabled="">Exportin
 assert.deepEqual(enabled(running).map((tag) => /class="([^"]+)"/.exec(tag)?.[1]), ['sheet-grab', 'exp-close', 'exp-stop']);
 
 // Done: the file plays and downloads, with its size; Export again.
-const file = { url: '/media/uploads/openchatcut-export-job-a.mp4', name: 'stonemason preview.mp4', width: 1080, height: 1920, sizeBytes: 21_400_000 };
+const file = { url: '/media/uploads/openchatcut-export-job-a.mp4', downloadUrl: '/api/mobile/v1/projects/p/export/file', name: 'stonemason preview.mp4', width: 1080, height: 1920, sizeBytes: 21_400_000 };
 const done = render({ presets, job: job({ status: 'succeeded', progress: 100, file }) });
 assert.match(done, /<div class="exp-job exp-succeeded" role="status"><span class="exp-job-head"><b>Ready<\/b><\/span><video class="exp-video" src="\/media\/uploads\/openchatcut-export-job-a.mp4" controls="" playsInline="" preload="metadata"><\/video>/);
-assert.match(done, /<span>Reel · 1080×1920 · 21.4 MB<\/span><a class="exp-download" href="\/media\/uploads\/openchatcut-export-job-a.mp4" download="stonemason preview.mp4">Download<\/a>/);
+assert.match(done, /<span>Reel · 1080×1920 · 21.4 MB<\/span><a class="exp-download" href="\/api\/mobile\/v1\/projects\/p\/export\/file" download="stonemason preview.mp4">Download<\/a>/);
 assert.match(done, /<span class="exp-hint">The Mac keeps the file for about an hour.<\/span>/);
 assert.match(done, /class="exp-go">Export again<\/button>/);
 // Saved since: the file is an older cut.

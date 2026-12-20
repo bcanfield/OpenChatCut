@@ -36,7 +36,10 @@ export function useExport(id: string, updatedAt: number | null, show: (detail: M
   const act = useCallback((call: () => Promise<MobileExportState>) => {
     setBusy(true);
     setError(null);
-    call().then(replace, (failure: unknown) => {
+    call().then((data) => {
+      replace(data);
+      reload(); // aborts a poll sent before this answer, which would otherwise land after it and show the old state
+    }, (failure: unknown) => {
       if (failure instanceof ApiError && failure.detail) show(failure.detail);
       setError(failure instanceof Error ? failure.message : String(failure));
       reload();

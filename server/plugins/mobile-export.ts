@@ -13,6 +13,7 @@ import type {
 import { exportFailureFrom, type ExportFailure } from '../../src/export/exportFailure.ts';
 import { serverScaledExportDimensions, type ExportResolution } from '../../src/export/mediaSettings.ts';
 import type { ExportRequest } from './export-plan.ts';
+import { resolveUploadFile, uploadNameOfSource } from '../media-dir.ts';
 import { cancelActiveExportJob } from './export-runtime.ts';
 import { deleteGenerationJob, getGenerationJobSnapshot, type GenerationJobSnapshot } from './generation-jobs.ts';
 
@@ -27,6 +28,8 @@ export interface ExportJobs {
   snapshot: (renderId: string) => GenerationJobSnapshot | undefined;
   /** What DELETE /export/job/:id does: cancel a render that's going, or drop a finished one and its file. */
   remove: (renderId: string) => Promise<void>;
+  /** The path on disk of a finished file's `/media/uploads/...` URL (media-dir.ts), or null. */
+  resolveFile: (url: string) => string | null;
 }
 
 /** The export route refuses the request; `status` is the HTTP status. */
@@ -64,7 +67,7 @@ function presetsFor(detail: MobileProjectDetail): MobileExportPreset[] {
   });
 }
 
-function jobOf(latest: Latest, snapshot: GenerationJobSnapshot): MobileExportJob {
+function jobOf(projectId: string, latest: Latest, snapshot: GenerationJobSnapshot): MobileExportJob {
   const result = snapshot.status === 'succeeded' ? snapshot.result : undefined;
   return {
     preset: latest.preset,
@@ -74,7 +77,7 @@ function jobOf(latest: Latest, snapshot: GenerationJobSnapshot): MobileExportJob
     startedAt: latest.startedAt,
     projectUpdatedAt: latest.projectUpdatedAt,
     file: result
-      ? { url: result.path, name: result.name, width: result.width ?? null, height: result.height ?? null, sizeBytes: result.sizeBytes ?? null }
+      ? { url: result.path, downloadUrl: `/api/mobile/v1/projects/${projectId}/export/file`, name: result.name, width: result.width ?? null, height: result.height ?? null, sizeBytes: result.sizeBytes ?? null }
       : null,
     error: snapshot.status === 'failed'
       ? failureText(exportFailureFrom(snapshot.params.exportFailure), snapshot.error ?? 'The export failed.')
@@ -87,6 +90,8 @@ const active = (job: MobileExportJob | null) => job?.status === 'queued' || job?
 /** The phone's exports: each project's latest one, kept by job id. */
 export function createMobileExports(jobs: ExportJobs, now: () => number = Date.now) {
   const latest = new Map<string, Latest>();
+  /** Projects whose start is between its check and its job: a second start waits its turn (409). */
+  const starting = new Set<string>();
 
   /** The project's latest export, or null once the server has let it go (it keeps a job about an hour). */
   function jobFor(projectId: string): MobileExportJob | null {
@@ -96,7 +101,7 @@ export function createMobileExports(jobs: ExportJobs, now: () => number = Date.n
       latest.delete(projectId);
       return null;
     }
-    return jobOf(entry, snapshot);
+    return jobOf(projectId, entry, snapshot);
   }
 
   const state = (detail: MobileProjectDetail): MobileExportState => ({ presets: presetsFor(detail), job: jobFor(detail.project.id) });
@@ -108,7 +113,7 @@ export function createMobileExports(jobs: ExportJobs, now: () => number = Date.n
     async start(detail: MobileProjectDetail, preset: unknown): Promise<MobileExportState> {
       if (!isPreset(preset)) throw new MobileExportError(400, 'preset must be reel or draft');
       const id = detail.project.id;
-      if (active(jobFor(id))) throw new MobileExportError(409, 'An export of this project is still going. Stop it first.');
+      if (starting.has(id) || active(jobFor(id))) throw new MobileExportError(409, 'An export of this project is still going. Stop it first.');
       const timeline = detail.doc.timelines.find((each) => each.id === detail.timelineId);
       if (!timeline) throw new MobileExportError(404, 'This project has no sequence to export.');
       const body: ExportRequest = {
@@ -116,17 +121,27 @@ export function createMobileExports(jobs: ExportJobs, now: () => number = Date.n
         format: 'video', codec: 'h264', name: `${detail.project.name} preview`, resolution: EXPORT_PRESETS[preset],
       };
       let renderId: string;
+      starting.add(id);
       try {
         renderId = await jobs.start(body);
       } catch (error) {
         const failure = exportFailureFrom(error);
         throw new MobileExportError(422, failureText(failure, error instanceof Error ? error.message : String(error)));
+      } finally {
+        starting.delete(id);
       }
       const previous = latest.get(id);
       latest.set(id, { renderId, preset, startedAt: now(), projectUpdatedAt: detail.project.updatedAt });
       // The last export's file goes now rather than in an hour: the sheet only ever offers the latest.
       if (previous) await jobs.remove(previous.renderId).catch(() => undefined);
       return state(detail);
+    },
+
+    /** The project's finished file on disk, to send as a download, or null. */
+    file(detail: MobileProjectDetail): { path: string; name: string } | null {
+      const file = jobFor(detail.project.id)?.file;
+      const path = file ? jobs.resolveFile(file.url) : null;
+      return file && path ? { path, name: file.name } : null;
     },
 
     /** Stop the project's export if it's going, and forget it either way. */
@@ -166,6 +181,10 @@ export function serverExportJobs(log: (message: string) => void): ExportJobs {
       } else {
         await deleteGenerationJob(renderId);
       }
+    },
+    resolveFile: (url) => {
+      const name = uploadNameOfSource(url);
+      return name ? resolveUploadFile(name) : null;
     },
   };
 }

@@ -22,6 +22,7 @@ import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-stat
 import { externalMcpToken } from '../editor-auth.ts';
 import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
 import { mcpUrlFor, MobileEditError, parseEditRequest, runMobileEdit } from './mobile-edit.ts';
+import { streamExportFile } from './export-http.ts';
 import { createMobileExports, MobileExportError, serverExportJobs, type MobileExports } from './mobile-export.ts';
 import { getStoredEntry } from './project-store.ts';
 
@@ -314,7 +315,7 @@ async function handleEdit(req: IncomingMessage, res: ServerResponse, id: string,
 }
 
 /** /projects/:id/export (screen 9; mobile-export.ts). GET: the presets and the
- *  project's latest export. POST { preset, updatedAt }: export the saved
+ *  project's latest export (its finished file is GET /projects/:id/export/file). POST { preset, updatedAt }: export the saved
  *  project, refused (409, with the fresh detail) when it was saved since the
  *  phone loaded it, so the file is the cut the owner saw. DELETE: stop it. */
 async function handleExport(req: IncomingMessage, res: ServerResponse, id: string, readEntry: ReadEntry, exports: MobileExports): Promise<void> {
@@ -353,6 +354,15 @@ export async function handleMobileApi(
   const editId = /^\/projects\/([^/]+)\/edit$/.exec(path)?.[1];
   if (req.method === 'POST' && editId && PROJECT_ID.test(editId) && runEdit) {
     await handleEdit(req, res, editId, readEntry, runEdit);
+    return;
+  }
+  const fileId = /^\/projects\/([^/]+)\/export\/file$/.exec(path)?.[1];
+  if (req.method === 'GET' && fileId && PROJECT_ID.test(fileId) && exports) {
+    const detail = await getMobileProject(readEntry, fileId);
+    const file = detail && exports.file(detail);
+    // The desktop's own download stream: an attachment, so a phone saves it rather than plays it.
+    if (file) await streamExportFile(res, file.path, { mime: 'video/mp4', filename: file.name });
+    else sendJson(res, 404, { error: 'no finished export' });
     return;
   }
   const exportId = /^\/projects\/([^/]+)\/export$/.exec(path)?.[1];

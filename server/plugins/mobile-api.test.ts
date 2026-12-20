@@ -301,6 +301,7 @@ const jobs: ExportJobs = {
   },
   snapshot: (id) => snapshots.get(id),
   remove: async (id) => { removed.push(id); snapshots.delete(id); },
+  resolveFile: (url) => url.startsWith('/media/uploads/') ? `/uploads${url.slice('/media/uploads'.length)}` : null,
 };
 const exports = createMobileExports(jobs, () => 7);
 const exportCall = async (method: string, body?: unknown) => {
@@ -339,8 +340,12 @@ snapshots.set('r1', snap('r1', {
   result: { assetId: 'a', kind: 'video', name: 'Current doc preview.mp4', path: '/media/uploads/openchatcut-export-job-a.mp4', durationSeconds: 2, width: 720, height: 1280, sizeBytes: 900 },
 }));
 assert.deepEqual((await exportCall('GET')).body.job.file, {
-  url: '/media/uploads/openchatcut-export-job-a.mp4', name: 'Current doc preview.mp4', width: 720, height: 1280, sizeBytes: 900,
+  url: '/media/uploads/openchatcut-export-job-a.mp4', downloadUrl: '/api/mobile/v1/projects/doc/export/file', name: 'Current doc preview.mp4',
+  width: 720, height: 1280, sizeBytes: 900,
 });
+// The download (GET /projects/:id/export/file) streams that file as an attachment (export-http.ts streamExportFile).
+const docDetail = (await getMobileProject(readEntry, 'doc'))!;
+assert.deepEqual(exports.file(docDetail), { path: '/uploads/openchatcut-export-job-a.mp4', name: 'Current doc preview.mp4' });
 assert.equal((await exportCall('POST', { preset: 'master', updatedAt: 50 })).status, 400);
 assert.equal((await exportCall('POST', { preset: 'reel' })).status, 400, 'updatedAt is required');
 // A new export replaces the last one, whose file goes at once.
@@ -368,6 +373,15 @@ assert.deepEqual(removed, ['r1', 'r2']);
 assert.equal((await exportCall('POST', { preset: 'reel', updatedAt: 50 })).status, 200);
 snapshots.clear();
 assert.equal((await exportCall('GET')).body.job, null);
+assert.equal(exports.file(docDetail), null, 'no finished export, nothing to download');
+assert.equal((await request('GET', '/projects/doc/export/file', undefined, undefined, exports)).statusCode, 404);
+// Two starts at once: the second is refused while the first is still being queued.
+let release: () => void = () => {};
+const slow = createMobileExports({ ...jobs, start: () => new Promise((resolve) => { release = () => resolve('slow'); }) });
+const first = slow.start(docDetail, 'reel');
+await assert.rejects(slow.start(docDetail, 'reel'), /still going/);
+release();
+await first;
 assert.equal((await request('GET', '/projects/nope/export', undefined, undefined, exports)).statusCode, 404);
 assert.equal((await request('PUT', '/projects/doc/export', '{}', undefined, exports)).statusCode, 405);
 assert.equal((await request('GET', '/projects/doc/export')).statusCode, 404, 'no export runtime, no export route');

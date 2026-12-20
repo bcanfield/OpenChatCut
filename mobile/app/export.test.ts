@@ -43,7 +43,7 @@ assert.equal(exportButtonLabel(job({ status: 'succeeded', progress: 100 })), 'Ex
 assert.equal(exportButtonLabel(null), 'Export');
 
 // The finished file.
-const file = { url: '/media/uploads/x.mp4', name: 'stonemason preview.mp4', width: 1080, height: 1920, sizeBytes: 21_400_000 };
+const file = { url: '/media/uploads/x.mp4', downloadUrl: '/api/mobile/v1/projects/p/export/file', name: 'stonemason preview.mp4', width: 1080, height: 1920, sizeBytes: 21_400_000 };
 assert.equal(fileLine(job({ status: 'succeeded', file })), 'Reel · 1080×1920 · 21.4 MB');
 assert.equal(fileLine(job({ status: 'succeeded', preset: 'draft', file: { ...file, width: null, sizeBytes: null } })), 'Draft');
 
