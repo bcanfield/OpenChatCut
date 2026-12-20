@@ -77,7 +77,13 @@ assert.equal(detail?.timelineId, 'tl_b');
 assert.equal(detail?.project.name, 'Current doc');
 assert.equal(detail?.doc.timelines.length, 2);
 assert.deepEqual(detail?.filmstrips, {}, 'no video clips, no strips');
+assert.deepEqual(detail?.comments, [], 'no review comments yet');
 assert.equal(await getMobileProject(readEntry, 'gone'), null, 'deleted projects are not served');
+// Review comments: as stored (the desktop panel's kv), malformed ones dropped.
+const comment = { id: 'c1', text: 'Hold longer', createdAt: 1, resolved: false, anchor: { timelineId: 'tl_b', frame: 12 }, replies: [] };
+entries['review:doc'] = [comment, { id: 'junk' }];
+assert.deepEqual((await getMobileProject(readEntry, 'doc'))?.comments, [comment]);
+delete entries['review:doc'];
 
 // Filmstrips: one per local video source in the played sequence, sized by its pool asset.
 const video = (id: string, src: string, extra: object = {}) => ({
@@ -205,6 +211,12 @@ const stale = await request('POST', '/projects/doc/edit', trimBody.replace('"upd
 assert.equal(stale.statusCode, 409);
 assert.match(JSON.parse(String(stale.body)).error, /changed since/);
 assert.equal(JSON.parse(String(stale.body)).detail.project.updatedAt, 50);
+// A review write (screen 7) is guarded the same way: no comment on a cut the owner never saw.
+const addComment = { calls: [{ tool: 'manage_review_comments', args: { action: 'add', timelineId: 'tl_b', frame: 3, text: 'Hold' } }] };
+const staleComment = await request('POST', '/projects/doc/edit', JSON.stringify({ ...addComment, updatedAt: 49 }), runEdit);
+assert.equal(staleComment.statusCode, 409);
+assert.match(JSON.parse(String(staleComment.body)).error, /changed since/);
+assert.equal((await request('POST', '/projects/doc/edit', JSON.stringify({ ...addComment, updatedAt: 50 }), runEdit)).statusCode, 200);
 assert.equal((await request('POST', '/projects/nope/edit', trimBody, runEdit)).statusCode, 404);
 const notOpen = await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'clear_timeline', args: {} }] }), runEdit);
 assert.equal(notOpen.statusCode, 400, 'only the listed MCP tools are open to the phone');
@@ -213,6 +225,6 @@ assert.equal((await request('POST', '/projects/doc/edit', JSON.stringify({ calls
   'the server owns the edit session');
 assert.equal((await request('POST', '/projects/doc/edit', '{', undefined)).statusCode, 405, 'no edit runner, no writes');
 assert.equal((await request('POST', '/projects/..%2Fx/edit', trimBody, runEdit)).statusCode, 405);
-assert.equal(ran.length, 2, 'rejected requests never reach the MCP server');
+assert.equal(ran.length, 3, 'rejected requests never reach the MCP server');
 
-console.log('mobile-api.test: project list, detail, filmstrips, waveforms, sequence summary, thumbnails and the edit route passed');
+console.log('mobile-api.test: project list, detail, review comments, filmstrips, waveforms, sequence summary, thumbnails and the edit route passed');

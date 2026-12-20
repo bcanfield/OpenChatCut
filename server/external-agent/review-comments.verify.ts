@@ -1,4 +1,4 @@
-// manage_review_comments reads, replies to and resolves the editor's review comments
+// manage_review_comments reads, adds, replies to and resolves the editor's review comments
 // (kv `review:<projectId>`) without an edit session. Runs against an in-memory locked store.
 //   npx tsx server/external-agent/review-comments.verify.ts
 import assert from 'node:assert/strict';
@@ -59,6 +59,19 @@ await rejected({ action: 'set_status', status: 'lgtm' }, /status must be/);
 await rejected({ action: 'set_status' }, /status must be/);
 assert.equal((entries.get('review:proj') as ReviewComment[]).length, 2, 'failed calls change nothing');
 
+// add: a comment at a frame of a sequence, shaped as the desktop panel makes one with no clip selected.
+const before = (entries.get('review:proj') as ReviewComment[]).length;
+const added = await call({ action: 'add', timelineId: 'tl', frame: 72, text: '  Cut the second beat.  ' });
+const desktop = createReviewComment({ timelineId: 'tl', frame: 72 }, 'Cut the second beat.', added.comment!.createdAt, added.comment!.id);
+assert.deepEqual(added.comment, desktop, 'same shape as a desktop comment');
+assert.deepEqual((entries.get('review:proj') as ReviewComment[]).at(-1), desktop, 'appended and persisted');
+assert.equal(added.openCount, 3, 'counted as open');
+await rejected({ action: 'add', frame: 1, text: 'x' }, /timelineId is required/);
+await rejected({ action: 'add', timelineId: 'tl', frame: -1, text: 'x' }, /frame must be/);
+await rejected({ action: 'add', timelineId: 'tl', frame: 1.5, text: 'x' }, /frame must be/);
+await rejected({ action: 'add', timelineId: 'tl', frame: 1, text: '  ' }, /comment text/);
+assert.equal((entries.get('review:proj') as ReviewComment[]).length, before + 1, 'refused adds change nothing');
+
 // The verdict: set, carried on every result (the pull's list included), cleared.
 const approved = await call({ action: 'set_status', status: 'approved' });
 assert.equal(approved.reviewStatus?.status, 'approved');
@@ -69,4 +82,4 @@ assert.equal((await call({ action: 'set_status', status: 'needs-changes' })).rev
 assert.equal((await call({ action: 'set_status', status: 'none' })).reviewStatus, null);
 assert.equal(entries.has('review-status:proj'), false, 'none clears the entry');
 
-console.log('review-comments.verify: list, reply, resolve and review status over MCP ok');
+console.log('review-comments.verify: list, add, reply, resolve and review status over MCP ok');

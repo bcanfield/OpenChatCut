@@ -26,3 +26,5 @@ export const VolumeIcon = () => <Icon><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M
 export const CaptionsIcon = () => <Icon><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M7 15h6M15 15h2M7 11h2M11 11h6" /></Icon>;
 /** Text: a T. */
 export const TextIcon = () => <Icon><path d="M5 6V4h14v2M12 4v16M9 20h6" /></Icon>;
+/** Send: an arrow up, on the composer's round button. */
+export const SendIcon = () => <Icon size={20}><path d="M12 19V5M6 11l6-6 6 6" strokeWidth="2.2" /></Icon>;

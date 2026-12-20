@@ -5,11 +5,14 @@
 // approval), the calls, review_edit_session. So a phone edit gets the agents'
 // binding (the open desktop tab when there is one, else the offline runtime),
 // their ownership and stale-revision checks, sync-lock handling and history,
-// with no write logic of its own. The MCP token stays on the server.
+// with no write logic of its own. The MCP token stays on the server. Review
+// comments and the verdict (manage_review_comments) aren't part of the project
+// document, so that tool runs alone, without an edit session.
 import type { AddressInfo } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { MobileEditRequest, MobileToolCall } from '../../shared/mobile-api.ts';
+import { REVIEW_STATUSES } from '../../shared/review-status.ts';
 import { AUDIO_TRANSITION_ORDER, TRANSITION_ORDER } from '../../src/editor/transitionTypes.ts';
 
 /** The tools the phone may call, kept equal to MobileToolCall's by the type below. */
@@ -21,7 +24,10 @@ const EDIT_TOOLS: Record<MobileToolCall['tool'], true> = {
   edit_track: true,
   update_item_props: true,
   edit_captions: true,
+  manage_review_comments: true,
 };
+/** The review tool: a control tool, run without an edit session (runMobileEdit). */
+const REVIEW_TOOL = 'manage_review_comments';
 
 const CLIENT_NAME = 'openchatcut-mobile';
 const MAX_CALLS = 20;
@@ -52,6 +58,9 @@ export function parseEditRequest(body: unknown): MobileEditRequest {
     const refusal = ARG_CHECKS[tool as keyof typeof ARG_CHECKS]?.(args as Record<string, unknown>);
     if (refusal) throw new MobileEditError(refusal);
   }
+  if (request.calls.length > 1 && request.calls.some((call) => call?.tool === REVIEW_TOOL)) {
+    throw new MobileEditError(`${REVIEW_TOOL} goes alone in its request`);
+  }
   if (typeof request.updatedAt !== 'number') throw new MobileEditError('updatedAt is required');
   const label = typeof request.label === 'string' ? request.label.slice(0, 120) : undefined;
   return { calls: request.calls, updatedAt: request.updatedAt, ...(label ? { label } : {}) };
@@ -70,6 +79,8 @@ const jsonOf = (value: unknown): unknown => {
 };
 
 const text = (value: unknown): boolean => typeof value === 'string' && value.trim().length > 0;
+/** A comment's or reply's words: the desktop model's limit (src/review/reviewModel.ts MAX_TEXT_LENGTH), checked here so it's refused in English. */
+const words = (value: unknown): boolean => text(value) && (value as string).trim().length <= 4000;
 const num = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
 /** A text clip's style fields the phone's presets set (captions.ts TEXT_STYLES). */
 const STYLE_PROPS: Record<string, 'number' | 'boolean'> = { fontSize: 'number', fontWeight: 'number', bgEnabled: 'boolean' };
@@ -83,6 +94,7 @@ const wordOverride = (entry: unknown): boolean => only(entry, 'wordRef', 'wordIn
   && (entry.hidden === undefined || typeof entry.hidden === 'boolean')
   && (entry.forcePageBreak === undefined || typeof entry.forcePageBreak === 'boolean');
 
+const REVIEW_VERDICTS = new Set<string>([...REVIEW_STATUSES, 'none']);
 const DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
 /** The built-in types' library ids. Not a custom shader: it needs its GLSL (customFrag), which the phone never writes. */
 const BUILTIN_TRANSITIONS = new Set([...TRANSITION_ORDER, ...AUDIO_TRANSITION_ORDER].map((type) => `builtin:tr-${type}`));
@@ -137,6 +149,14 @@ const ARG_CHECKS: Partial<Record<MobileToolCall['tool'], (args: Args) => string 
       && only(json, 'overrides') && listOf(json.overrides, wordOverride)
       ? null : 'edit_captions is open to the phone for display_text word overrides only';
   },
+  // Review: add a comment at a frame, reply, resolve or reopen, set or clear the verdict.
+  manage_review_comments: (args) => (
+    (only(args, 'action', 'timelineId', 'frame', 'text') && args.action === 'add' && text(args.timelineId)
+      && Number.isInteger(args.frame) && (args.frame as number) >= 0 && words(args.text))
+    || (only(args, 'action', 'commentId', 'text') && args.action === 'reply' && text(args.commentId) && words(args.text))
+    || (only(args, 'action', 'commentId', 'resolved') && args.action === 'resolve' && text(args.commentId) && typeof args.resolved === 'boolean')
+    || (only(args, 'action', 'status') && args.action === 'set_status' && REVIEW_VERDICTS.has(args.status as string))
+  ) ? null : 'manage_review_comments is open to the phone to add, reply to and resolve comments and set the verdict only',
 };
 
 /** The loopback URL of a listening server's MCP endpoint. */
@@ -176,6 +196,11 @@ export async function runMobileEdit(endpoint: McpEndpoint, projectId: string, re
   try {
     await client.connect(transport);
     await call('target_project', { projectId });
+    // Review comments and the verdict live beside the project, not in it: no edit session.
+    if (request.calls[0]?.tool === REVIEW_TOOL) {
+      await call(REVIEW_TOOL, request.calls[0].args);
+      return;
+    }
     const begin = () => call('begin_edit_session', { approvalMode: 'auto', clientName: CLIENT_NAME });
     let session = await begin();
     // An unfinished draft is resumed, not started fresh. A phone edit that died

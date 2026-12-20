@@ -2,9 +2,10 @@
 // Change a shape here and both sides fail to typecheck until they agree.
 // Reads are GET routes; the one write route runs agent MCP edit tools (MobileToolCall).
 import type { ProjectDoc, TransitionDirection } from '../src/editor/types.ts';
+import type { ReviewComment } from '../src/review/reviewModel.ts';
 import type { ReviewStatus } from './review-status.ts';
 
-export type { ReviewStatus };
+export type { ReviewComment, ReviewStatus };
 
 /** GET /api/mobile/v1/projects → { projects: MobileProject[] }, newest edit first, deleted ones left out. */
 export interface MobileProjectList {
@@ -41,6 +42,9 @@ export interface MobileProjectDetail {
   /** For that sequence's audio clips, keyed by the clip's `src`: the URL of the
    *  source's peaks (MobilePeaks), the desktop timeline's cached waveform. */
   waveforms: Record<string, string>;
+  /** The review comments, as the desktop's Comments panel stores them (every sequence's; `anchor.timelineId` says whose).
+   *  The verdict is `project.reviewStatus`. */
+  comments: ReviewComment[];
 }
 
 /** GET a `waveforms` URL → the whole source's loudness peaks (the desktop's
@@ -87,6 +91,13 @@ export type MobileToolCall =
   /** A caption cue's words: `json` is the JSON of { overrides: [{ wordRef | wordIndex, text?, hidden?, forcePageBreak? }] },
    *  display overrides that leave the transcript alone. */
   | { tool: 'edit_captions'; args: { action: 'display_text'; captionTrackId: string; json: string } }
+  /** Review (screen 7): a comment at a frame of a sequence, a reply, resolve or reopen, or the verdict (`none` clears it).
+   *  A control tool: it runs with no edit session, so it goes alone in its request. */
+  | { tool: 'manage_review_comments'; args:
+    | { action: 'add'; timelineId: string; frame: number; text: string }
+    | { action: 'reply'; commentId: string; text: string }
+    | { action: 'resolve'; commentId: string; resolved: boolean }
+    | { action: 'set_status'; status: ReviewStatus | 'none' } }
   | { tool: 'split_item'; args: { itemId: string; atFrame: number } }
   | { tool: 'remove_item'; args: { itemId: string; ripple?: boolean } };
 
@@ -111,7 +122,8 @@ export interface MobileTransitionUpdate {
 }
 
 /** POST /api/mobile/v1/projects/:id/edit: the calls run in order in one MCP
- *  edit session, so they all apply or none do. `label` names the step in the
+ *  edit session, so they all apply or none do (a manage_review_comments call
+ *  goes alone, without one). `label` names the step in the
  *  editor's history. `updatedAt` is the project's `updatedAt` as the phone last
  *  saw it: if the project has been saved since, the edit is refused (409, with
  *  the fresh `detail`), so a stale screen can't undo an edit it never saw. */
