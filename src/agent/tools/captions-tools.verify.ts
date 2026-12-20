@@ -130,6 +130,27 @@ assert.equal(flat1.find((w) => w.index === 1)?.override?.hidden, true);
 assert.equal(flat1.find((w) => w.index === 2)?.override?.text, 'brand-new');
 assert.equal(flat1.find((w) => w.index === 3)?.override?.forceBreak, true);
 
+// Caption styling round-trip: read_captions reports styleOverride/layout, and writing
+// them back through action=style / action=layout reproduces them exactly.
+{
+  const style = { fontFamily: 'Inter', fontSize: 0.05, color: '#ffcc00', strokeWidth: 3, displayMode: 'inline', wholeLine: true, background: '#000000' };
+  await execCaptionsTool('edit_captions', { action: 'style', json: style }, ctx);
+  await execCaptionsTool('edit_captions', { action: 'layout', json: { anchor: 'top-center', offsetYRatio: 0.1, scale: 1.2 } }, ctx);
+  const read = await execCaptionsTool('read_captions', {}, ctx) as { styleOverride: Record<string, unknown>; layout: Record<string, unknown> };
+  assert.deepEqual(read.styleOverride, style, 'styleOverride is readable');
+  assert.deepEqual(read.layout, { anchor: 'top-center', offsetYRatio: 0.1, scale: 1.2 }, 'layout is readable');
+  const copy = makeDraft(draft.getDoc());
+  const copyCtx = { ...ctx, commands: copy.commands, getState: copy.getState, getDoc: copy.getDoc } as AgentContext;
+  copy.commands.updateCaptions({ styleOverride: undefined, layout: undefined });
+  await execCaptionsTool('edit_captions', { action: 'style', json: read.styleOverride }, copyCtx);
+  await execCaptionsTool('edit_captions', { action: 'layout', json: read.layout }, copyCtx);
+  assert.deepEqual(
+    [copy.getState().captions?.styleOverride, copy.getState().captions?.layout],
+    [draft.getState().captions?.styleOverride, draft.getState().captions?.layout],
+    'read styling writes back unchanged',
+  );
+}
+
 // clear:撤销 idx1 的覆盖
 const w2 = await execCaptionsTool('edit_captions', { action: 'display_text', json: { overrides: [{ wordIndex: 1, clear: true }] } }, ctx) as { ok: boolean; overrides: number };
 assert.equal(w2.ok, true);

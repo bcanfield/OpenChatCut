@@ -91,6 +91,8 @@ export function applyTrackAction(
         selectedIds: [],
         linkGroups: undefined,
         multicamGroups: undefined,
+        // Clip markers die with their clips; ruler markers stay.
+        ...(s.markers ? { markers: s.markers.filter((marker) => marker.scope !== 'item') } : {}),
       });
     case 'setCanvas': {
       if (!Number.isFinite(a.width) || !Number.isFinite(a.height)) return s;

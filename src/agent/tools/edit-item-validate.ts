@@ -3,9 +3,10 @@ import type {
   ClipEffect,
   ClipEffectValue,
   TimelineItem,
+  TransitionItem,
   TransitionType,
 } from '../../editor/types';
-import { defaultTrackId, resolveTrackId } from '../../editor/types';
+import { defaultTrackId, isAudioTransition, resolveTrackId } from '../../editor/types';
 import { ALL_FX } from '../../gl/fx/effects';
 import { SOUND_EFFECTS, soundEffectSrc } from '../../audio/soundLibrary';
 import { getCustomTransition, customTransitionUniforms } from '../../gl/customTransitions';
@@ -32,10 +33,17 @@ import {
   envelopeFrom,
   findAdjacentOutgoing,
   findItem,
+  hasZoomExtras,
   shapeFrom,
+  zoomExtrasFrom,
   zoomFromOverrides,
   type OpResult,
 } from './edit-item-shared';
+import {
+  customTransitionPatchFrom,
+  inlineCustomTransitionFrom,
+  transitionExtrasFrom,
+} from './edit-item-transition-fields';
 
 type Entry = Record<string, unknown>;
 type CustomTransition = { frag: string; uniforms: Record<string, number>; label: string };
@@ -165,7 +173,9 @@ function planBuiltInZoom(
   overrides: Record<string, ClipEffectValue>,
 ): OpResult {
   const shape = shapeFrom(entry.propertyOverrides) ?? fallbackShape;
-  const zoom = zoomFromOverrides(shape, overrides);
+  const extras = zoomExtrasFrom(entry.propertyOverrides);
+  if ('error' in extras) return extras;
+  const zoom = { ...zoomFromOverrides(shape, overrides), ...extras.extras };
   const envelope = envelopeFrom(entry.propertyOverrides);
   const plannedZoom = envelope ? { ...zoom, shape: undefined, envelope } : zoom;
   return { ok: true, kind: 'zoom', plan: 'setZoom', targetItemId: target.id, zoom: plannedZoom };
@@ -177,7 +187,7 @@ function resolveTransition(assetId: string): ResolvedTransition | TransitionErro
     if (type) return { type };
     return {
       error: `unknown transition assetId ${assetId}`,
-      hint: 'Use builtin:tr-<type> from browse_library category=transitions, or custom:tr-* from submit_shader type=transition',
+      hint: 'Use builtin:tr-<type> from browse_library category=transitions, custom:tr-* from submit_shader type=transition, or builtin:tr-custom-shader with customFrag',
       examples: ['builtin:tr-cross-dissolve', 'builtin:tr-page-curl'],
     };
   }
@@ -210,17 +220,31 @@ function resolveIncoming(ctx: AgentContext, entry: Entry): TimelineItem | null {
 
 function validateTransitionAdd(ctx: AgentContext, entry: Entry): OpResult {
   const assetId = String(entry.assetId ?? '');
-  const resolved = resolveTransition(assetId);
+  const inline = inlineCustomTransitionFrom(entry);
+  if ('error' in inline) return inline;
+  if (inline.custom && assetId && assetId !== 'builtin:tr-custom-shader' && assetId !== 'custom-shader') {
+    return { error: `customFrag goes with assetId builtin:tr-custom-shader (got ${assetId})` };
+  }
+  const resolved: ResolvedTransition | TransitionError = inline.custom
+    ? { type: 'custom-shader', custom: inline.custom }
+    : resolveTransition(assetId);
   if ('error' in resolved) return resolved;
+  const extras = transitionExtrasFrom(entry);
+  if ('error' in extras) return extras;
+  const audio = isAudioTransition(resolved.type);
   const state = ctx.getState();
   const incoming = resolveIncoming(ctx, entry);
-  if (!incoming || incoming.kind === 'audio') {
-    return { error: 'transition needs incomingItemId (the later clip at the cut)' };
+  if (!incoming || (incoming.kind === 'audio') !== audio) {
+    return {
+      error: audio
+        ? 'audio-cross-fade needs an audio incomingItemId (the later clip at the cut)'
+        : 'transition needs incomingItemId (the later clip at the cut)',
+    };
   }
   if (entry.outgoingItemId && !findItem(state.items, entry.outgoingItemId)) {
     return { error: `outgoingItemId not found: ${entry.outgoingItemId}` };
   }
-  const outgoing = findAdjacentOutgoing(state.items, incoming);
+  const outgoing = findAdjacentOutgoing(state.items, incoming, audio);
   if (!outgoing) {
     return {
       error: `no adjacent prior clip before ${incoming.id} on track ${incoming.track}`,
@@ -233,7 +257,8 @@ function validateTransitionAdd(ctx: AgentContext, entry: Entry): OpResult {
   if (requestedOutgoing && requestedOutgoing.id !== outgoing.id) {
     return { error: `outgoingItemId ${entry.outgoingItemId} is not the adjacent prior clip (found ${outgoing.id})` };
   }
-  return transitionPlan(entry, assetId, incoming, outgoing, resolved);
+  const plan = transitionPlan(entry, assetId, incoming, outgoing, resolved);
+  return Object.keys(extras.extras).length ? { ...plan, extras: extras.extras } : plan;
 }
 
 function transitionPlan(
@@ -312,13 +337,16 @@ function planZoomUpdate(target: TimelineItem | null, entry: Entry): OpResult | n
   const envelope = envelopeFrom(entry.propertyOverrides);
   const isZoom = entry.assetId === 'builtin:zoom'
     || Boolean(parseZoomLibraryId(String(entry.assetId ?? '')))
-    || Boolean(target?.zoom && !String(entry.id ?? entry.effectId ?? '') && (Object.keys(overrides).length || envelope));
+    || Boolean(target?.zoom && !String(entry.id ?? entry.effectId ?? '')
+      && (Object.keys(overrides).length || envelope || hasZoomExtras(entry.propertyOverrides)));
   if (!isZoom) return null;
   if (!target) return { error: 'zoom update needs targetItemId' };
+  const extras = zoomExtrasFrom(entry.propertyOverrides);
+  if ('error' in extras) return extras;
   const shapeOverride = shapeFrom(entry.propertyOverrides);
   const shape = shapeOverride ?? target.zoom?.shape ?? 'hold';
   const zoom = zoomFromOverrides(shape, { ...(target.zoom as object), ...overrides } as Record<string, ClipEffectValue>);
-  const merged = { ...target.zoom, ...zoom };
+  const merged = { ...target.zoom, ...zoom, ...extras.extras };
   if (envelope) {
     return { ok: true, kind: 'zoom', plan: 'setZoom', targetItemId: target.id, zoom: { ...merged, shape: undefined, envelope } };
   }
@@ -383,6 +411,16 @@ function validateTransitionUpdate(ctx: AgentContext, entry: Entry): OpResult {
   if (typeof entry.transitionType === 'string') {
     const type = parseTransitionAssetId(entry.transitionType) ?? entry.transitionType as TransitionType;
     if (type) patch.type = type;
+  }
+  const extras = transitionExtrasFrom(entry);
+  if ('error' in extras) return extras;
+  Object.assign(patch, extras.extras);
+  const custom = customTransitionPatchFrom(entry, transition, (patch.type ?? transition.type) as TransitionType);
+  if ('error' in custom) return custom;
+  Object.assign(patch, custom.patch);
+  const nextType = (patch.type ?? transition.type) as TransitionItem['type'];
+  if (isAudioTransition(nextType) !== isAudioTransition(transition.type)) {
+    return { error: `transition ${transition.id} cannot switch between audio-cross-fade and a visual type` };
   }
   return { ok: true, kind: 'transition', plan: 'setTransition', id: transition.id, patch };
 }

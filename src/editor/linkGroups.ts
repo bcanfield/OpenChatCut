@@ -247,6 +247,9 @@ export function removeItemsWithGroups(
     ...next,
     transitions: (state.transitions ?? []).filter((transition) =>
       !removeIds.has(transition.incomingItemId) && !removeIds.has(transition.outgoingItemId)),
+    ...(state.markers
+      ? { markers: state.markers.filter((marker) => marker.scope !== 'item' || !removeIds.has(marker.itemId ?? '')) }
+      : {}),
     linkGroups: maintainLinkGroups(state.linkGroups, remainingIds),
     selectedIds,
     selectedId: selectedIds[selectedIds.length - 1] ?? null,

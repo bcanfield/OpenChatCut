@@ -1,4 +1,4 @@
-import type { TimelineItem, TimelineState } from '../../editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from '../../editor/types';
 import { rejectUnknownFields } from './edit-item-fields';
 
 type OpResult = Record<string, unknown>;
@@ -81,4 +81,31 @@ export function validateMediaSourceUpdate(state: TimelineState, entry: Record<st
     ...(height !== undefined && height > 0 ? { height: Math.round(height) } : {}),
     note: 'Clip-only relink: detaches former pool master (sourceAssetId cleared). Prefer manage_media_pool relink_asset to update pool + all linked clips.',
   };
+}
+
+/** voiceIsolation update: re-attach an isolated-voice audio asset the clip already had
+ * (read_project items[].voiceIsolation), or null to clear it. Running isolation itself
+ * stays with isolate_voice; this only restores the result. */
+export function validateVoiceIsolationUpdate(
+  item: TimelineItem,
+  raw: unknown,
+  assets: readonly MediaAsset[],
+): { voiceIsolation: { src: string; strength: number } | null } | { error: string } {
+  if (item.kind !== 'audio' && item.kind !== 'video') {
+    return { error: `voiceIsolation only applies to audio/video clips (got ${item.kind})` };
+  }
+  if (raw === null) return { voiceIsolation: null };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { error: 'voiceIsolation must be {denoisedAssetId, strength?} or null' };
+  }
+  const { denoisedAssetId, strength } = raw as Record<string, unknown>;
+  const asset = typeof denoisedAssetId === 'string'
+    ? assets.find((candidate) => candidate.id === denoisedAssetId)
+    : undefined;
+  if (!asset || asset.kind !== 'audio' || !asset.src) {
+    return { error: `voiceIsolation.denoisedAssetId must be an audio pool asset id (got ${String(denoisedAssetId)})` };
+  }
+  const level = strength === undefined || strength === null ? 100 : finiteNum(strength);
+  if (level === undefined || level < 0 || level > 100) return { error: 'voiceIsolation.strength must be 0..100' };
+  return { voiceIsolation: { src: asset.src, strength: Math.round(level) } };
 }

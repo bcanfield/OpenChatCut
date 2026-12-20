@@ -12,7 +12,7 @@ import { planSlip } from '../../editor/slip';
 import { rejectUnknownFields } from './edit-item-fields';
 import { flexCropMergePatch } from '../../editor/flexCrop';
 import { clampNum, parseFiltersArg, parseTransformArg } from './edit-item-visual';
-import { validateMediaSourceUpdate } from './edit-item-media-ops';
+import { validateMediaSourceUpdate, validateVoiceIsolationUpdate } from './edit-item-media-ops';
 import { validateSourceFrameUpdate, validateSourceWindow } from './edit-item-source-window';
 import { validatePoolAssetReplacement } from './edit-item-pool-replacement';
 import { slipFailureToOpResult, type OpResult } from './edit-item-generic-result';
@@ -78,6 +78,8 @@ const GENERIC_UPDATE_KEYS: Record<string, true> = {
   speed: true,
   playbackRate: true,
   clearKeyframes: true,
+  name: true,
+  voiceIsolation: true,
 };
 
 const GENERIC_ADD_KEYS: Record<string, true> = {
@@ -204,6 +206,15 @@ export function validateGenericUpdate(
   if (sourceTiming.error) return sourceTiming;
   Object.assign(plan, sourceTiming);
   if (entry.props && typeof entry.props === 'object') plan.props = entry.props;
+  if (entry.name !== undefined) {
+    if (typeof entry.name !== 'string' || !entry.name.trim()) return { error: 'name must be a non-empty string' };
+    plan.name = entry.name.trim();
+  }
+  if (entry.voiceIsolation !== undefined) {
+    const parsed = validateVoiceIsolationUpdate(it, entry.voiceIsolation, assets);
+    if ('error' in parsed) return parsed;
+    plan.voiceIsolation = parsed.voiceIsolation;
+  }
   if (finiteNum(entry.volume) !== undefined) plan.volume = Math.max(0, Math.min(2, finiteNum(entry.volume)!));
   const fps = state.fps || 30;
   const toFrames = (v: unknown): number | undefined =>
@@ -277,11 +288,11 @@ export function validateGenericUpdate(
   const FIELDS = [
     'track', 'startFrame', 'durationInFrames', 'srcInFrame', 'props', 'volume',
     'fadeInFrames', 'fadeOutFrames', 'keyframes', 'filters', 'transform',
-    'backgroundFill', 'backgroundFillStrength', 'speed', 'clearKeyframes',
+    'backgroundFill', 'backgroundFillStrength', 'speed', 'clearKeyframes', 'name', 'voiceIsolation',
   ];
   if (!FIELDS.some((k) => k in plan)) {
     return {
-      error: 'update needs at least one of: track/trackId, startFrame/fromFrame, durationInFrames/sourceDurationInFrames, srcInFrame/sourceStartFrame, assetId, props, volume, fadeInSeconds, fadeOutSeconds, keyframes, clearKeyframes, filters, transform, backgroundFill, backgroundFillStrength, speed',
+      error: 'update needs at least one of: track/trackId, startFrame/fromFrame, durationInFrames/sourceDurationInFrames, srcInFrame/sourceStartFrame, assetId, props, volume, fadeInSeconds, fadeOutSeconds, keyframes, clearKeyframes, filters, transform, backgroundFill, backgroundFillStrength, speed, name, voiceIsolation',
     };
   }
   return plan;

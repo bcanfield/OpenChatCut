@@ -1,7 +1,7 @@
 import { timelineItemAssetId } from '../../editor/mediaAssetUsage';
 import { timelineFramesToSourceFrames } from '../../editor/sourceLimit';
-import type { MediaAsset, TimelineItem, TimelineState } from '../../editor/types';
-import { trackAlias } from '../../editor/types';
+import type { MediaAsset, TimelineItem, TimelineState, TrackId, TransitionItem } from '../../editor/types';
+import { captionsOnTrack, timelineTrackIds, trackAlias, trackKind } from '../../editor/types';
 
 function mediaLink(item: TimelineItem, assets: readonly MediaAsset[]) {
   const resolvedSourceAssetId = timelineItemAssetId(item, assets) ?? null;
@@ -53,5 +53,58 @@ export function projectTimelineItem(
     volume: item.volume ?? null,
     fadeInFrames: item.fadeInFrames ?? null,
     fadeOutFrames: item.fadeOutFrames ?? null,
+    playbackRate: item.playbackRate ?? 1,
+    linkGroups: (state.linkGroups ?? [])
+      .filter((group) => group.itemIds.includes(item.id))
+      .map((group) => ({ id: group.id, mode: group.mode, anchorItemId: group.anchorItemId })),
   };
+}
+
+/** Track flags for read_project and read_timeline. `order` is the value edit_track update takes. */
+export function projectTimelineTrack(state: TimelineState, id: TrackId) {
+  const kind = trackKind(state, id);
+  const alias = trackAlias(state, id);
+  const config = state.tracks?.[id] ?? {};
+  return {
+    id,
+    alias,
+    trackType: kind,
+    order: Math.max(0, Number(alias.slice(1)) - 1),
+    name: config.name,
+    locked: config.locked ?? false,
+    hidden: kind === 'caption' ? !captionsOnTrack(state, id)?.enabled : config.hidden ?? false,
+    muted: config.muted ?? false,
+    collapsed: config.collapsed ?? false,
+  };
+}
+
+export function projectTimelineTracks(state: TimelineState) {
+  return timelineTrackIds(state).map((id) => projectTimelineTrack(state, id));
+}
+
+/** Every owner-editable transition field, so a reader can rebuild it with edit_item. */
+export function projectTransition(transition: TransitionItem) {
+  return {
+    id: transition.id,
+    type: transition.type,
+    assetId: `builtin:tr-${transition.type}`,
+    durationInFrames: transition.durationInFrames,
+    outgoingItemId: transition.outgoingItemId,
+    incomingItemId: transition.incomingItemId,
+    trackId: transition.trackId,
+    enabled: transition.enabled !== false,
+    direction: transition.direction ?? null,
+    customLabel: transition.customLabel ?? null,
+    customFrag: transition.customFrag ?? null,
+    customUniforms: transition.customUniforms ?? null,
+  };
+}
+
+export function projectLinkGroups(state: TimelineState) {
+  return (state.linkGroups ?? []).map((group) => ({
+    id: group.id,
+    mode: group.mode,
+    anchorItemId: group.anchorItemId,
+    itemIds: group.itemIds,
+  }));
 }

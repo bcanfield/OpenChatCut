@@ -351,6 +351,7 @@ export function buildCommands(dispatch: ProjectDispatch, getDoc: () => ProjectDo
         return { ok: true, itemId: id };
       },
       updateItemProps: (id, patch) => dispatch({ type: 'updateProps', id, patch }),
+      renameItem: (id, name) => dispatch({ type: 'renameItem', id, name }),
       moveItem: (id, to) => {
         const item = activeTimeline(getDoc()).items.find((candidate) => candidate.id === id);
         const track = to.track && item ? pickTrack(to.track, item.kind === 'audio' ? 'audio' : 'video') : to.track;

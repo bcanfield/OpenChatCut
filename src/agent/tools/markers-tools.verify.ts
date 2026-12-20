@@ -186,5 +186,26 @@ const existing: Marker[] = [{ id: 'mk_a', scope: 'project', fromFrame: 30, durat
   }
 }
 
+// Clip markers die with their clip: removing it or clearing the timeline (a
+// rebuild) must not leave markers pointing at dead item ids. Ruler markers stay.
+{
+  const markers: Marker[] = [
+    { id: 'mk_ruler', scope: 'project', fromFrame: 0, durationFrames: 0, note: 'ruler', color: 'blue' },
+    { id: 'mk_x', scope: 'item', itemId: 'x', fromFrame: 5, durationFrames: 0, note: 'on x', color: 'red' },
+    { id: 'mk_y', scope: 'item', itemId: 'y', fromFrame: 35, durationFrames: 0, note: 'on y', color: 'red' },
+  ];
+  const draft = makeDraft(docFromTimeline({
+    fps: 30, width: 1920, height: 1080, selectedId: null, markers,
+    items: [
+      { id: 'x', track: 'V1', startFrame: 0, durationInFrames: 30, name: 'x', kind: 'solid' },
+      { id: 'y', track: 'V1', startFrame: 30, durationInFrames: 30, name: 'y', kind: 'solid' },
+    ],
+  }));
+  draft.commands.removeItem('x');
+  assert.deepStrictEqual((draft.getState().markers ?? []).map((m) => m.id), ['mk_ruler', 'mk_y'], 'removing a clip drops its markers');
+  draft.commands.clearTimeline();
+  assert.deepStrictEqual((draft.getState().markers ?? []).map((m) => m.id), ['mk_ruler'], 'clear drops clip markers, keeps ruler markers');
+}
+
 // eslint-disable-next-line no-console
 console.log('markers-tools.check: ok');

@@ -16,6 +16,11 @@ const TRANSITION_ADD_KEYS: AllowedFields = {
   durationInFrames: true,
   trackId: true,
   fromFrame: true,
+  direction: true,
+  enabled: true,
+  customFrag: true,
+  customUniforms: true,
+  customLabel: true,
 };
 const AUDIO_ADD_KEYS: AllowedFields = {
   type: true,
@@ -40,6 +45,11 @@ const TRANSITION_UPDATE_KEYS: AllowedFields = {
   assetId: true,
   transitionType: true,
   durationInFrames: true,
+  direction: true,
+  enabled: true,
+  customFrag: true,
+  customUniforms: true,
+  customLabel: true,
 };
 const EFFECT_DELETE_KEYS: AllowedFields = {
   type: true,
@@ -83,6 +93,7 @@ export const CLIP_LEVEL_UPDATE_KEYS = [
   'srcInFrame', 'sourceStartFrame', 'sourceDurationInFrames', 'assetId',
   'fromFrame', 'startFrame', 'durationInFrames', 'props', 'track', 'trackId',
   'filters', 'transform', 'backgroundFill', 'backgroundFillStrength', 'speed', 'playbackRate',
+  'name', 'voiceIsolation',
 ] as const;
 
 const CLIP_UPDATE_HINT_FIELDS = [

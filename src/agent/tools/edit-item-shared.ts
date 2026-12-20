@@ -1,5 +1,6 @@
 import type {
   ClipEffectValue,
+  ReframeKeyframe,
   TimelineItem,
   ZoomEffect,
   ZoomShape,
@@ -60,6 +61,68 @@ export function envelopeFrom(raw: unknown): number[] | undefined {
   return envelope as number[];
 }
 
+const ZOOM_EXTRA_KEYS = ['easeInFrames', 'easeOutFrames', 'label', 'reframeCurve'] as const;
+const REFRAME_MAX_KEYFRAMES = 500;
+
+export function hasZoomExtras(raw: unknown): boolean {
+  return !!raw && typeof raw === 'object'
+    && ZOOM_EXTRA_KEYS.some((key) => (raw as Record<string, unknown>)[key] !== undefined);
+}
+
+function reframeKeyframe(raw: unknown): ReframeKeyframe | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const { frame, focalPointX, focalPointY, magnification } = raw as Record<string, unknown>;
+  const finite = (value: unknown, min: number, max: number) =>
+    typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+  if (!finite(frame, 0, Number.MAX_SAFE_INTEGER) || !finite(focalPointX, 0, 1) || !finite(focalPointY, 0, 1)
+    || !finite(magnification, 0.05, 16)) return null;
+  return {
+    frame: Math.round(frame as number),
+    focalPointX: focalPointX as number,
+    focalPointY: focalPointY as number,
+    magnification: magnification as number,
+  };
+}
+
+/** Zoom fields the inspector edits beyond shape/magnification/focal point: ease frames,
+ * the reframe keyframe curve and the curve label. null clears label or reframeCurve. */
+export function zoomExtrasFrom(raw: unknown): { extras: Partial<ZoomEffect> } | { error: string } {
+  const extras: Partial<ZoomEffect> = {};
+  if (!raw || typeof raw !== 'object') return { extras };
+  const source = raw as Record<string, unknown>;
+  for (const key of ['easeInFrames', 'easeOutFrames'] as const) {
+    if (source[key] === undefined) continue;
+    const value = source[key];
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return { error: `zoom ${key} must be a number ≥ 0` };
+    extras[key] = Math.round(value);
+  }
+  if (source.label !== undefined) {
+    if (source.label !== null && typeof source.label !== 'string') return { error: 'zoom label must be a string or null' };
+    extras.label = typeof source.label === 'string' && source.label.trim() ? source.label.trim() : undefined;
+  }
+  if (source.reframeCurve !== undefined) {
+    if (source.reframeCurve === null) {
+      extras.reframeCurve = undefined;
+    } else {
+      const list = (source.reframeCurve as { keyframes?: unknown } | undefined)?.keyframes;
+      if (!Array.isArray(list) || list.length > REFRAME_MAX_KEYFRAMES) {
+        return { error: `zoom reframeCurve needs keyframes: [{frame,focalPointX,focalPointY,magnification}] (≤${REFRAME_MAX_KEYFRAMES})` };
+      }
+      const keyframes = list.map(reframeKeyframe);
+      if (keyframes.some((keyframe) => !keyframe)) {
+        return { error: 'zoom reframeCurve keyframe needs frame ≥ 0, focalPointX/Y 0..1 and magnification 0.05..16' };
+      }
+      extras.reframeCurve = {
+        version: 1,
+        timebase: 'effect-frame',
+        coordinateSpace: 'composition-normalized',
+        keyframes: (keyframes as ReframeKeyframe[]).toSorted((a, b) => a.frame - b.frame),
+      };
+    }
+  }
+  return { extras };
+}
+
 export function shapeFrom(raw: unknown): ZoomShape | undefined {
   const shape = raw && typeof raw === 'object'
     ? (raw as Record<string, unknown>).shape
@@ -90,11 +153,12 @@ export function describeClip(item: TimelineItem): OpResult {
 export function findAdjacentOutgoing(
   items: TimelineItem[],
   incoming: TimelineItem,
+  audio = false,
 ): TimelineItem | null {
   const prior = items.filter((item) =>
     item.id !== incoming.id
     && item.track === incoming.track
-    && item.kind !== 'audio'
+    && (item.kind === 'audio') === audio
     && item.startFrame + item.durationInFrames <= incoming.startFrame + 2);
   if (!prior.length) return null;
   const outgoing = prior.reduce((best, item) =>

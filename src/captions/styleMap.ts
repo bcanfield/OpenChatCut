@@ -110,7 +110,8 @@ export function mapCaptionStyle(json: Record<string, unknown>, canvasHeight: num
   if (tt === 'uppercase' || tt === 'none') o.textTransform = tt;
   const dm = str(json.displayMode);
   if (dm === 'stacked') o.displayMode = 'stacked';
-  else if (dm === 'single') o.displayMode = 'inline';
+  else if (dm === 'single' || dm === 'inline') o.displayMode = 'inline';
+  if (typeof json.wholeLine === 'boolean') o.wholeLine = json.wholeLine;
   const wpp = num(json.wordsPerPage);
   if (wpp !== undefined) o.wordsPerPage = Math.max(1, Math.round(wpp));
 
@@ -125,7 +126,7 @@ export function mapCaptionStyle(json: Record<string, unknown>, canvasHeight: num
     shadow: true, shadowStrength: true, shadowOff: true, textShadowSize: true,
     background: true, backgroundColor: true, backgroundOpacity: true, backgroundRadius: true, backgroundOff: true, borderRadius: true,
     boxBorderColor: true, boxBorderWidth: true, boxBorderOpacity: true, boxBorderRadius: true, boxShadow: true, boxShadowSize: true,
-    textTransform: true, displayMode: true, wordsPerPage: true, pacing: true,
+    textTransform: true, displayMode: true, wholeLine: true, wordsPerPage: true, pacing: true,
   };
   for (const k of Object.keys(json)) if (!applied[k]) ignored.push(k + (UNSUPPORTED[k] ? '' : '?'));
 

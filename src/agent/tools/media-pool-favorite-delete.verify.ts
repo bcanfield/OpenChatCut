@@ -71,17 +71,21 @@ const clipCtx: AgentContext = {
   templates: [],
   audio: [],
 };
-const needs = await execMediaPoolTool('manage_media_pool', { action: 'delete_assets', assetIds: 'asset_c' }, clipCtx) as {
-  needsConfirm?: boolean;
+// Deleting a pool asset removes its clips too, so a referenced asset is refused,
+// with or without confirm, and nothing changes.
+for (const confirm of [undefined, true]) {
+  const refused = await execMediaPoolTool('manage_media_pool', { action: 'delete_assets', assetIds: 'asset_c', confirm }, clipCtx) as {
+    code?: string; referenced?: Array<{ id: string; referencedBy: number }>;
+  };
+  assert.equal(refused.code, 'ASSET_IN_USE', JSON.stringify(refused));
+  assert.deepEqual(refused.referenced?.map((row) => [row.id, row.referencedBy]), [['asset_c', 1]]);
+}
+assert.equal(withClip.getDoc().assets.some((asset) => asset.id === 'asset_c'), true, 'asset kept');
+assert.equal(withClip.getState().items.some((item) => item.id === 'clip_c'), true, 'clip kept');
+withClip.commands.removeItem('clip_c');
+const deleted = await execMediaPoolTool('manage_media_pool', { action: 'delete_assets', assetIds: 'asset_c' }, clipCtx) as {
+  ok?: boolean; deleted?: string[];
 };
-assert.equal(needs.needsConfirm, true, JSON.stringify(needs));
-const deleted = await execMediaPoolTool(
-  'manage_media_pool',
-  { action: 'delete_assets', assetIds: 'asset_c', confirm: true },
-  clipCtx,
-) as { ok?: boolean; deleted?: string[] };
-assert.equal(deleted.ok, true);
-assert.deepEqual(deleted.deleted, ['asset_c']);
-assert.equal(withClip.getDoc().assets.some((asset) => asset.id === 'asset_c'), false);
+assert.deepEqual([deleted.ok, deleted.deleted], [true, ['asset_c']], 'unreferenced once the clip is gone');
 
 console.log('media-pool-favorite-delete.verify: ok');

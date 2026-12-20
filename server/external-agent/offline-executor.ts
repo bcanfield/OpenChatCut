@@ -3,6 +3,7 @@ import { EXPORT_VIDEO_TOOL_NAME } from '../../src/agent/tools/schemas/external-e
 import { execAgentRuntimeTool } from '../../src/agent/tools/agent-runtime-tools.js';
 import { execCaptionsTool } from '../../src/agent/tools/captions-tools.js';
 import { CORE_DATA_TOOL_NAMES, execCoreDataTool } from '../../src/agent/tools/core-data-tools.js';
+import { execManageLinkGroup } from '../../src/agent/tools/link-group-tools.js';
 import { execMarkersTool } from '../../src/agent/tools/markers-tools.js';
 import { execReadProjectTool } from '../../src/agent/tools/read-project-tools.js';
 import { execScriptTool } from '../../src/agent/tools/script-tools.js';
@@ -125,6 +126,7 @@ export async function executeOfflineTool(
   if (name === 'read_captions' || name === 'edit_captions') return execCaptionsTool(name, args, ctx);
   if (name === 'update_watermark') return execWatermarkTool(name, args, ctx);
   if (name === 'manage_markers') return execMarkersTool(name, args, ctx);
+  if (name === 'manage_link_group') return execManageLinkGroup(args, ctx);
   if (name === 'read_project') return execReadProjectTool(name, args, ctx);
   if (name === 'read_transcript') return execReadTranscript(args, ctx);
   if (name === 'find_transcript') return execFindTranscript(args, ctx);

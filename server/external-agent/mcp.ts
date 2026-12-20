@@ -33,6 +33,7 @@ import {
 import { MCP_CONTROL_TOOL_NAMES } from './mcp-controls.ts';
 import type { OfflineEditorBinding } from './offline-runtime.ts';
 import { createExternalProject, listExternalProjects } from './projects.ts';
+import { manageReviewComments } from './review-comments.ts';
 import { mcpServerInstructions } from './mcp-instructions.ts';
 import { registerMcpPrompts } from './mcp-prompts.ts';
 import { currentToolList, fullMcpTools, mcpStatus, mcpTools } from './mcp-tool-catalog.ts';
@@ -131,6 +132,9 @@ async function callControlTool(
     const binding = await targetMcpProject(session, projectId, url);
     await sendMcpToolListChangedIfChanged(session, mcpTools(session));
     return { ok: true, bindingMode: bindingMode(session), binding, editorUrl: url };
+  }
+  if (name === 'manage_review_comments') {
+    return manageReviewComments(projectForRead(session, args.projectId), args);
   }
   if (name === 'get_editor_url') {
     const projectId = projectForRead(session, args.projectId);

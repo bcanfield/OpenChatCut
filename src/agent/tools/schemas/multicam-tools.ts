@@ -70,6 +70,7 @@ export const MULTICAM_TOOL_SCHEMAS: AgentToolSchema[] = [
       'Create or remove persistent timeline edit relationships as one undoable change.',
       'action=link couples A/V move, trim and remove; action=sync_lock preserves group timing through direct moves',
       'and ripple edits; action=unlink removes the selected memberships. Pass 2+ itemIds for link/sync_lock.',
+      'read_timeline/read_project report membership as linkGroups (per item and per timeline).',
     ].join(' '),
     input_schema: {
       type: 'object',

@@ -129,21 +129,24 @@ export async function execMediaPoolTool(name: string, args: Args, ctx: AgentCont
       if (!refs.length) return { error: 'assetIds is required' };
       const { found, missing } = resolveAssets(doc, refs);
       if (missing.length) return { error: `assets not found: ${missing.join(', ')}` };
-      const items = ctx.getState().items;
+      // Removing a pool asset also removes every clip that uses it (pool.removeAsset),
+      // on every timeline, so a referenced asset is refused rather than deleted.
+      const items = doc.timelines.flatMap((timeline) => timeline.items);
       const referenced = found
         .map((asset) => ({ id: asset.id, name: asset.name, referencedBy: referencingClipCount(items, asset) }))
         .filter((row) => row.referencedBy > 0);
-      if (referenced.length && args.confirm !== true) {
+      if (referenced.length) {
         return {
-          needsConfirm: true,
+          error: 'assets are still used by timeline clips; deleting them would remove those clips too',
+          code: 'ASSET_IN_USE',
           referenced,
-          note: 'Deleting only removes pool entries; placed timeline clips keep their media. Resend with confirm:true to proceed.',
+          hint: 'Remove or relink the clips first (edit_item deletes / relink_media), then delete the assets.',
         };
       }
       const ids = found.map((asset) => asset.id);
       if (ids.length === 1) ctx.commands.removeMediaAsset(ids[0]!);
       else ctx.commands.removeMediaAssets(ids);
-      return { ok: true, deleted: ids, wasReferenced: referenced };
+      return { ok: true, deleted: ids, wasReferenced: [] };
     }
     case 'relink_asset': {
       const refs = parseAssetRefs(args);

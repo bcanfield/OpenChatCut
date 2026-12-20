@@ -1,13 +1,16 @@
 import type { AgentContext } from '../context';
 import {
   ASPECT_PRESETS,
+  DEFAULT_WATERMARK,
   resolveTrackId,
-  timelineTrackIds,
-  trackAlias,
-  trackKind,
   type AspectFit,
 } from '../../editor/types';
-import { projectTimelineItem } from './timeline-item-projection';
+import {
+  projectLinkGroups,
+  projectTimelineItem,
+  projectTimelineTracks,
+  projectTransition,
+} from './timeline-item-projection';
 import { trimStartTiming } from '../../editor/sourceLimit';
 
 type Args = Record<string, unknown>;
@@ -34,11 +37,7 @@ function readTimeline(ctx: AgentContext): unknown {
   const state = ctx.getState();
   return {
     fps: state.fps,
-    tracks: timelineTrackIds(state).map((id) => ({
-      id,
-      alias: trackAlias(state, id),
-      trackType: trackKind(state, id),
-    })),
+    tracks: projectTimelineTracks(state),
     items: state.items.map((item) => ({
       ...projectTimelineItem(item, state, ctx.getDoc().assets),
       props: item.props,
@@ -49,15 +48,9 @@ function readTimeline(ctx: AgentContext): unknown {
         overrides: effect.overrides ?? {},
       })),
     })),
-    transitions: (state.transitions ?? []).map((transition) => ({
-      id: transition.id,
-      type: transition.type,
-      assetId: `builtin:tr-${transition.type}`,
-      durationInFrames: transition.durationInFrames,
-      outgoingItemId: transition.outgoingItemId,
-      incomingItemId: transition.incomingItemId,
-      trackId: transition.trackId,
-    })),
+    transitions: (state.transitions ?? []).map(projectTransition),
+    linkGroups: projectLinkGroups(state),
+    watermark: state.watermark ?? DEFAULT_WATERMARK,
   };
 }
 
