@@ -3,7 +3,7 @@ import type { ProjectDoc, Timeline, TimelineItem } from '../../src/editor/types.
 import type { Sequence } from './timeline.ts';
 import {
   dbToGain, duckRange, fadeMax, formatDb, formatFade, formatGain, gainToDb, hasSound, hasVoiceLane, MAX_DB, MIN_DB, resetClip,
-  volumeCalls, volumeOf, volumePreview, type VolumeSettings,
+  volumeCalls, volumeOf, volumePreview, volumeSave, type VolumeSettings,
 } from './volume.ts';
 
 const bed: TimelineItem = { id: 'bed', track: 'track_bed', kind: 'audio', name: 'bed.mp3', src: '/media/uploads/bed.mp3', startFrame: 0, durationInFrames: 240 };
@@ -18,6 +18,7 @@ assert.deepEqual(
 );
 assert.equal(volumeOf(bed, { role: 'anchor' }).ducking, 'voice');
 assert.equal(volumeOf({ ...bed, volume: 1, keyframes: { volume: [{ frame: 0, value: 0.2 }, { frame: 9, value: 0.8 }] } }, undefined).gain, 0.8);
+assert.equal(volumeOf({ ...bed, keyframes: { volume: [{ frame: 0, value: 3 }] } }, undefined).gain, 2, 'a curve point past the engine\'s limit reads as +6 dB');
 
 assert.equal(hasSound(bed), true);
 assert.equal(hasSound(shot), true);
@@ -40,10 +41,13 @@ assert.equal(formatGain(1.5), '+3.5 dB');
 assert.equal(formatDb(-12), '−12 dB');
 assert.equal(formatFade(12, 24), '0.50 s');
 
-// Slider ranges: fades to 2 s or the clip's length, duck depth −24 to −6, both widened to hold what's saved.
-assert.equal(fadeMax(bed, 24, 0), 48);
-assert.equal(fadeMax(shot, 24, 0), 30);
-assert.equal(fadeMax(shot, 24, 40), 40);
+// Slider ranges: fades to 2 s (or what's saved), never past what the other fade
+// leaves of the clip (the editor caps the pair at its length); duck depth −24 to −6, widened to hold what's saved.
+assert.equal(fadeMax(bed, 24, 0, 0), 48);
+assert.equal(fadeMax(bed, 24, 60, 0), 60);
+assert.equal(fadeMax(shot, 24, 0, 0), 30);
+assert.equal(fadeMax(shot, 24, 0, 24), 6, 'a 30-frame clip with a 24-frame fade out leaves 6 for the fade in');
+assert.equal(fadeMax(shot, 24, 0, 30), 0);
 assert.deepEqual(duckRange(-12), [-24, -6]);
 assert.deepEqual(duckRange(-40), [-40, -6]);
 assert.deepEqual(duckRange(-3), [-24, -3]);
@@ -76,6 +80,12 @@ assert.deepEqual(volumeCalls(bed, 24, plain, { ...plain, ducking: 'voice' }).map
 ]);
 assert.deepEqual(volumeCalls(bed, 24, plain, { ...plain, gain: 0.5, fadeInFrames: 6, muted: true }).map((call) => call.tool),
   ['edit_item', 'set_item_timing', 'edit_track'], 'everything changed: three calls, one edit');
+// ✓: the edit and its history name, or nothing to send (the sheet just closes).
+assert.equal(volumeSave(bed, 24, plain, plain), null);
+assert.deepEqual(volumeSave(bed, 24, plain, { ...plain, muted: true }), {
+  calls: [{ tool: 'edit_track', args: { action: 'update', trackId: 'track_bed', json: '{"muted":true}' } }],
+  label: 'Volume · bed.mp3',
+});
 
 // The preview: the draft on the clip and its lane, everything else as it is.
 const timeline: Timeline = {
@@ -105,4 +115,4 @@ assert.equal(hasVoiceLane(timeline, 'track_bed'), false);
 assert.equal(hasVoiceLane({ tracks: { ...timeline.tracks, track_vo: { kind: 'audio', role: 'anchor' } } }, 'track_bed'), true);
 assert.equal(hasVoiceLane({ tracks: { track_bed: { role: 'anchor' } } }, 'track_bed'), false, 'not itself');
 
-console.log('volume.test: reading, dB and fade formats, ranges, reset, the calls, the preview and the voice lane passed');
+console.log('volume.test: reading, dB and fade formats, ranges, reset, the calls, saving, the preview and the voice lane passed');

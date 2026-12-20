@@ -37,6 +37,8 @@ const DUCKING: Array<{ value: Ducking; label: string }> = [
 export function VolumeSheet({ item, lane, fps, saved, draft, voiceLane, busy, onChange, onApply, onClose }: VolumeSheetProps) {
   const set = (patch: Partial<VolumeSettings>) => onChange({ ...draft, ...patch });
   const [duckMin, duckMax] = duckRange(saved.duckDb);
+  const fadeInMax = fadeMax(item, fps, saved.fadeInFrames, draft.fadeOutFrames);
+  const fadeOutMax = fadeMax(item, fps, saved.fadeOutFrames, draft.fadeInFrames);
   const laneName = lane.name && lane.name !== lane.alias ? `${lane.alias} · ${lane.name}` : lane.alias;
   return (
     <section className="vol" aria-label={`Volume of ${item.name}`} aria-busy={busy}>
@@ -51,12 +53,12 @@ export function VolumeSheet({ item, lane, fps, saved, draft, voiceLane, busy, on
           ends={['Off', `+${Math.round(MAX_DB)}`]} tick={0} busy={busy} onChange={(db) => set({ gain: dbToGain(db) })} />
         {hasCurve(item) && <p className="vol-note">This clip has a volume curve: the level scales it, and you hear it once saved.</p>}
         <div className="vol-two">
-          <Slider label="Fade in" text={formatFade(draft.fadeInFrames, fps)} min={0} max={fadeMax(item, fps, saved.fadeInFrames)} step={1}
-            value={draft.fadeInFrames} ends={['0', formatFade(fadeMax(item, fps, saved.fadeInFrames), fps)]} busy={busy}
-            onChange={(frames) => set({ fadeInFrames: frames })} />
-          <Slider label="Fade out" text={formatFade(draft.fadeOutFrames, fps)} min={0} max={fadeMax(item, fps, saved.fadeOutFrames)} step={1}
-            value={draft.fadeOutFrames} ends={['0', formatFade(fadeMax(item, fps, saved.fadeOutFrames), fps)]} busy={busy}
-            onChange={(frames) => set({ fadeOutFrames: frames })} />
+          <Slider label="Fade in" text={formatFade(draft.fadeInFrames, fps)} min={0} max={fadeInMax} step={1}
+            value={draft.fadeInFrames} ends={['0', formatFade(fadeInMax, fps)]} busy={busy}
+            onChange={(frames) => set({ fadeInFrames: Math.min(frames, fadeInMax) })} />
+          <Slider label="Fade out" text={formatFade(draft.fadeOutFrames, fps)} min={0} max={fadeOutMax} step={1}
+            value={draft.fadeOutFrames} ends={['0', formatFade(fadeOutMax, fps)]} busy={busy}
+            onChange={(frames) => set({ fadeOutFrames: Math.min(frames, fadeOutMax) })} />
         </div>
         {item.kind === 'video' && <p className="vol-note">Fades on a video clip fade the picture too.</p>}
 

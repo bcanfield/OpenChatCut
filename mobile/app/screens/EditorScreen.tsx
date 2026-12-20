@@ -18,7 +18,7 @@ import { clipActions, dragStep, edgeAt, edgeDelta, edgePreview, formatFrames, ty
 import { useEdit, type Edit } from '../useEdit.ts';
 import { usePlayback, type Playback } from '../usePlayback.ts';
 import { useProject, type ProjectState } from '../useProjects.ts';
-import { hasSound, hasVoiceLane, volumeCalls, volumeOf, volumePreview, type VolumeSettings } from '../volume.ts';
+import { hasSound, hasVoiceLane, volumeOf, volumePreview, volumeSave, type VolumeSettings } from '../volume.ts';
 import { VolumeSheet } from '../VolumeSheet.tsx';
 
 export function EditorScreen({ id }: { id: string }) {
@@ -85,9 +85,9 @@ export function EditorScreen({ id }: { id: string }) {
     [detail, sequence, item, draft]);
   const onApply = useCallback(() => {
     if (!item || !saved || !draft || !sequence) return;
-    const calls = volumeCalls(item, sequence.timeline.fps, saved, draft);
-    if (!calls.length) setVolume(null);
-    else run(calls, `Volume · ${item.name}`, (applied) => { if (applied) setVolume(null); });
+    const save = volumeSave(item, sequence.timeline.fps, saved, draft);
+    if (!save) setVolume(null);
+    else run(save.calls, save.label, (applied) => { if (applied) setVolume(null); });
   }, [item, saved, draft, sequence, run]);
   const shown = edgeView ?? heard;
 
@@ -96,10 +96,10 @@ export function EditorScreen({ id }: { id: string }) {
       frame={drag ? drag.held : playback.frame}
       selectedId={selectedId} onSelect={onSelect}
       edge={edge} drag={drag} edit={edit} onTrim={onTrim} onAction={onAction}
-      onVolume={saved ? () => setVolume(saved) : undefined}
-      sheet={found && sequence && saved && draft && (
-        <VolumeSheet item={found.clip.item} lane={found.lane} fps={sequence.timeline.fps} saved={saved} draft={draft}
-          voiceLane={hasVoiceLane(sequence.timeline, found.clip.item.track)} busy={busy}
+      onVolume={() => setVolume(saved)}
+      sheet={found && item && sequence && saved && draft && (
+        <VolumeSheet item={item} lane={found.lane} fps={sequence.timeline.fps} saved={saved} draft={draft}
+          voiceLane={hasVoiceLane(sequence.timeline, item.track)} busy={busy}
           onChange={setVolume} onApply={onApply} onClose={() => setVolume(null)} />
       )}
       preview={detail && sequence && (
@@ -123,7 +123,7 @@ export interface EditorViewProps {
   edit: Pick<Edit, 'busy' | 'error' | 'dismiss'>;
   onTrim: (event: TrimEvent) => void;
   onAction: (action: ClipAction) => void;
-  /** Opens the volume sheet on the selected clip. */
+  /** Opens the volume sheet on the selected clip; offered only on a clip with sound. */
   onVolume?: () => void;
   /** An open tool sheet (VolumeSheet): it takes the timeline's and the clip toolbar's place. */
   sheet?: ReactNode;

@@ -167,8 +167,8 @@ function ClipBlock({ clip, shown, left, pxPerFrame, fps, labelled, selected, str
       aria-label={`${item.name}, ${length}`} aria-pressed={selected}
       onClick={(event) => { event.stopPropagation(); onSelect(item.id); }}>
       {wave && <ClipWave url={wave} item={shown} width={width} fps={fps} />}
-      {!!item.fadeInFrames && <i className="tl-fade tl-fade-in" style={{ width: item.fadeInFrames * pxPerFrame }} />}
-      {!!item.fadeOutFrames && <i className="tl-fade tl-fade-out" style={{ width: item.fadeOutFrames * pxPerFrame }} />}
+      {!!shown.fadeInFrames && <i className="tl-fade tl-fade-in" style={{ width: shown.fadeInFrames * pxPerFrame }} />}
+      {!!shown.fadeOutFrames && <i className="tl-fade tl-fade-out" style={{ width: shown.fadeOutFrames * pxPerFrame }} />}
       {labelled && <span className="tl-clip-label">{tone === 'video' ? length : item.name}</span>}
     </button>
   );

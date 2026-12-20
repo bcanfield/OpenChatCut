@@ -168,9 +168,10 @@ export function filmstripsFor(doc: ProjectDoc, timelineId: string): Record<strin
   return strips;
 }
 
-/** A peaks URL per audio source the sequence plays, from the desktop timeline's
- *  /api/waveform (same URL, so the same cached peaks). Local uploads only;
- *  clips sharing a src share the first one's, as filmstrips do. */
+/** A peaks URL per audio source the sequence plays: the desktop timeline's
+ *  /api/waveform, which builds the peaks (ffmpeg) on first request and then
+ *  serves them from its cache. Local uploads only; clips sharing a src share
+ *  the first one's, as filmstrips do. */
 export function waveformsFor(doc: ProjectDoc, timelineId: string): Record<string, string> {
   const waves: Record<string, string> = {};
   for (const item of itemsOf(doc, timelineId)) {

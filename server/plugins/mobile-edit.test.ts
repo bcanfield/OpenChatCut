@@ -26,6 +26,14 @@ assert.throws(() => parseEditRequest({ calls: Array(21).fill({ tool: 'split_item
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }] }), /updatedAt/);
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'delete', trackId: 'A1' } }], updatedAt: 3 }), /update only/);
 assert.equal(parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'update', trackId: 'A1', json: '{}' } }], updatedAt: 3 }).calls.length, 1);
+const volumeEdit = (args: object) => parseEditRequest({ calls: [{ tool: 'edit_item', args }], updatedAt: 3 });
+assert.equal(volumeEdit({ updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }] }).calls.length, 1);
+for (const args of [
+  { updates: [{ type: 'audio', itemId: 'a', volume: 0.5, assetId: 'x' }] },
+  { updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }], deletes: [{ type: 'audio', itemId: 'a' }] },
+  { updates: [] },
+  { adds: [{ type: 'text', text: 'x' }] },
+]) assert.throws(() => volumeEdit(args), /clip volume only/);
 assert.deepEqual(parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3, label: 7 }),
   { calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3 });
 

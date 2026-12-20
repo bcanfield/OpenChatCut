@@ -48,10 +48,20 @@ export function parseEditRequest(body: unknown): MobileEditRequest {
     if ('editSessionId' in args || 'editorProjectId' in args) throw new MobileEditError('the server sets the edit session');
     // Tracks are only updated (mute, ducking) from the phone, never created, deleted or reordered.
     if (tool === 'edit_track' && (args as { action?: unknown }).action !== 'update') throw new MobileEditError('edit_track is open to the phone for update only');
+    // And clips only get a volume: no adds, deletes, swaps or other fields.
+    if (tool === 'edit_item' && !volumeOnly(args)) throw new MobileEditError('edit_item is open to the phone for clip volume only');
   }
   if (typeof request.updatedAt !== 'number') throw new MobileEditError('updatedAt is required');
   const label = typeof request.label === 'string' ? request.label.slice(0, 120) : undefined;
   return { calls: request.calls, updatedAt: request.updatedAt, ...(label ? { label } : {}) };
+}
+
+/** edit_item args holding only `updates` of { type, itemId, volume }. */
+function volumeOnly(args: object): boolean {
+  const { updates, ...rest } = args as { updates?: unknown };
+  return Object.keys(rest).length === 0 && Array.isArray(updates) && updates.length > 0
+    && updates.every((update) => !!update && typeof update === 'object'
+      && Object.keys(update).every((key) => key === 'type' || key === 'itemId' || key === 'volume'));
 }
 
 /** The loopback URL of a listening server's MCP endpoint. */

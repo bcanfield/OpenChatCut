@@ -3,7 +3,8 @@
 // player before they're saved, and turned into the agent MCP tool calls that
 // save them (edit_item volume, set_item_timing fades, edit_track update). Pure,
 // so the tests cover it; VolumeSheet draws it and EditorScreen wires it up.
-import type { ProjectDoc, Timeline, TimelineItem, TrackFlags } from '../../src/editor/types.ts';
+import { clipPeakVolume } from '../../src/editor/keyframes.ts';
+import type { ProjectDoc, Timeline, TimelineItem, TrackFlags, TrackRole } from '../../src/editor/types.ts';
 import type { MobileToolCall } from './api.ts';
 import type { Sequence } from './timeline.ts';
 
@@ -23,7 +24,8 @@ export interface VolumeSettings {
   duckDb: number;
 }
 
-/** The engine's limits: clip gain 0..2 (+6 dB); its duck depth when none is set. */
+/** The engine's limits: clip gain 0..2, +6 dB (the reducer's setVolume clamp, src/editor/reducerClipActions.ts);
+ *  the duck depth when none is set (TimelineComposition's duckGain). */
 export const MAX_GAIN = 2;
 export const DEFAULT_DUCK_DB = -12;
 /** The level slider's floor; there it reads "Off" and means silence. */
@@ -36,11 +38,13 @@ export const DUCK_RANGE_DB: [min: number, max: number] = [-24, -6];
 /** Fade sliders reach 2 s, or the clip's length if shorter. */
 const MAX_FADE_SECONDS = 2;
 
-const ROLE_OF: Record<Ducking, TrackFlags['role'] | null> = { off: null, voice: 'anchor', under: 'follower' };
-const duckingOf = (role: TrackFlags['role']): Ducking => (role === 'anchor' ? 'voice' : role === 'follower' ? 'under' : 'off');
+/** Each ducking choice as the track role edit_track stores (null clears it). */
+const ROLE_OF: Record<Ducking, TrackRole | null> = { off: null, voice: 'anchor', under: 'follower' };
+const duckingOf = (role: TrackRole | undefined): Ducking =>
+  (Object.keys(ROLE_OF) as Ducking[]).find((choice) => ROLE_OF[choice] === role) ?? 'off';
 
 /** Clips with sound: the ones the Volume tool opens on. */
-export function hasSound(item: TimelineItem): boolean {
+export function hasSound(item: TimelineItem): item is TimelineItem & { kind: 'audio' | 'video' } {
   return (item.kind === 'audio' || item.kind === 'video') && !!item.src;
 }
 
@@ -49,9 +53,8 @@ export const hasCurve = (item: TimelineItem): boolean => !!item.keyframes?.volum
 
 /** What the clip and its lane are set to now. */
 export function volumeOf(item: TimelineItem, flags: TrackFlags | undefined): VolumeSettings {
-  const curve = item.keyframes?.volume;
   return {
-    gain: curve?.length ? Math.max(...curve.map((point) => point.value)) : item.volume ?? 1,
+    gain: clipPeakVolume(item),
     fadeInFrames: item.fadeInFrames ?? 0,
     fadeOutFrames: item.fadeOutFrames ?? 0,
     muted: !!flags?.muted,
@@ -93,9 +96,11 @@ export function formatFade(frames: number, fps: number): string {
   return `${(frames / fps).toFixed(2)} s`;
 }
 
-/** A fade slider's top, in frames: 2 s or the clip's length, but never below what's saved. */
-export function fadeMax(item: TimelineItem, fps: number, saved: number): number {
-  return Math.max(saved, Math.min(Math.round(MAX_FADE_SECONDS * fps), item.durationInFrames));
+/** A fade slider's top, in frames: 2 s (or what's saved, if longer), and never
+ *  past what the other fade leaves of the clip. The editor caps the two fades
+ *  together at the clip's length, so a longer pair would save shorter than it plays. */
+export function fadeMax(item: TimelineItem, fps: number, saved: number, other: number): number {
+  return Math.max(0, Math.min(Math.max(saved, Math.round(MAX_FADE_SECONDS * fps)), item.durationInFrames - other));
 }
 
 /** The duck amount slider's range, widened to hold what's saved. */
@@ -110,7 +115,7 @@ const sameGain = (a: number, b: number) => Math.abs(a - b) < 0.0005;
  *  its lane's mute and ducking (edit_track). Empty when nothing changed. */
 export function volumeCalls(item: TimelineItem, fps: number, saved: VolumeSettings, draft: VolumeSettings): MobileToolCall[] {
   const calls: MobileToolCall[] = [];
-  if (!sameGain(draft.gain, saved.gain) && (item.kind === 'audio' || item.kind === 'video')) {
+  if (!sameGain(draft.gain, saved.gain) && hasSound(item)) {
     calls.push({ tool: 'edit_item', args: { updates: [{ type: item.kind, itemId: item.id, volume: Math.round(draft.gain * 1000) / 1000 }] } });
   }
   const fadeIn = draft.fadeInFrames !== saved.fadeInFrames;
@@ -122,12 +127,22 @@ export function volumeCalls(item: TimelineItem, fps: number, saved: VolumeSettin
       ...(fadeOut ? { fadeOutSeconds: draft.fadeOutFrames / fps } : {}),
     } });
   }
-  const lane: { muted?: boolean; role?: TrackFlags['role'] | null; audioRouting?: { duckDepthDb: number } } = {};
+  const lane: { muted?: boolean; role?: TrackRole | null; audioRouting?: { duckDepthDb: number } } = {};
   if (draft.muted !== saved.muted) lane.muted = draft.muted;
   if (draft.ducking !== saved.ducking) lane.role = ROLE_OF[draft.ducking];
   if (draft.ducking === 'under' && draft.duckDb !== saved.duckDb) lane.audioRouting = { duckDepthDb: draft.duckDb };
   if (Object.keys(lane).length) calls.push({ tool: 'edit_track', args: { action: 'update', trackId: item.track, json: JSON.stringify(lane) } });
   return calls;
+}
+
+/** What ✓ does: the edit that saves the draft, named for the editor's history,
+ *  or null when nothing changed (the sheet just closes). */
+export function volumeSave(item: TimelineItem, fps: number, saved: VolumeSettings, draft: VolumeSettings): {
+  calls: MobileToolCall[];
+  label: string;
+} | null {
+  const calls = volumeCalls(item, fps, saved, draft);
+  return calls.length ? { calls, label: `Volume · ${item.name}` } : null;
 }
 
 /** The sequence with `draft` applied to the clip and its lane, for the player to

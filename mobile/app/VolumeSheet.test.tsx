@@ -56,6 +56,9 @@ const video = render({ item: shot, lane: { ...lane, alias: 'V1', name: 'V1' } })
 assert.match(video, /fade the picture too/);
 assert.match(video, /volume curve: the level scales it/);
 assert.match(video, /max="30" step="1"/, 'fades reach no further than the clip is long');
+const shared = render({ item: shot, draft: { ...saved, fadeInFrames: 10, fadeOutFrames: 12 } });
+assert.match(shared, /<span>Fade in<\/span>.*max="18" step="1"/, 'each fade stops where the other begins');
+assert.match(shared, /<span>Fade out<\/span>.*max="20" step="1"/);
 assert.match(video, /Lane V1 <span>/);
 
 // While an edit is in flight the controls wait.
