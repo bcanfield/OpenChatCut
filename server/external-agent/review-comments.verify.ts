@@ -13,16 +13,18 @@ let writes = 0;
 const store = {
   readEntry: async (key: string) => entries.has(key) ? { found: true, value: entries.get(key) } : { found: false },
   writeEntry: async (key: string, value: unknown) => { writes += 1; entries.set(key, structuredClone(value)); },
+  removeEntry: async (key: string) => { writes += 1; entries.delete(key); },
 } as unknown as LockedProjectStore;
 const runLocked = <T>(work: (locked: LockedProjectStore) => Promise<T>) => work(store);
 const call = (args: Record<string, unknown>) => manageReviewComments('proj', args, runLocked) as Promise<{
   ok: boolean; openCount: number; comments: ReviewComment[]; comment?: ReviewComment;
+  reviewStatus: { status: string; updatedAt: number } | null;
 }>;
 
 assert.ok(MCP_CONTROL_TOOLS.some((tool) => tool.name === 'manage_review_comments'), 'exposed as a control tool');
 
 // An empty project lists nothing and writes nothing.
-assert.deepEqual(await call({}), { ok: true, projectId: 'proj', openCount: 0, comments: [] });
+assert.deepEqual(await call({}), { ok: true, projectId: 'proj', reviewStatus: null, openCount: 0, comments: [] });
 assert.equal(writes, 0);
 
 const first = createReviewComment({ timelineId: 'tl', frame: 48, itemId: 'shot3', sourceFrame: 60 }, 'Hold this a beat longer', 1, 'comment-one');
@@ -53,6 +55,18 @@ await rejected({ action: 'reply', commentId: 'nope', text: 'x' }, /not found/);
 await rejected({ action: 'reply', commentId: 'comment-two', text: '   ' }, /reply text/);
 await rejected({ action: 'resolve' }, /commentId is required/);
 await rejected({ action: 'delete', commentId: 'comment-two' }, /action must be/);
+await rejected({ action: 'set_status', status: 'lgtm' }, /status must be/);
+await rejected({ action: 'set_status' }, /status must be/);
 assert.equal((entries.get('review:proj') as ReviewComment[]).length, 2, 'failed calls change nothing');
 
-console.log('review-comments.verify: list, reply and resolve over MCP ok');
+// The verdict: set, carried on every result (the pull's list included), cleared.
+const approved = await call({ action: 'set_status', status: 'approved' });
+assert.equal(approved.reviewStatus?.status, 'approved');
+assert.deepEqual(entries.get('review-status:proj'), approved.reviewStatus, 'stored beside the comments');
+assert.equal((await call({ action: 'list' })).reviewStatus?.status, 'approved');
+assert.equal((await call({ action: 'resolve', commentId: 'comment-two' })).reviewStatus?.status, 'approved');
+assert.equal((await call({ action: 'set_status', status: 'needs-changes' })).reviewStatus?.status, 'needs-changes');
+assert.equal((await call({ action: 'set_status', status: 'none' })).reviewStatus, null);
+assert.equal(entries.has('review-status:proj'), false, 'none clears the entry');
+
+console.log('review-comments.verify: list, reply, resolve and review status over MCP ok');

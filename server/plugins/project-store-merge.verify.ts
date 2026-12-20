@@ -480,6 +480,7 @@ const deletedSidecars = mergeProjectEntries({}, {
   [`external-proposal:${projectId}`]: { status: 'prepared' },
   [`offline-edit-session:${projectId}`]: { status: 'prepared' },
   [`review:${projectId}`]: { status: 'pending' },
+  [`review-status:${projectId}`]: { status: 'approved', updatedAt: 1 },
 }, new Set([projectId]));
 assert.deepEqual(deletedSidecars.projects, [], 'deleted-project bootstrap cannot restore project metadata');
 for (const key of [
@@ -488,4 +489,5 @@ for (const key of [
   `external-proposal:${projectId}`,
   `offline-edit-session:${projectId}`,
   `review:${projectId}`,
+  `review-status:${projectId}`,
 ]) assert.ok(!(key in deletedSidecars), `${key} cannot survive its project tombstone`);

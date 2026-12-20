@@ -16,6 +16,7 @@ import { exportMediaSourcesPlugin } from "./export-media-sources.ts";
 import { exportStagePlugin } from "./export-stage.ts";
 import { uploadPlugin } from "./upload.ts";
 import { mobileUploadPlugin } from "./mobile-upload.ts";
+import { mobileApiPlugin } from "./mobile-api.ts";
 import { uploadMultipartPlugin } from "./upload-multipart.ts";
 import { extractAudioPlugin } from "./extract-audio.ts";
 import { hfProxyPlugin } from "./hf-proxy.ts";
@@ -95,6 +96,7 @@ export function serverPlugins(options: { projectStoreHttp?: boolean } = {}): Plu
     uploadMultipartPlugin(),
     uploadPlugin(),
     mobileUploadPlugin(),
+    mobileApiPlugin(),
     extractAudioPlugin(),
     hfProxyPlugin(),
     asrModelsPlugin(),

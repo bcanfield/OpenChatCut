@@ -14,6 +14,9 @@
   "engines": {
     "node": ">=24.22.1 <25"
   },
+  "workspaces": [
+    "mobile"
+  ],
   "scripts": {
     "verify:run-continuation": "node --import tsx server/agent-runs/run-recovery-store-continuation.verify.ts && node --import tsx server/agent-runs/run-recovery-store-projection.verify.ts && node --import tsx server/agent-runs/run-continuation-messages.verify.ts && node --import tsx server/agent-runs/run-continuation-pause.verify.ts && node --import tsx src/agent/serverRunContinue.verify.ts && node --import tsx server/agent-runs/run-continuation.verify.ts",
     "verify:run-recovery-server": "node --import tsx server/agent-runs/run-admission.verify.ts && node --import tsx server/agent-runs/api-turn.verify.ts && node --import tsx server/agent-runs/api-recovery-restart.verify.ts && node --import tsx server/agent-runs/codex-recovery-restart.verify.ts",
@@ -57,7 +60,7 @@
     "verify:desktop-update": "tsx desktop/update-service.verify.ts && tsx desktop/update-packaging.verify.ts && tsx src/ui/upstreamUpdate.verify.ts && tsx src/ui/upstreamUpdateDesktop.verify.ts && tsx --tsconfig tsconfig.app.json src/ui/upstream-update-notice.verify.tsx && tsx --tsconfig tsconfig.app.json src/components/settings/settings-version.verify.tsx",
     "verify:toolbar-tooltips": "tsx src/media/media-toolbar-tooltips.verify.tsx && tsx src/components/generation-activity.verify.tsx && tsx src/components/topbar-tooltips.verify.tsx",
     "verify:export-adaptive": "npx tsx src/export/exportDestination.verify.ts && npx tsx src/export/exportRoutePlanner.verify.ts && npx tsx src/export/browserEncoderProbe.verify.ts && npx tsx src/export/videoExportFallback.verify.ts && npx tsx src/export/materializeBlobMedia.verify.ts && npx tsx src/export/renderJobClient.verify.ts && npx tsx src/export/serverExportOperation.verify.ts && npx tsx server/plugins/export-destination.verify.ts && npx tsx server/plugins/export-stage.verify.ts && npx tsx server/plugins/export-media-plan.verify.ts && npx tsx server/plugins/export-reference-materialization.verify.ts && npx tsx server/plugins/export-product-assets.verify.ts && npx tsx server/plugins/export-submission.verify.ts && npx tsx server/plugins/export-disk-space.verify.ts",
-    "test": "node scripts/run-tests.mjs",
+    "test": "node scripts/run-tests.mjs && npm test -w mobile",
     "occ": "tsx cli/main.ts",
     "build:cli": "node scripts/build-cli.mjs",
     "verify:cli": "tsx cli/cli.verify.ts",
@@ -75,6 +78,7 @@
     "desktop:dev": "node scripts/dev-profile.mjs --exec npm run desktop:dev:shared",
     "desktop:dev:shared": "npm run desktop:build:main && electron desktop-dist/main.mjs",
     "desktop:smoke": "npm run desktop:build:main && CC_SMOKE=1 electron desktop-dist/main.mjs",
+    "prelint": "npm test -w mobile",
     "desktop:prebundle": "tsx desktop/prebuild-remotion.mts",
     "desktop:dist": "npm run build && npm run desktop:build:main && npm run desktop:prebundle && tsx desktop/prepare-target.mts darwin-arm64 && CC_EB_TARGET=darwin-arm64 electron-builder --config config/electron-builder.config.mjs --mac --arm64 --publish never",
     "desktop:dist:local": "npm run build && npm run desktop:build:main && npm run desktop:prebundle && tsx desktop/prepare-target.mts darwin-arm64 && CC_EB_TARGET=darwin-arm64 electron-builder --config config/electron-builder.config.mjs --mac --arm64 --dir --publish never",
