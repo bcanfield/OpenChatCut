@@ -1,0 +1,49 @@
+/* The transition sheet's own parts (TransitionSheet.tsx); its frame, slider,
+   switch and segmented control are the volume sheet's (VolumeSheet.css).
+   A row of type tiles that scrolls sideways, then Apply to all. */
+.trs-types {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px 6px;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.trs-types::-webkit-scrollbar { display: none; }
+.trs-type { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-2); }
+.trs-type span { width: 100%; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.trs-type[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.trs-type[aria-pressed="true"] .trs-swatch { box-shadow: 0 0 0 2px var(--accent); }
+.trs-type:disabled { opacity: 0.5; }
+.trs-all { display: block; width: 100%; height: var(--target); margin-top: 12px; border-radius: 10px; background: var(--control); font-size: 15px; font-weight: 600; }
+.trs-all:disabled { opacity: 0.5; }
+
+/* Swatches: clip A (blue) half way into clip B (amber), as each type looks there. Static, so cheap. */
+.trs-swatch {
+  --a: #3d6e9e;
+  --b: #c98a3c;
+  display: block;
+  width: 56px;
+  height: 40px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+}
+.trs-cross-dissolve, .trs-audio-cross-fade { background: linear-gradient(90deg, var(--a), var(--b)); }
+.trs-dip-to-black { background: linear-gradient(90deg, var(--a), #000 40% 60%, var(--b)); }
+.trs-dip-to-color { background: linear-gradient(90deg, var(--a), #b5487c 40% 60%, var(--b)); }
+.trs-flash { background: linear-gradient(90deg, var(--a), #fff 40% 60%, var(--b)); }
+.trs-luma-blend { background: radial-gradient(circle at 50% 50%, #fff4d6, transparent 60%), linear-gradient(90deg, var(--a), var(--b)); }
+.trs-soft-wipe { background: linear-gradient(90deg, var(--b) 30%, var(--a) 70%); }
+.trs-clean-line-wipe { background: linear-gradient(90deg, var(--b) 48%, #fff 48% 54%, var(--a) 54%); }
+.trs-whip-pan { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 5px), linear-gradient(90deg, var(--a), var(--b)); }
+.trs-circle-wipe { background: radial-gradient(circle at 50% 50%, var(--b) 40%, var(--a) 41%); }
+.trs-page-curl { background: linear-gradient(135deg, var(--b) 45%, #e8e2d6 45% 52%, var(--a) 60%); }
+.trs-rack-focus { background: radial-gradient(circle at 50% 50%, var(--b), var(--a) 80%); filter: blur(0.6px); }
+.trs-organic-dissolve { background: radial-gradient(circle at 25% 35%, var(--b) 22%, transparent 24%), radial-gradient(circle at 70% 65%, var(--b) 26%, transparent 28%), radial-gradient(circle at 80% 20%, var(--b) 12%, transparent 14%), var(--a); }
+.trs-impact-shake { background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); box-shadow: inset 4px 0 0 rgba(255, 255, 255, 0.25), inset -4px 0 0 rgba(0, 0, 0, 0.35); transform: rotate(-4deg); }
+.trs-anticipation-zoom { background: repeating-radial-gradient(circle at 50% 50%, var(--b) 0 5px, var(--a) 5px 10px); }
+.trs-radial-blur { background: repeating-conic-gradient(from 0deg at 50% 50%, var(--a) 0 10deg, var(--b) 10deg 20deg); }
+.trs-glitch-cut { background: linear-gradient(180deg, var(--a) 0 20%, var(--b) 20% 35%, #45d1c4 35% 40%, var(--a) 40% 62%, var(--b) 62% 80%, var(--a) 80%); }
+.trs-custom-shader { background: conic-gradient(from 90deg, var(--a), #b5487c, var(--b), #45d1c4, var(--a)); }
+.trs-none { background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); }

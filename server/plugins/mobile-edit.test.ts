@@ -2,7 +2,7 @@
 // (handleMcpRequest behind the same bearer check the plugin uses) and a
 // throwaway project store. Covers the trims, split and delete screen 3 sends,
 // sync-lock followers, refusals, screen 4's volume, fades, lane mute and
-// ducking, screen 5's text and caption edits, and that agents (occ_sync.py)
+// ducking, screen 5's text and caption edits, screen 6's transitions, and that agents (occ_sync.py)
 // see phone edits and are never overwritten by one.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -54,7 +54,29 @@ for (const args of [
   { adds: [{ type: 'text', text: ' ', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
   { adds: [{ type: 'video', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
   { updates: [{ type: 'text', itemId: 'a', transform: { y: 5 } }], adds: [{ type: 'text', text: 'x', track: 'V2', fromFrame: 0, durationInFrames: 1 }] },
-]) assert.throws(() => volumeEdit(args), /clip volume, text height and new text only/);
+]) assert.throws(() => volumeEdit(args), /clip volume, text height, new text and transitions only/);
+// Transitions: built-in types added at a clip, their fields changed, or removed; never a custom shader's GLSL.
+const fade = { type: 'transition', assetId: 'builtin:tr-whip-pan', incomingItemId: 'b', durationInFrames: 12, direction: 'up', enabled: false };
+assert.equal(volumeEdit({ adds: [fade], updates: [{ type: 'transition', id: 't', enabled: true }], deletes: [{ type: 'transition', id: 'u' }] }).calls.length, 1);
+assert.equal(volumeEdit({ updates: [{ type: 'transition', id: 't', assetId: 'builtin:tr-audio-cross-fade', durationInFrames: 2 }] }).calls.length, 1);
+for (const args of [
+  { adds: [{ ...fade, assetId: 'builtin:tr-custom-shader' }] },
+  { adds: [{ ...fade, customFrag: 'void main(){}' }] },
+  { adds: [{ ...fade, assetId: 'custom:tr-1' }] },
+  { adds: [{ ...fade, durationInFrames: undefined }] },
+  { adds: [{ ...fade, durationInFrames: 1 }] },
+  { adds: [{ ...fade, direction: 'sideways' }] },
+  { adds: [{ ...fade, incomingItemId: '' }] },
+  { updates: [{ type: 'transition', id: 't' }] },
+  { updates: [{ type: 'transition', id: 't', transitionType: 'flash' }] },
+  { updates: [{ type: 'transition', id: 't', enabled: 'yes' }] },
+  { deletes: [{ type: 'video', itemId: 'a' }] },
+  { deletes: [{ type: 'transition', id: 't', extra: 1 }] },
+  { adds: [fade], updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }] },
+  { adds: [fade, { type: 'text', text: 'x', name: 'x', track: 'V2', fromFrame: 0, durationInFrames: 48 }] },
+  { adds: [fade], validateOnly: true },
+  { deletes: [] },
+]) assert.throws(() => volumeEdit(args), /clip volume, text height, new text and transitions only/);
 // Props: a clip's words (a string in a words key) and its preset's style fields.
 assert.equal(oneCall('update_item_props', { itemId: 'a', props: { text: 'Hi', fontSize: 64, fontWeight: 700, bgEnabled: true } }).calls.length, 1);
 assert.equal(oneCall('update_item_props', { itemId: 'a', props: { title: 'Hi' } }).calls.length, 1);
@@ -328,6 +350,35 @@ try {
     json: JSON.stringify({ overrides: [{ wordRef: refs[1], text: 'x' }, { wordRef: 'cw2.gone', text: 'y' }] }) } }), /unknown or stale wordRef/);
   assert.deepEqual((await captionsNow()).captions, edited.captions);
 
+  // Screen 6, transitions (transitions.ts transitionSave builds these): one added at a cut of V1
+  // with a direction, then its type, length and on/off changed, then removed.
+  const shots = (await timelineNow()).items.filter((entry) => entry.track === shotB.track).sort((a, b) => a.startFrame - b.startFrame);
+  const [first, second, third] = shots as [Item, Item, Item];
+  assert.equal(second.startFrame, first.startFrame + first.durationInFrames, 'V1 starts with two clips that meet');
+  const transitionsNow = async () => ((await timelineNow()) as unknown as { transitions?: Array<Record<string, unknown>> }).transitions ?? [];
+  await edit({ tool: 'edit_item', args: { adds: [{ type: 'transition', assetId: 'builtin:tr-whip-pan', incomingItemId: second.id, durationInFrames: 12, direction: 'up' }] } });
+  const [whip] = await transitionsNow();
+  assert.deepEqual([whip!.type, whip!.durationInFrames, whip!.direction, whip!.enabled, whip!.outgoingItemId, whip!.incomingItemId],
+    ['whip-pan', 12, 'up', true, first.id, second.id]);
+  // Too long a transition is cut to the shorter clip, as the reducer caps it.
+  await edit({ tool: 'edit_item', args: { updates: [{ type: 'transition', id: String(whip!.id), assetId: 'builtin:tr-cross-dissolve', durationInFrames: 1000, enabled: false }] } });
+  assert.deepEqual((await transitionsNow()).map((t) => [t.id, t.type, t.durationInFrames, t.enabled]),
+    [[whip!.id, 'cross-dissolve', Math.min(first.durationInFrames, second.durationInFrames), false]]);
+  // Apply to all: every cut of the lane in one edit; the first clip has nothing before it, which fails the whole edit.
+  await assert.rejects(edit({ tool: 'edit_item', args: { adds: [
+    { type: 'transition', assetId: 'builtin:tr-flash', incomingItemId: third.id, durationInFrames: 6 },
+    { type: 'transition', assetId: 'builtin:tr-flash', incomingItemId: first.id, durationInFrames: 6 },
+  ] } }), /no adjacent prior clip/);
+  assert.equal((await transitionsNow()).length, 1, 'the refused edit added nothing');
+  await edit({ tool: 'edit_item', args: {
+    adds: [{ type: 'transition', assetId: 'builtin:tr-flash', incomingItemId: third.id, durationInFrames: 6 }],
+    updates: [{ type: 'transition', id: String(whip!.id), assetId: 'builtin:tr-flash', durationInFrames: 6, enabled: true }],
+  } });
+  assert.deepEqual((await transitionsNow()).map((t) => [t.incomingItemId, t.type, t.durationInFrames, t.enabled]),
+    [[second.id, 'flash', 6, true], [third.id, 'flash', 6, true]]);
+  await edit({ tool: 'edit_item', args: { deletes: (await transitionsNow()).map((t) => ({ type: 'transition' as const, id: String(t.id) })) } });
+  assert.deepEqual(await transitionsNow(), []);
+
   // And what the agent's pull reads (read_project, in a session it then discards) is the owner's phone edit.
   await edit({ tool: 'set_item_timing', args: { itemId: 'u', durationInFrames: 12 } });
   assert.ok(await savedAt() > firstSave, 'a phone edit is a save: updatedAt moves');
@@ -348,4 +399,4 @@ try {
   await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 10 });
 }
 
-console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals, volume, fades, mute and ducking, text and caption edits, and agent safety passed');
+console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals, volume, fades, mute and ducking, text and caption edits, transitions, and agent safety passed');

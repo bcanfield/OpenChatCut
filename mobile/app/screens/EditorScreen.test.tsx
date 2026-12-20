@@ -146,9 +146,26 @@ assert.deepEqual(keyboardViewport(844, { height: 420.4, offsetTop: 300 }), { hei
 assert.equal(keyboardViewport(844, { height: 790, offsetTop: 0 }), null, 'a toolbar’s worth of difference is no keyboard');
 assert.equal(keyboardViewport(844, null), null);
 
+// Transitions (screen 6): with onCut, each cut gets a button, filled when it has a transition and named for it;
+// not on the selected clip's lane (its handles sit there), nor while an edit is in flight.
+const cutButtons = (markup: string) => [...markup.matchAll(/<button type="button" class="(tl-cut[^"]*)" style="left:([\d.]+)px" aria-label="([^"]+)"/g)]
+  .map((match) => [match[1], Number(match[2]), match[3]]);
+const pxPerFrame = 390 / (sequence.durationInFrames / 24) / 24; // the whole reel across the default 390 px
+assert.deepEqual(cutButtons(render({ onCut: noop })), [['tl-cut', 195 + 36 * pxPerFrame, 'V1 cut 1: no transition']]);
+assert.deepEqual(cutButtons(render({})), [], 'no handler, no buttons');
+const withTransition = { ...detail, doc: { ...detail.doc, timelines: [{ ...timeline, transitions: [
+  { id: 't', type: 'whip-pan' as const, durationInFrames: 12, outgoingItemId: 'shot1', incomingItemId: 'shot2', trackId: 'track_v1', enabled: false },
+] }] } as unknown as ProjectDoc };
+const transitionSequence = sequenceOf(withTransition)!;
+assert.deepEqual(cutButtons(render({ onCut: noop, state: { status: 'ready', data: withTransition, loadedAt: 0 }, sequence: transitionSequence, lanes: lanesOf(transitionSequence) }))
+  .map(([className, , label]) => [className, label]), [['tl-cut tl-cut-off', 'V1 cut 1: Whip Pan, off']]);
+assert.deepEqual(cutButtons(render({ onCut: noop, selectedId: 'shot2' })), [], 'the selected clip\'s lane shows its handles instead');
+assert.equal(cutButtons(render({ onCut: noop, selectedId: 'line' })).length, 1, 'other lanes keep theirs');
+assert.deepEqual(cutButtons(render({ onCut: noop, edit: { ...idle, busy: true } })), []);
+
 // Loading, error and no-sequence states.
 assert.match(render({ state: { status: 'loading' } }), /Loading…/);
 assert.match(render({ state: { status: 'error', message: 'project not found' } }), /Couldn&#x27;t open this project: project not found/);
 assert.match(render({ sequence: null, lanes: [] }), /no sequence to play/);
 
-console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, captions and text tools, keyboard, fade ramps and states passed');
+console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, captions and text tools, cut buttons, keyboard, fade ramps and states passed');

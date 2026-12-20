@@ -90,7 +90,8 @@ export function VolumeSheet({ item, lane, fps, saved, draft, voiceLane, busy, on
   );
 }
 
-function Slider({ label, text, min, max, step, value, ends, tick, busy, onChange }: {
+/** A labelled slider that shows its value (the transition sheet uses it too). */
+export function Slider({ label, text, min, max, step, value, ends, tick, busy, onChange }: {
   label: string;
   /** The value as shown. */
   text: string;
