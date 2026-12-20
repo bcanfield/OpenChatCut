@@ -13,3 +13,7 @@ function Icon({ size = 22, children }: { size?: number; children: ReactNode }) {
 export const SearchIcon = () => <Icon size={20}><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></Icon>;
 export const CloseIcon = () => <Icon size={20}><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const BackIcon = () => <Icon><path d="M15 5l-7 7 7 7" /></Icon>;
+export const PlayIcon = () => <Icon size={26}><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></Icon>;
+export const PauseIcon = () => <Icon size={26}><path d="M8 5.5v13M16 5.5v13" strokeWidth="3" /></Icon>;
+export const StepBackIcon = () => <Icon><path d="M6 6v12M18 6l-8 6 8 6z" /></Icon>;
+export const StepForwardIcon = () => <Icon><path d="M18 6v12M6 6l8 6-8 6z" /></Icon>;

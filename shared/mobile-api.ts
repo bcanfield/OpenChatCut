@@ -35,6 +35,16 @@ export interface MobileProjectDetail {
   doc: ProjectDoc;
   /** The sequence to play: the document's active one. */
   timelineId: string;
+  /** Thumbnail strips for that sequence's video clips, keyed by the clip's `src`. */
+  filmstrips: Record<string, MobileFilmstrip>;
+}
+
+/** One image of frames sampled evenly across a whole source file (the desktop
+ *  timeline's strip, generated and cached on first request). */
+export interface MobileFilmstrip {
+  url: string;
+  /** The source's length in sequence frames, which the strip spans end to end. */
+  sourceFrames: number;
 }
 
 /** Every error response body. */

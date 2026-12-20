@@ -4,7 +4,8 @@
 // Edits are not served here: they go through the same tools agents use.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import type { MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
+import type { MobileFilmstrip, MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
+import type { ProjectDoc } from '../../src/editor/types.ts';
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
 import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-status.ts';
 import { projectStoreReadAuthorized } from '../project-store-http-auth.ts';
@@ -129,7 +130,25 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
   const timelineId = doc.timelines.some((timeline) => timeline.id === doc.activeTimelineId)
     ? doc.activeTimelineId
     : doc.timelines[0]?.id;
-  return timelineId ? { project, doc, timelineId } : null;
+  return timelineId ? { project, doc, timelineId, filmstrips: filmstripsFor(doc, timelineId) } : null;
+}
+
+/** A strip per video source the sequence plays, from the desktop timeline's
+ *  /api/filmstrip (same URL, so the same cached image). Only local uploads
+ *  whose pool asset gives the source length; other clips draw without one. */
+export function filmstripsFor(doc: ProjectDoc, timelineId: string): Record<string, MobileFilmstrip> {
+  const strips: Record<string, MobileFilmstrip> = {};
+  const items = doc.timelines.find((timeline) => timeline.id === timelineId)?.items ?? [];
+  for (const item of items) {
+    const src = item.src;
+    if (item.kind !== 'video' || !src?.startsWith('/media/uploads/') || strips[src]) continue;
+    const asset = doc.assets.find((candidate) => candidate.id === item.sourceAssetId)
+      ?? doc.assets.find((candidate) => candidate.src === src);
+    if (!asset || !(asset.durationInFrames > 0)) continue;
+    const query = new URLSearchParams({ src, ...(item.sourceRevision ? { sourceRevision: item.sourceRevision } : {}) });
+    strips[src] = { url: `/api/filmstrip?${query}`, sourceFrames: asset.durationInFrames };
+  }
+  return strips;
 }
 
 /** Decodes the stored poster frame (a data URL the desktop dashboard saves) to image bytes.

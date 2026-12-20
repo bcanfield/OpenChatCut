@@ -1,8 +1,8 @@
 // The phone app's only way to the server: typed fetches against the routes in
 // shared/mobile-api.ts. Same origin as the editor, so no token or CORS.
-import type { MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
+import type { MobileFilmstrip, MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
 
-export type { MobileProject, MobileProjectDetail };
+export type { MobileFilmstrip, MobileProject, MobileProjectDetail };
 
 export const API = '/api/mobile/v1';
 

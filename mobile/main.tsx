@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { loadProjectFonts } from '../src/fonts/googleFonts.ts';
 import { App } from './app/App.tsx';
 // Stylesheets load here, not in the screens, so screens render under the
-// node verifies (which cannot import .css). One file per screen.
+// node verifies (which cannot import .css). One file per screen or shared component.
 import './app/theme.css';
 import './app/screens/ProjectsScreen.css';
-import './app/screens/ProjectScreen.css';
+import './app/Timeline.css';
+import './app/screens/EditorScreen.css';
 
 // Register local font faces, as the desktop does; the composition loads used Google faces on demand.
 loadProjectFonts();

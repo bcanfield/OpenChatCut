@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export type FetchState<T> =
   | { status: 'loading' }
@@ -8,6 +8,8 @@ export type FetchState<T> =
 /**
  * Loads with `load` whenever `key` changes, aborting the previous load. Pass
  * a `load` that only reads `key` and module values: it isn't a dependency.
+ * A reload keeps showing the last data until the new data arrives, and keeps
+ * it if the reload fails.
  */
 export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, key: unknown): FetchState<T> {
   const [state, setState] = useState<FetchState<T>>({ status: 'loading' });
@@ -16,10 +18,31 @@ export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, key: unkn
     load(abort.signal)
       .then((data) => setState({ status: 'ready', data, loadedAt: Date.now() }))
       .catch((error: unknown) => {
-        if (!abort.signal.aborted) setState({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+        if (abort.signal.aborted) return;
+        const message = error instanceof Error ? error.message : String(error);
+        setState((last) => (last.status === 'ready' ? last : { status: 'error', message }));
       });
     return () => abort.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is the dependency; see the doc comment.
   }, [key]);
   return state;
+}
+
+/** `useFetch` plus `reload`, which also runs whenever the tab comes back into
+ *  view, so an edit made elsewhere (the desktop, an agent) shows up. */
+export function useReloadingFetch<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  key: string,
+): { state: FetchState<T>; reload: () => void } {
+  const [generation, setGeneration] = useState(0);
+  const reload = useCallback(() => setGeneration((n) => n + 1), []);
+  const state = useFetch(load, `${generation}\u0000${key}`);
+
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') reload(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [reload]);
+
+  return { state, reload };
 }
