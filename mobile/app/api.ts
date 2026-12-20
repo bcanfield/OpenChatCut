@@ -1,12 +1,12 @@
 // The phone app's only way to the server: typed fetches against the routes in
 // shared/mobile-api.ts. Same origin as the editor, so no token or CORS.
 import type {
-  MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileProjectList,
+  MobileAgentRun, MobileAgentStatus, MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileProjectList,
   MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate, ReviewComment, ReviewStatus,
 } from '../../shared/mobile-api.ts';
 
 export type {
-  MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate, ReviewComment, ReviewStatus,
+  MobileAgentRun, MobileAgentStatus, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate, ReviewComment, ReviewStatus,
 };
 
 export const API = '/api/mobile/v1';
@@ -38,6 +38,11 @@ export async function fetchProjects(signal?: AbortSignal): Promise<MobileProject
 
 export async function fetchProject(id: string, signal?: AbortSignal): Promise<MobileProjectDetail> {
   return requestJson<MobileProjectDetail>(`${API}/projects/${encodeURIComponent(id)}`, signal);
+}
+
+/** The editor's built-in agent on the project: its latest runs and a proposal waiting in the desktop editor (read-only). */
+export async function fetchAgent(id: string, signal?: AbortSignal): Promise<MobileAgentStatus> {
+  return requestJson<MobileAgentStatus>(`${API}/projects/${encodeURIComponent(id)}/agent`, signal);
 }
 
 /** Runs agent MCP edit tools on the project (one edit session: all apply or none)

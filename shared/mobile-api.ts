@@ -2,6 +2,7 @@
 // Change a shape here and both sides fail to typecheck until they agree.
 // Reads are GET routes; the one write route runs agent MCP edit tools (MobileToolCall).
 import type { ProjectDoc, TransitionDirection } from '../src/editor/types.ts';
+import type { AgentRunStatus } from '../src/persist/agentRuntimeTypes.ts';
 import type { ReviewComment } from '../src/review/reviewModel.ts';
 import type { ReviewStatus } from './review-status.ts';
 
@@ -45,6 +46,41 @@ export interface MobileProjectDetail {
   /** The review comments, as the desktop's Comments panel stores them (every sequence's; `anchor.timelineId` says whose).
    *  The verdict is `project.reviewStatus`. */
   comments: ReviewComment[];
+}
+
+/** GET /api/mobile/v1/projects/:id/agent → the editor's built-in agent on this
+ *  project, read-only. Its prompts start in the desktop editor and its
+ *  proposals are built and applied in the open desktop tab (mobile/CLAUDE.md,
+ *  Agent), so the phone only shows what it did and what waits there. */
+export interface MobileAgentStatus {
+  /** The built-in agent's latest runs, newest first (at most 5). MCP clients' edit sessions (occ_sync, the phone) aren't listed. */
+  runs: MobileAgentRun[];
+  /** An MCP client's edit (the built-in agent's Claude Code backend is one) waiting to be applied or rejected in the
+   *  desktop editor, or null. A proposal of the other backends shows as its run's `waiting_approval`. */
+  pending: MobileAgentPending | null;
+}
+
+export interface MobileAgentRun {
+  runId: string;
+  status: AgentRunStatus;
+  /** Still going (running, or waiting for approval or an answer) and its owner's lease hasn't lapsed: the sheet keeps refreshing. */
+  active: boolean;
+  /** The start of the prompt. */
+  prompt: string;
+  /** The agent's closing message, when it finished with one. */
+  summary: string | null;
+  /** Epoch ms. */
+  updatedAt: number;
+}
+
+export interface MobileAgentPending {
+  /** Who proposed it: the client name its edit session began with (begin_edit_session's `clientName`). */
+  client: string;
+  title: string | null;
+  /** Tool calls in the proposal. */
+  changes: number;
+  /** Epoch ms. */
+  createdAt: number;
 }
 
 /** GET a `waveforms` URL → the whole source's loudness peaks (the desktop's

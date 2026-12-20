@@ -13,6 +13,7 @@ import './app/VolumeSheet.css';
 import './app/CaptionsSheet.css';
 import './app/TransitionSheet.css';
 import './app/ReviewSheet.css';
+import './app/AgentSheet.css';
 
 // Register local font faces, as the desktop does; the composition loads used Google faces on demand.
 loadProjectFonts();

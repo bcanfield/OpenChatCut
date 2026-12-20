@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
 import type { MobileEditRequest } from '../../shared/mobile-api.ts';
-import { decodeThumb, filmstripsFor, getMobileProject, waveformsFor, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type RunEdit, type SummaryCache } from './mobile-api.ts';
+import { decodeThumb, filmstripsFor, getMobileAgent, getMobileProject, waveformsFor, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type RunEdit, type SummaryCache } from './mobile-api.ts';
 import { MobileEditError } from './mobile-edit.ts';
 
 const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -190,6 +190,55 @@ assert.equal((await request('GET', '/projects/..%2Fx/thumb')).statusCode, 404);
 assert.equal((await request('POST', '/projects')).statusCode, 405);
 assert.equal((await request('GET', '/nope')).statusCode, 404);
 
+// The agent status (screen 8, read-only): the built-in agent's runs in the project's
+// current agent session, newest first, MCP clients' sessions left out, and a proposal
+// waiting for review in the desktop editor.
+assert.deepEqual(await getMobileAgent(readEntry, 'doc'), { runs: [], pending: null }, 'no agent runs yet');
+assert.equal(await getMobileAgent(readEntry, 'nope'), null);
+assert.equal(await getMobileAgent(readEntry, 'gone'), null, 'a deleted project has no agent');
+const agentRun = (runId: string, status: string, updatedAt: number, extra: Record<string, unknown> = {}) => ({
+  version: 1, runId, projectId: 'doc', status, askOnly: false, userInputPreview: `Prompt ${runId}`, userInputDigest: 'a'.repeat(64),
+  createdAt: updatedAt - 1, updatedAt, artifactIds: [], checkpointIds: [], proposalIds: [], events: [], ...extra,
+});
+const sidecar = (generation: string | undefined, runs: unknown[]) => ({
+  version: 1, revision: 1, projectId: 'doc', durability: 'local-sidecar', updatedAt: 1,
+  ...(generation ? { sessionGeneration: generation } : {}), runs, approvals: [], checkpoints: [], artifacts: [],
+});
+entries['agent-runtime:doc'] = sidecar(undefined, [agentRun('legacy', 'completed', 5)]);
+assert.deepEqual((await getMobileAgent(readEntry, 'doc'))?.runs.map((run) => run.runId), ['legacy'], 'a project that never cleared its chat');
+entries['agent-session-generation:doc'] = { version: 1, generation: 'g2', clearedAt: 6 };
+entries['agent-session-runtime:doc:g2'] = sidecar('g2', [
+  agentRun('done', 'completed', 10, { backend: 'claude-code', finalSummary: 'Trimmed the cup shot by 0.5 s.' }),
+  agentRun('sync', 'completed', 30, { backend: 'external-offline' }),
+  agentRun('live', 'running', 20, { backend: 'api' }),
+  ...[1, 2, 3, 4].map((n) => agentRun(`old${n}`, 'failed', n)),
+]);
+entries['external-proposal:doc'] = {
+  sessionId: 's1', clientName: 'claude-code-builtin', approvalMode: 'manual', status: 'awaiting_review', baseRevision: 'v3-x',
+  createdAt: 25, operationCount: 3, proposal: { title: 'Tighten the cup shot' },
+};
+const agent = await getMobileAgent(readEntry, 'doc');
+assert.deepEqual(agent?.runs.map((run) => run.runId), ['live', 'done', 'old4', 'old3', 'old2'], 'the cleared session\'s runs are gone; 5 at most');
+assert.deepEqual(agent?.runs[1], { runId: 'done', status: 'completed', prompt: 'Prompt done', summary: 'Trimmed the cup shot by 0.5 s.', updatedAt: 10, active: false });
+assert.equal(agent?.runs[0].active, true, 'a running run keeps the sheet refreshing');
+assert.equal(agent?.runs[0].summary, null);
+assert.deepEqual(agent?.pending, { client: 'claude-code-builtin', title: 'Tighten the cup shot', changes: 3, createdAt: 25 });
+// A run still waiting for approval is active; one whose owner's lease lapsed (its tab closed mid-run) isn't.
+entries['agent-session-runtime:doc:g2'] = sidecar('g2', [
+  agentRun('waits', 'waiting_approval', 40),
+  agentRun('orphan', 'running', 41, { ownerInstanceId: 'tab-1', leaseExpiresAt: 1_000 }),
+  agentRun('leased', 'running', 42, { ownerInstanceId: 'tab-2', leaseExpiresAt: 3_000 }),
+]);
+assert.deepEqual((await getMobileAgent(readEntry, 'doc', 2_000))?.runs.map((run) => [run.runId, run.active]),
+  [['leased', true], ['orphan', false], ['waits', true]]);
+entries['external-proposal:doc'] = { ...(entries['external-proposal:doc'] as object), status: 'applied' };
+assert.equal((await getMobileAgent(readEntry, 'doc'))?.pending, null, 'only a proposal waiting for review is pending');
+const agentHttp = await request('GET', '/projects/doc/agent');
+assert.equal(agentHttp.statusCode, 200);
+assert.equal(JSON.parse(String(agentHttp.body)).runs.length, 3);
+assert.equal((await request('GET', '/projects/nope/agent')).statusCode, 404);
+assert.equal((await request('POST', '/projects/doc/agent', '{}', async () => {})).statusCode, 405, 'the agent route is read-only');
+
 // The edit route: parses the calls, runs them (mobile-edit.test.ts runs the real MCP path),
 // then answers with the project as it now is.
 const ran: Array<[string, MobileEditRequest]> = [];
@@ -227,4 +276,4 @@ assert.equal((await request('POST', '/projects/doc/edit', '{', undefined)).statu
 assert.equal((await request('POST', '/projects/..%2Fx/edit', trimBody, runEdit)).statusCode, 405);
 assert.equal(ran.length, 3, 'rejected requests never reach the MCP server');
 
-console.log('mobile-api.test: project list, detail, review comments, filmstrips, waveforms, sequence summary, thumbnails and the edit route passed');
+console.log('mobile-api.test: project list, detail, review comments, filmstrips, waveforms, sequence summary, thumbnails, the agent status and the edit route passed');
