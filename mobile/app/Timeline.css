@@ -126,3 +126,25 @@
 .tl-handle-start { margin-left: -14px; border-radius: 5px 0 0 5px; }
 .tl-handle-end { border-radius: 0 5px 5px 0; }
 .tl-handle-on { opacity: 1; }
+
+/* Cut buttons (screen 6): a 20 px square on each cut, 44 px to touch (the
+   ::before), filled when the cut has a transition, dashed when it is off. */
+.tl-cut {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: rgba(14, 14, 16, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.tl-cut::before { content: ""; position: absolute; inset: -12px; }
+.tl-cut i { width: 8px; height: 8px; border-radius: 2px; border: 1.5px solid rgba(255, 255, 255, 0.7); transform: rotate(45deg); }
+.tl-cut-set { background: var(--accent); box-shadow: none; }
+.tl-cut-set i { border-color: var(--accent-ink); background: var(--accent-ink); }
+.tl-cut-off { outline: 1.5px dashed var(--accent); outline-offset: -1.5px; box-shadow: none; }
+.tl-cut-off i { border-color: var(--accent); }

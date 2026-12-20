@@ -1,7 +1,7 @@
 // The HTTP contract between the server and the phone UI in mobile/. Types only.
 // Change a shape here and both sides fail to typecheck until they agree.
 // Reads are GET routes; the one write route runs agent MCP edit tools (MobileToolCall).
-import type { ProjectDoc } from '../src/editor/types.ts';
+import type { ProjectDoc, TransitionDirection } from '../src/editor/types.ts';
 import type { ReviewStatus } from './review-status.ts';
 
 export type { ReviewStatus };
@@ -73,6 +73,11 @@ export type MobileToolCall =
   | { tool: 'edit_item'; args: { updates: Array<{ type: 'text' | 'motion-graphic'; itemId: string; transform: { y: number } }> } }
   /** A new text clip on a video track (a stable id or a Vn alias), named for the timeline. */
   | { tool: 'edit_item'; args: { adds: Array<{ type: 'text'; text: string; name: string; track: string; fromFrame: number; durationInFrames: number }> } }
+  /** Transitions at cuts: a built-in type added at an incoming clip, a transition's
+   *  type, length, direction or on/off changed, or a transition removed. */
+  | { tool: 'edit_item'; args: {
+    adds?: MobileTransitionAdd[]; updates?: MobileTransitionUpdate[]; deletes?: Array<{ type: 'transition'; id: string }>;
+  } }
   /** A text clip's words and style fields (merged into its props). */
   | { tool: 'update_item_props'; args: { itemId: string; props: Record<string, string | number | boolean> } }
   /** A track's mute and ducking role: `json` is the JSON of { muted?, role?, audioRouting? } (TrackUpdate). */
@@ -84,6 +89,26 @@ export type MobileToolCall =
   | { tool: 'edit_captions'; args: { action: 'display_text'; captionTrackId: string; json: string } }
   | { tool: 'split_item'; args: { itemId: string; atFrame: number } }
   | { tool: 'remove_item'; args: { itemId: string; ripple?: boolean } };
+
+/** A built-in transition (`builtin:tr-<type>`) into `incomingItemId` from the clip before it. */
+export interface MobileTransitionAdd {
+  type: 'transition';
+  assetId: string;
+  incomingItemId: string;
+  durationInFrames: number;
+  direction?: TransitionDirection;
+  enabled?: boolean;
+}
+
+/** A transition's fields to change; `assetId` changes its type to another built-in one. */
+export interface MobileTransitionUpdate {
+  type: 'transition';
+  id: string;
+  assetId?: string;
+  durationInFrames?: number;
+  direction?: TransitionDirection;
+  enabled?: boolean;
+}
 
 /** POST /api/mobile/v1/projects/:id/edit: the calls run in order in one MCP
  *  edit session, so they all apply or none do. `label` names the step in the

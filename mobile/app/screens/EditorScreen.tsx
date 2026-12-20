@@ -1,14 +1,15 @@
-// Screens 2 to 5, the main editor: top bar, the preview (the export's own
+// Screens 2 to 6, the main editor: top bar, the preview (the export's own
 // frames), the transport, and the timeline under a fixed centre playhead.
 // Scrolling the timeline scrubs; tapping a clip selects it. A selected clip
 // (screen 3) gets trim handles on the timeline and the clip toolbar: nudge or
 // trim its active edge, split it at the playhead, delete it, or open the
 // volume sheet (screen 4) over the timeline. With nothing selected, the root
 // toolbar opens the captions sheet (screen 5); a text clip's toolbar opens it
-// on that clip. Every edit is an agent MCP tool call, sent through useEdit.
+// on that clip. A cut's button opens the transition sheet (screen 6), and the
+// preview loops that cut. Every edit is an agent MCP tool call, sent through useEdit.
 // While a handle is dragged the preview shows the clip's edge frame (trim.ts
 // edgePreview); while a sheet holds a draft it plays it (volume.ts
-// volumePreview, captions.ts textPreview).
+// volumePreview, captions.ts textPreview, transitions.ts transitionPreview).
 import type { PlayerRef } from '@remotion/player';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -20,6 +21,10 @@ import { ClipToolbar } from '../ClipToolbar.tsx';
 import { CaptionsIcon, PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '../icons.tsx';
 import { Preview } from '../Preview.tsx';
 import { Timeline, type TrimEvent } from '../Timeline.tsx';
+import {
+  cutsOf, cutWindow, draftOf, laneCutsOf, openCut, openedCut, transitionApply, transitionPreview, type Cut, type TransitionUi,
+} from '../transitions.ts';
+import { TransitionSheet } from '../TransitionSheet.tsx';
 import { findClip, formatTimecode, lanesOf, sequenceOf, type Lane, type Sequence } from '../timeline.ts';
 import { clipActions, dragStep, edgeAt, edgeDelta, edgePreview, formatFrames, type ClipAction, type Drag, type Edge } from '../trim.ts';
 import { useEdit, type Edit } from '../useEdit.ts';
@@ -39,6 +44,8 @@ export function EditorScreen({ id }: { id: string }) {
   const [volume, setVolume] = useState<VolumeSettings | null>(null);
   /** The captions sheet, while it is open. */
   const [captions, setCaptions] = useState<CaptionsUi | null>(null);
+  /** The transition sheet's cut (its incoming clip) and draft, while it is open. */
+  const [transition, setTransition] = useState<TransitionUi | null>(null);
   const detail = state.status === 'ready' ? state.data : null;
   const sequence = useMemo(() => (detail ? sequenceOf(detail) : null), [detail]);
   const lanes = useMemo(() => (sequence ? lanesOf(sequence) : []), [sequence]);
@@ -134,13 +141,39 @@ export function EditorScreen({ id }: { id: string }) {
   }, [textRow, textSaved, textDraft, run, setText]);
   const keyboard = useKeyboardViewport();
 
-  const shown = edgeView ?? heard ?? textShown;
+  // The transition sheet: its cut as the project has it now (gone after an edit removed it), the draft the player loops.
+  const cuts = useMemo(() => sequence ? lanes.flatMap((lane) => cutsOf(lane, sequence.timeline.transitions)) : [], [sequence, lanes]);
+  const cut = openedCut(cuts, transition);
+  // An edit (an agent's, through a refused phone edit's refresh) removed the cut: drop its draft too
+  // (React's adjust-state-while-rendering pattern, so it can't come back if the cut does).
+  if (transition && !cut) setTransition(null);
+  const cutSaved = useMemo(() => cut ? draftOf(cut) : null, [cut]);
+  const cutDraft = cut ? transition!.draft : null;
+  const cutShown = useMemo(() => detail && sequence && cut && cutDraft ? transitionPreview(detail.doc, sequence, cut, cutDraft) : null,
+    [detail, sequence, cut, cutDraft]);
+  const cutLoop = useMemo(() => sequence && cut && cutDraft ? cutWindow(cut, cutDraft, sequence.timeline.fps, sequence.durationInFrames) : null,
+    [sequence, cut, cutDraft]);
+  const onCut = useCallback((next: Cut) => {
+    if (!sequence) return;
+    const open = openCut(next, sequence.timeline.fps, sequence.durationInFrames);
+    setSelectedId(null);
+    setTransition(open.ui);
+    seek(open.seek);
+  }, [sequence, seek]);
+  const onApplyTransition = (all: boolean) => {
+    if (!transition) return;
+    const save = transitionApply(cuts, transition, all);
+    if (!save) setTransition(null);
+    else run(save.calls, save.label, (applied) => { if (applied) setTransition(null); });
+  };
+
+  const shown = edgeView ?? heard ?? textShown ?? cutShown;
 
   return (
     <EditorView state={state} sequence={sequence} lanes={lanes} playback={playback}
       frame={drag ? drag.held : playback.frame}
       selectedId={selectedId} onSelect={onSelect}
-      edge={edge} drag={drag} edit={edit} onTrim={onTrim} onAction={onAction}
+      edge={edge} drag={drag} edit={edit} onTrim={onTrim} onAction={onAction} cuts={cuts} onCut={onCut}
       onVolume={() => setVolume(saved)}
       onCaptions={() => setCaptions(openCaptions())}
       onText={() => {
@@ -150,7 +183,11 @@ export function EditorScreen({ id }: { id: string }) {
         if (to !== null) seek(to);
       }}
       keyboard={keyboard}
-      sheet={found && item && sequence && saved && draft ? (
+      sheet={cut && cutSaved && cutDraft && sequence && detail ? (
+        <TransitionSheet cut={cut} fps={sequence.timeline.fps} saved={cutSaved} draft={cutDraft} laneCuts={laneCutsOf(cuts, cut)} assets={detail.doc.assets} busy={busy}
+          onChange={(next) => setTransition({ cutId: cut.id, draft: next })}
+          onApply={() => onApplyTransition(false)} onApplyAll={() => onApplyTransition(true)} onClose={() => setTransition(null)} />
+      ) : found && item && sequence && saved && draft ? (
         <VolumeSheet item={item} lane={found.lane} fps={sequence.timeline.fps} saved={saved} draft={draft}
           voiceLane={hasVoiceLane(sequence.timeline, item.track)} busy={busy}
           onChange={setVolume} onApply={onApply} onClose={() => setVolume(null)} />
@@ -164,7 +201,8 @@ export function EditorScreen({ id }: { id: string }) {
           onAdd={onAddText} onClose={() => setCaptions(null)} />
       ))}
       preview={detail && sequence && (
-        <Preview doc={shown?.doc ?? detail.doc} sequence={shown?.sequence ?? sequence} ref={setPlayer} />
+        <Preview doc={shown?.doc ?? detail.doc} sequence={shown?.sequence ?? sequence} ref={setPlayer}
+          selectedItemId={cut?.id ?? null} loop={cutLoop} />
       )} />
   );
 }
@@ -190,16 +228,19 @@ export interface EditorViewProps {
   onCaptions?: () => void;
   /** Opens the captions sheet on the selected clip's words; offered only on a clip with words. */
   onText?: () => void;
+  /** The timeline's cuts, and what tapping one does (open the transition sheet); without onCut they have no buttons. */
+  cuts?: Cut[];
+  onCut?: (cut: Cut) => void;
   /** The on-screen keyboard, while it is open: the editor fits above it. */
   keyboard?: KeyboardViewport | null;
-  /** An open tool sheet (VolumeSheet, CaptionsSheet): it takes the timeline's and the toolbars' place. */
+  /** An open tool sheet (VolumeSheet, CaptionsSheet, TransitionSheet): it takes the timeline's and the toolbars' place. */
   sheet?: ReactNode;
   /** The player; a slot so the tests can render the view without one. */
   preview: ReactNode;
 }
 
 export function EditorView({
-  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onText,
+  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onText, cuts, onCut,
   keyboard, sheet, preview,
 }: EditorViewProps) {
   const project = state.status === 'ready' ? state.data.project : undefined;
@@ -229,7 +270,8 @@ export function EditorView({
           {!sheet && (
             <Timeline sequence={sequence} lanes={lanes} filmstrips={state.data.filmstrips} waveforms={state.data.waveforms} frame={frame}
               selectedId={selectedId} onSeek={playback.seek} onSelect={onSelect}
-              edge={edge} draft={drag?.timing ?? null} onTrim={edit.busy ? undefined : onTrim} />
+              edge={edge} draft={drag?.timing ?? null} onTrim={edit.busy ? undefined : onTrim}
+              cuts={cuts} onCut={edit.busy ? undefined : onCut} />
           )}
           {edit.error && (
             <p className="editor-toast" role="alert">

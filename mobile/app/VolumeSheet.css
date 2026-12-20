@@ -1,6 +1,8 @@
 /* The volume sheet (VolumeSheet.tsx): it takes the timeline zone under the
    transport, as on the design page's screen 4. Reset · title · ✓, then
-   sliders that show their value; the body scrolls on short phones. */
+   sliders that show their value; the body scrolls on short phones. The
+   transition sheet (TransitionSheet.tsx) uses the same frame, slider, switch
+   and segmented control. */
 .vol {
   flex: 1 1 0;
   min-height: 0;

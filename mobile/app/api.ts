@@ -2,10 +2,10 @@
 // shared/mobile-api.ts. Same origin as the editor, so no token or CORS.
 import type {
   MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileProjectList,
-  MobileToolCall,
+  MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate,
 } from '../../shared/mobile-api.ts';
 
-export type { MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileToolCall };
+export type { MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate };
 
 export const API = '/api/mobile/v1';
 

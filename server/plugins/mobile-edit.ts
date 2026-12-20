@@ -10,6 +10,7 @@ import type { AddressInfo } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { MobileEditRequest, MobileToolCall } from '../../shared/mobile-api.ts';
+import { AUDIO_TRANSITION_ORDER, TRANSITION_ORDER } from '../../src/editor/transitionTypes.ts';
 
 /** The tools the phone may call, kept equal to MobileToolCall's by the type below. */
 const EDIT_TOOLS: Record<MobileToolCall['tool'], true> = {
@@ -82,9 +83,30 @@ const wordOverride = (entry: unknown): boolean => only(entry, 'wordRef', 'wordIn
   && (entry.hidden === undefined || typeof entry.hidden === 'boolean')
   && (entry.forcePageBreak === undefined || typeof entry.forcePageBreak === 'boolean');
 
+const DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
+/** The built-in types' library ids. Not a custom shader: it needs its GLSL (customFrag), which the phone never writes. */
+const BUILTIN_TRANSITIONS = new Set([...TRANSITION_ORDER, ...AUDIO_TRANSITION_ORDER].map((type) => `builtin:tr-${type}`));
+/** A transition's optional fields, as the phone sends them. */
+const transitionFields = (entry: Args): boolean =>
+  (entry.assetId === undefined || BUILTIN_TRANSITIONS.has(entry.assetId as string))
+  && (entry.durationInFrames === undefined || (Number.isInteger(entry.durationInFrames) && (entry.durationInFrames as number) >= 2))
+  && (entry.direction === undefined || DIRECTIONS.has(entry.direction as string))
+  && (entry.enabled === undefined || typeof entry.enabled === 'boolean');
+const transitionAdd = (add: unknown): boolean => only(add, 'type', 'assetId', 'incomingItemId', 'durationInFrames', 'direction', 'enabled')
+  && add.type === 'transition' && text(add.assetId) && text(add.incomingItemId) && add.durationInFrames !== undefined && transitionFields(add);
+const transitionUpdate = (update: unknown): boolean => only(update, 'type', 'id', 'assetId', 'durationInFrames', 'direction', 'enabled')
+  && update.type === 'transition' && text(update.id) && Object.keys(update).length > 2 /* a field besides type and id */ && transitionFields(update);
+const transitionDelete = (entry: unknown): boolean => only(entry, 'type', 'id') && entry.type === 'transition' && text(entry.id);
+/** edit_item's transition lists: at least one, every entry a transition. */
+const transitionEdit = (args: Args): boolean => only(args, 'adds', 'updates', 'deletes')
+  && Object.keys(args).length > 0
+  && (args.adds === undefined || listOf(args.adds, transitionAdd))
+  && (args.updates === undefined || listOf(args.updates, transitionUpdate))
+  && (args.deletes === undefined || listOf(args.deletes, transitionDelete));
+
 /** Each multi-purpose tool, narrowed to what the phone's screens send (MobileToolCall); a refusal says why. */
 const ARG_CHECKS: Partial<Record<MobileToolCall['tool'], (args: Args) => string | null>> = {
-  // A clip's volume or height, or a new text clip: no deletes, swaps or other fields.
+  // A clip's volume or height, a new text clip, or transitions: no clip deletes, swaps or other fields.
   edit_item: (args) => {
     const updates = only(args, 'updates') && listOf(args.updates, (update) => isObject(update) && text(update.itemId) && (
       (only(update, 'type', 'itemId', 'volume') && (update.type === 'audio' || update.type === 'video') && num(update.volume))
@@ -93,7 +115,7 @@ const ARG_CHECKS: Partial<Record<MobileToolCall['tool'], (args: Args) => string 
     const adds = only(args, 'adds') && listOf(args.adds, (add) =>
       only(add, 'type', 'text', 'name', 'track', 'fromFrame', 'durationInFrames') && add.type === 'text' && text(add.text)
       && (add.name === undefined || typeof add.name === 'string') && text(add.track) && num(add.fromFrame) && num(add.durationInFrames));
-    return updates || adds ? null : 'edit_item is open to the phone for clip volume, text height and new text only';
+    return updates || adds || transitionEdit(args) ? null : 'edit_item is open to the phone for clip volume, text height, new text and transitions only';
   },
   // A clip's words and its style preset's fields, nothing else of its props.
   update_item_props: (args) => only(args, 'itemId', 'props') && text(args.itemId) && isObject(args.props)
