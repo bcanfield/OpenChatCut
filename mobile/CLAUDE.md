@@ -29,7 +29,7 @@ A separate app for using OpenChatCut on a phone (watch a draft, comment, make sm
 - It's served at `http://127.0.0.1:5199/m/` by the live editor's dev server (`occ-dev`), with HMR. There's no second port. On a phone, open that URL in an Orca browser tab and view it from Orca's phone view.
 - Edits under `mobile/` hot-reload. Edits under `server/` need `~/srv/bin/occ-dev restart`.
 - To try a branch without touching the live store, run `node scripts/dev-profile.mjs --port 5198` in the worktree, which gives it an isolated profile, then open `:5198/m/`. Don't use `npm run dev` for this: its `predev` hook needs cmake for whisper-cli. Set phone size with `orca viewport --page <id> --width 390 --height 844 --mobile`.
-- Checks: `npm run verify:mobile` (also in `npm test`), `npx tsc -b` (covers `mobile/tsconfig.json`), `npm run lint` (includes the boundary), and `npm run build -w mobile` (a standalone bundle in `mobile/dist`). Production and Electron don't serve `/m/` yet.
+- Checks: `npm run verify:mobile` (also in `npm test`'s posttest, which npm skips when a test fails, so on this Mac run it on its own), `npx tsc -b` (covers `mobile/tsconfig.json`), `npm run lint` (includes the boundary), and `npm run build -w mobile` (a standalone bundle in `mobile/dist`). Production and Electron don't serve `/m/` yet.
 
 ## Layout
 
