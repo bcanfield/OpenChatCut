@@ -6,6 +6,7 @@
 import { withSerializedProjectStore, type LockedProjectStore } from '../plugins/project-store.ts';
 import {
   appendReviewReply,
+  createReviewComment,
   normalizeReviewComments,
   setReviewResolved,
   type ReviewComment,
@@ -16,7 +17,7 @@ import { ExternalEditorCallError } from './broker.ts';
 type RunLocked = <T>(work: (store: LockedProjectStore) => Promise<T>) => Promise<T>;
 
 const reviewKey = (projectId: string): string => `review:${projectId}`;
-const ACTIONS = ['list', 'reply', 'resolve', 'set_status'] as const;
+const ACTIONS = ['list', 'add', 'reply', 'resolve', 'set_status'] as const;
 type Action = (typeof ACTIONS)[number];
 const isAction = (value: unknown): value is Action => ACTIONS.includes(value as Action);
 
@@ -66,6 +67,23 @@ export async function manageReviewComments(
       const next: ReviewStatusRecord = { status: args.status, updatedAt: Date.now() };
       await store.writeEntry(reviewStatusKey(projectId), next);
       return listing(projectId, comments, next);
+    }
+    if (action === 'add') {
+      // A new comment at a frame of a sequence: the anchor the desktop's Comments panel gives one made with no clip selected.
+      const timelineId = typeof args.timelineId === 'string' ? args.timelineId.trim() : '';
+      if (!timelineId) throw new ExternalEditorCallError('rejected', 'timelineId is required');
+      if (!Number.isInteger(args.frame) || (args.frame as number) < 0) {
+        throw new ExternalEditorCallError('rejected', 'frame must be a whole number of frames, 0 or more');
+      }
+      let added: ReviewComment;
+      try {
+        added = createReviewComment({ timelineId, frame: args.frame as number }, typeof args.text === 'string' ? args.text : '');
+      } catch (error) {
+        throw new ExternalEditorCallError('rejected', `comment text: ${error instanceof Error ? error.message : String(error)}`);
+      }
+      const next = [...comments, added];
+      await store.writeEntry(key, next);
+      return { ...listing(projectId, next, reviewStatus), comment: added };
     }
     const target = findComment(comments, args.commentId);
     let next: ReviewComment[];

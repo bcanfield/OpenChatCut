@@ -10,6 +10,7 @@ import type {
 } from '../../shared/mobile-api.ts';
 import type { ProjectDoc } from '../../src/editor/types.ts';
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
+import { normalizeReviewComments } from '../../src/review/reviewModel.ts';
 import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-status.ts';
 import { externalMcpToken } from '../editor-auth.ts';
 import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
@@ -133,13 +134,19 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
   const raw = (await readEntry(`project:${id}`)).value;
   const migrated = runProjectMigrations(raw);
   if (!migrated) return null;
-  const project = await toMobileProject(readEntry, meta, async () => sequenceSummary(raw));
+  const [project, review] = await Promise.all([
+    toMobileProject(readEntry, meta, async () => sequenceSummary(raw)),
+    readEntry(`review:${id}`).catch(() => ({ found: false })),
+  ]);
   const doc = migrated.doc;
   const timelineId = doc.timelines.some((timeline) => timeline.id === doc.activeTimelineId)
     ? doc.activeTimelineId
     : doc.timelines[0]?.id;
   return timelineId
-    ? { project, doc, timelineId, filmstrips: filmstripsFor(doc, timelineId), waveforms: waveformsFor(doc, timelineId) }
+    ? {
+      project, doc, timelineId, filmstrips: filmstripsFor(doc, timelineId), waveforms: waveformsFor(doc, timelineId),
+      comments: normalizeReviewComments('value' in review ? review.value : []),
+    }
     : null;
 }
 

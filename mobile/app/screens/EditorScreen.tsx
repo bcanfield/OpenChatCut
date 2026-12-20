@@ -1,4 +1,4 @@
-// Screens 2 to 6, the main editor: top bar, the preview (the export's own
+// Screens 2 to 7, the main editor: top bar, the preview (the export's own
 // frames), the transport, and the timeline under a fixed centre playhead.
 // Scrolling the timeline scrubs; tapping a clip selects it. A selected clip
 // (screen 3) gets trim handles on the timeline and the clip toolbar: nudge or
@@ -6,7 +6,10 @@
 // volume sheet (screen 4) over the timeline. With nothing selected, the root
 // toolbar opens the captions sheet (screen 5); a text clip's toolbar opens it
 // on that clip. A cut's button opens the transition sheet (screen 6), and the
-// preview loops that cut. Every edit is an agent MCP tool call, sent through useEdit.
+// preview loops that cut. Review|Edit in the top bar switches to review mode
+// (screen 7): the review sheet takes the timeline's place, with the verdict and
+// the comments, and comments at the playhead. Every edit is an agent MCP tool
+// call, sent through useEdit.
 // While a handle is dragged the preview shows the clip's edge frame (trim.ts
 // edgePreview); while a sheet holds a draft it plays it (volume.ts
 // volumePreview, captions.ts textPreview, transitions.ts transitionPreview).
@@ -20,6 +23,8 @@ import { CaptionsSheet, TextEditor } from '../CaptionsSheet.tsx';
 import { ClipToolbar } from '../ClipToolbar.tsx';
 import { CaptionsIcon, PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '../icons.tsx';
 import { Preview } from '../Preview.tsx';
+import { composerSend, resolveSend, reviewRows, verdictSend } from '../review.ts';
+import { ReviewSheet } from '../ReviewSheet.tsx';
 import { Timeline, type TrimEvent } from '../Timeline.tsx';
 import {
   cutsOf, cutWindow, draftOf, laneCutsOf, openCut, openedCut, transitionApply, transitionPreview, type Cut, type TransitionUi,
@@ -46,6 +51,8 @@ export function EditorScreen({ id }: { id: string }) {
   const [captions, setCaptions] = useState<CaptionsUi | null>(null);
   /** The transition sheet's cut (its incoming clip) and draft, while it is open. */
   const [transition, setTransition] = useState<TransitionUi | null>(null);
+  /** Review mode (screen 7): the review sheet in the timeline's place. */
+  const [mode, setMode] = useState<Mode>('edit');
   const detail = state.status === 'ready' ? state.data : null;
   const sequence = useMemo(() => (detail ? sequenceOf(detail) : null), [detail]);
   const lanes = useMemo(() => (sequence ? lanesOf(sequence) : []), [sequence]);
@@ -167,6 +174,28 @@ export function EditorScreen({ id }: { id: string }) {
     else run(save.calls, save.label, (applied) => { if (applied) setTransition(null); });
   };
 
+  // Review mode: the sequence's comments, and what each of the sheet's actions sends.
+  const comments = useMemo(() => detail ? reviewRows(detail.comments, detail.timelineId) : [], [detail]);
+  const onMode = useCallback((next: Mode) => {
+    setMode(next);
+    setSelectedId(null);
+    setVolume(null);
+    setCaptions(null);
+    setTransition(null);
+  }, []);
+  const reviewStatus = detail?.project.reviewStatus ?? null;
+  const reviewSheet = mode === 'review' && detail && sequence ? (
+    <ReviewSheet rows={comments} fps={sequence.timeline.fps} frame={playback.frame} status={reviewStatus} busy={busy}
+      onSeek={seek}
+      onSend={(replyTo, text, done) => {
+        const send = composerSend(replyTo, detail.timelineId, frameNow.current, text);
+        if (send) run([send.call], send.label, (applied) => { if (applied) done(); });
+      }}
+      onResolve={(comment) => { const send = resolveSend(comment); run([send.call], send.label); }}
+      onVerdict={(next) => { const send = verdictSend(reviewStatus, next); run([send.call], send.label); }}
+      onCompose={() => seek(frameNow.current)} />
+  ) : null;
+
   const shown = edgeView ?? heard ?? textShown ?? cutShown;
 
   return (
@@ -183,7 +212,8 @@ export function EditorScreen({ id }: { id: string }) {
         if (to !== null) seek(to);
       }}
       keyboard={keyboard}
-      sheet={cut && cutSaved && cutDraft && sequence && detail ? (
+      mode={mode} onMode={onMode}
+      sheet={reviewSheet ?? (cut && cutSaved && cutDraft && sequence && detail ? (
         <TransitionSheet cut={cut} fps={sequence.timeline.fps} saved={cutSaved} draft={cutDraft} laneCuts={laneCutsOf(cuts, cut)} assets={detail.doc.assets} busy={busy}
           onChange={(next) => setTransition({ cutId: cut.id, draft: next })}
           onApply={() => onApplyTransition(false)} onApplyAll={() => onApplyTransition(true)} onClose={() => setTransition(null)} />
@@ -199,13 +229,16 @@ export function EditorScreen({ id }: { id: string }) {
         <CaptionsSheet rows={rows} fps={sequence.timeline.fps} frame={playback.frame} picked={captions.picked} editing={captions.editing}
           busy={busy} onTap={onTapRow} onSaveCue={onSaveCue} onCancelCue={() => setCaptions({ ...captions, editing: null })}
           onAdd={onAddText} onClose={() => setCaptions(null)} />
-      ))}
+      )))}
       preview={detail && sequence && (
         <Preview doc={shown?.doc ?? detail.doc} sequence={shown?.sequence ?? sequence} ref={setPlayer}
           selectedItemId={cut?.id ?? null} loop={cutLoop} />
       )} />
   );
 }
+
+/** Edit (screens 2 to 6) or review (screen 7). */
+export type Mode = 'edit' | 'review';
 
 export interface EditorViewProps {
   state: ProjectState;
@@ -233,7 +266,10 @@ export interface EditorViewProps {
   onCut?: (cut: Cut) => void;
   /** The on-screen keyboard, while it is open: the editor fits above it. */
   keyboard?: KeyboardViewport | null;
-  /** An open tool sheet (VolumeSheet, CaptionsSheet, TransitionSheet): it takes the timeline's and the toolbars' place. */
+  /** Review or edit, and the top bar's switch between them; without onMode there's no switch. */
+  mode?: Mode;
+  onMode?: (mode: Mode) => void;
+  /** An open sheet (VolumeSheet, CaptionsSheet, TransitionSheet, or ReviewSheet in review mode): it takes the timeline's and the toolbars' place. */
   sheet?: ReactNode;
   /** The player; a slot so the tests can render the view without one. */
   preview: ReactNode;
@@ -241,7 +277,7 @@ export interface EditorViewProps {
 
 export function EditorView({
   state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onText, cuts, onCut,
-  keyboard, sheet, preview,
+  keyboard, mode = 'edit', onMode, sheet, preview,
 }: EditorViewProps) {
   const project = state.status === 'ready' ? state.data.project : undefined;
   const found = findClip(lanes, selectedId);
@@ -251,6 +287,15 @@ export function EditorView({
       <header className="editor-top">
         <a className="editor-back" href="#/" aria-label="Back to projects"><BackIcon /></a>
         <span className="editor-name">{project?.name ?? ''}</span>
+        {onMode && (
+          <span className="editor-mode" role="group" aria-label="Mode">
+            {(['review', 'edit'] as const).map((each) => (
+              <button key={each} type="button" aria-pressed={mode === each} onClick={() => onMode(each)}>
+                {each === 'review' ? 'Review' : 'Edit'}
+              </button>
+            ))}
+          </span>
+        )}
       </header>
       {state.status === 'loading' && <p className="editor-note">Loading…</p>}
       {state.status === 'error' && <p className="editor-note">Couldn't open this project: {state.message}</p>}

@@ -35,6 +35,7 @@ const detail: MobileProjectDetail = {
   timelineId: 'tl',
   filmstrips: { '/media/uploads/a.mp4': { url: '/api/filmstrip?src=a', sourceFrames: 240 } },
   waveforms: {},
+  comments: [],
 };
 const sequence = sequenceOf(detail)!;
 const lanes = lanesOf(sequence);
@@ -166,9 +167,19 @@ assert.deepEqual(cutButtons(render({ cuts, onCut: noop, selectedId: 'shot2' })),
 assert.equal(cutButtons(render({ cuts, onCut: noop, selectedId: 'line' })).length, 1, 'other lanes keep theirs');
 assert.deepEqual(cutButtons(render({ cuts, onCut: noop, edit: { ...idle, busy: true } })), []);
 
+// Review | Edit (screen 7): the switch in the top bar; in review the review sheet takes the timeline's and the toolbars' place.
+assert.doesNotMatch(html, /editor-mode/, 'no switch without onMode');
+const editing = render({ onMode: noop, onCaptions: noop });
+assert.match(editing, /<span class="editor-mode" role="group" aria-label="Mode"><button type="button" aria-pressed="false">Review<\/button><button type="button" aria-pressed="true">Edit<\/button><\/span>/);
+const reviewing = render({ onMode: noop, onCaptions: noop, mode: 'review', sheet: <section className="rev" /> });
+assert.match(reviewing, /aria-pressed="true">Review</);
+assert.match(reviewing, /<section class="rev"><\/section>/);
+assert.doesNotMatch(reviewing, /class="tl"|class="clipbar"/, 'no timeline or toolbar under the review sheet');
+assert.match(reviewing, /class="editor-transport"/, 'the transport stays');
+
 // Loading, error and no-sequence states.
 assert.match(render({ state: { status: 'loading' } }), /Loading…/);
 assert.match(render({ state: { status: 'error', message: 'project not found' } }), /Couldn&#x27;t open this project: project not found/);
 assert.match(render({ sequence: null, lanes: [] }), /no sequence to play/);
 
-console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, captions and text tools, cut buttons, keyboard, fade ramps and states passed');
+console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, captions and text tools, cut buttons, review mode, keyboard, fade ramps and states passed');

@@ -77,7 +77,13 @@ assert.equal(detail?.timelineId, 'tl_b');
 assert.equal(detail?.project.name, 'Current doc');
 assert.equal(detail?.doc.timelines.length, 2);
 assert.deepEqual(detail?.filmstrips, {}, 'no video clips, no strips');
+assert.deepEqual(detail?.comments, [], 'no review comments yet');
 assert.equal(await getMobileProject(readEntry, 'gone'), null, 'deleted projects are not served');
+// Review comments: as stored (the desktop panel's kv), malformed ones dropped.
+const comment = { id: 'c1', text: 'Hold longer', createdAt: 1, resolved: false, anchor: { timelineId: 'tl_b', frame: 12 }, replies: [] };
+entries['review:doc'] = [comment, { id: 'junk' }];
+assert.deepEqual((await getMobileProject(readEntry, 'doc'))?.comments, [comment]);
+delete entries['review:doc'];
 
 // Filmstrips: one per local video source in the played sequence, sized by its pool asset.
 const video = (id: string, src: string, extra: object = {}) => ({
@@ -215,4 +221,4 @@ assert.equal((await request('POST', '/projects/doc/edit', '{', undefined)).statu
 assert.equal((await request('POST', '/projects/..%2Fx/edit', trimBody, runEdit)).statusCode, 405);
 assert.equal(ran.length, 2, 'rejected requests never reach the MCP server');
 
-console.log('mobile-api.test: project list, detail, filmstrips, waveforms, sequence summary, thumbnails and the edit route passed');
+console.log('mobile-api.test: project list, detail, review comments, filmstrips, waveforms, sequence summary, thumbnails and the edit route passed');

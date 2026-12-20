@@ -2,7 +2,8 @@
 // (handleMcpRequest behind the same bearer check the plugin uses) and a
 // throwaway project store. Covers the trims, split and delete screen 3 sends,
 // sync-lock followers, refusals, screen 4's volume, fades, lane mute and
-// ducking, screen 5's text and caption edits, screen 6's transitions, and that agents (occ_sync.py)
+// ducking, screen 5's text and caption edits, screen 6's transitions, screen 7's review
+// comments and verdict, and that agents (occ_sync.py)
 // see phone edits and are never overwritten by one.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -14,6 +15,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { isolateVerifyHome } from '../../shared/verify-home.ts';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
 import type { MobileToolCall } from '../../shared/mobile-api.ts';
+import { createReviewComment, type ReviewComment } from '../../src/review/reviewModel.ts';
 import { mcpUrlFor, MobileEditError, parseEditRequest, runMobileEdit, type McpEndpoint } from './mobile-edit.ts';
 
 // Request parsing: only the listed tools, and never the session ids.
@@ -102,6 +104,28 @@ for (const args of [
   words([{ wordIndex: -1, text: 'x' }]),
   { ...words([{ wordRef: 'r', text: 'x' }]), trackId: 'A1' },
 ]) assert.throws(() => oneCall('edit_captions', args), /display_text word overrides only/);
+// Review (screen 7): add at a frame, reply, resolve or reopen, the verdict; alone in its request.
+for (const args of [
+  { action: 'add', timelineId: 'tl', frame: 0, text: 'x' },
+  { action: 'reply', commentId: 'c', text: 'x' },
+  { action: 'resolve', commentId: 'c', resolved: false },
+  { action: 'set_status', status: 'approved' },
+  { action: 'set_status', status: 'none' },
+]) assert.equal(oneCall('manage_review_comments', args).calls.length, 1);
+for (const args of [
+  { action: 'list' },
+  { action: 'add', timelineId: 'tl', frame: 1.5, text: 'x' },
+  { action: 'add', timelineId: 'tl', frame: -1, text: 'x' },
+  { action: 'add', timelineId: '', frame: 0, text: 'x' },
+  { action: 'add', timelineId: 'tl', frame: 0, text: ' ' },
+  { action: 'add', timelineId: 'tl', frame: 0, text: 'x', projectId: 'other' },
+  { action: 'reply', commentId: '', text: 'x' },
+  { action: 'resolve', commentId: 'c' },
+  { action: 'set_status', status: 'lgtm' },
+]) assert.throws(() => oneCall('manage_review_comments', args), /add, reply to and resolve comments and set the verdict only/);
+assert.throws(() => parseEditRequest({ calls: [
+  { tool: 'manage_review_comments', args: { action: 'set_status', status: 'approved' } }, { tool: 'remove_item', args: { itemId: 'a' } },
+], updatedAt: 3 }), /goes alone/);
 assert.deepEqual(parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3, label: 7 }),
   { calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3 });
 
@@ -381,6 +405,34 @@ try {
   await edit({ tool: 'edit_item', args: { deletes: (await transitionsNow()).map((t) => ({ type: 'transition' as const, id: String(t.id) })) } });
   assert.deepEqual(await transitionsNow(), []);
 
+  // Screen 7, review: the phone's comment, reply, resolve and verdict are what the agent's pull lists
+  // (occ_sync.py: manage_review_comments list), in the desktop panel's shape, and none is a project save.
+  const savedBefore = await savedAt();
+  const review = (...calls: MobileToolCall[]) => runMobileEdit(endpoint, projectId, { calls, updatedAt: 0 });
+  await review({ tool: 'manage_review_comments', args: { action: 'add', timelineId: 'tl', frame: 30, text: 'Hold the cut longer' } });
+  await review({ tool: 'manage_review_comments', args: { action: 'add', timelineId: 'tl', frame: 6, text: 'Title too small' } });
+  const listed = async () => {
+    const reader = await agent();
+    const result = await reader.call('manage_review_comments', { action: 'list' });
+    await reader.close();
+    return result as { comments: ReviewComment[]; openCount: number; reviewStatus: { status: string } | null };
+  };
+  let comments = (await listed()).comments;
+  const [hold, title] = comments as [ReviewComment, ReviewComment];
+  assert.deepEqual(hold, createReviewComment({ timelineId: 'tl', frame: 30 }, 'Hold the cut longer', hold.createdAt, hold.id),
+    'a phone comment has the desktop panel\'s shape');
+  assert.equal(title.anchor.frame, 6);
+  await review({ tool: 'manage_review_comments', args: { action: 'reply', commentId: hold.id, text: 'Longer by how much?' } });
+  await review({ tool: 'manage_review_comments', args: { action: 'resolve', commentId: title.id, resolved: true } });
+  await review({ tool: 'manage_review_comments', args: { action: 'set_status', status: 'needs-changes' } });
+  const pulled = await listed();
+  assert.deepEqual(pulled.comments.map((c) => [c.text, c.resolved, c.replies.map((r) => r.text)]),
+    [['Hold the cut longer', false, ['Longer by how much?']], ['Title too small', true, []]]);
+  assert.equal(pulled.openCount, 1);
+  assert.equal(pulled.reviewStatus?.status, 'needs-changes');
+  await assert.rejects(review({ tool: 'manage_review_comments', args: { action: 'reply', commentId: 'gone', text: 'x' } }), /comment not found/);
+  assert.equal(await savedAt(), savedBefore, 'review writes leave the project document alone');
+
   // And what the agent's pull reads (read_project, in a session it then discards) is the owner's phone edit.
   await edit({ tool: 'set_item_timing', args: { itemId: 'u', durationInFrames: 12 } });
   assert.ok(await savedAt() > firstSave, 'a phone edit is a save: updatedAt moves');
@@ -401,4 +453,4 @@ try {
   await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 10 });
 }
 
-console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals, volume, fades, mute and ducking, text and caption edits, transitions, and agent safety passed');
+console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals, volume, fades, mute and ducking, text and caption edits, transitions, review, and agent safety passed');

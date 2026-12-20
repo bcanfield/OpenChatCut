@@ -48,10 +48,11 @@ export const MCP_CONTROL_TOOLS: Tool[] = [
   {
     name: 'manage_review_comments',
     description: [
-      'Read, reply to and resolve the review comments pinned in the editor\'s Comments panel for the project this',
+      'Read, add, reply to and resolve the review comments pinned in the editor\'s Comments panel for the project this',
       'session is bound to. Needs no edit session and works with or without an open editor tab.',
       'action=list (default) returns every comment with id, text, createdAt, resolved, replies and its anchor',
-      '{timelineId, frame, itemId?, assetId?, sourceFrame?, region?}; action=reply adds text to commentId;',
+      '{timelineId, frame, itemId?, assetId?, sourceFrame?, region?}; action=add adds a comment with text at frame of',
+      'timelineId (a sequence id, such as read_project\'s activeTimelineId); action=reply adds text to commentId;',
       'action=resolve sets resolved (default true; false reopens) on commentId. commentId accepts a unique prefix.',
       'Every result carries reviewStatus, the project\'s verdict ({status: approved|needs-changes, updatedAt} or null',
       'for none yet); action=set_status sets it to status (approved, needs-changes, or none to clear).',
@@ -59,9 +60,11 @@ export const MCP_CONTROL_TOOLS: Tool[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['list', 'reply', 'resolve', 'set_status'] },
+        action: { type: 'string', enum: ['list', 'add', 'reply', 'resolve', 'set_status'] },
         commentId: { type: 'string' },
-        text: { type: 'string', description: 'Reply text (reply).' },
+        text: { type: 'string', description: 'Comment text (add) or reply text (reply).' },
+        timelineId: { type: 'string', description: 'add: the sequence the comment is on.' },
+        frame: { type: 'integer', minimum: 0, description: 'add: the frame of that sequence it is pinned to.' },
         resolved: { type: 'boolean', description: 'resolve: true (default) resolves, false reopens.' },
         status: { type: 'string', enum: ['approved', 'needs-changes', 'none'], description: 'set_status: the verdict; none clears it.' },
         projectId: { type: 'string' },
