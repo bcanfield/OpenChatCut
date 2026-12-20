@@ -54,9 +54,9 @@ function ProjectsBody({ state, query, onRetry }: { state: ProjectsState; query: 
       </div>
     );
   }
-  const shown = state.projects.filter((project) => matchesQuery(project, query));
+  const shown = state.data.filter((project) => matchesQuery(project, query));
   if (shown.length === 0) {
-    return <p className="projects-note">{state.projects.length === 0 ? 'No projects yet.' : 'No matches.'}</p>;
+    return <p className="projects-note">{state.data.length === 0 ? 'No projects yet.' : 'No matches.'}</p>;
   }
   return (
     <ul className="projects-list">

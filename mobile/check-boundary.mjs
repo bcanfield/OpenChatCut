@@ -3,11 +3,13 @@
 // closure of the export renderer's entry (remotion/index.ts), so it stays
 // exactly where upstream keeps it and upstream merges stay conflict-free.
 //   - mobile/ imports only mobile/, files in the engine closure,
-//     shared/mobile-api.ts (the HTTP contract) and npm packages.
+//     shared/mobile-api.ts (the HTTP contract), node: builtins and the
+//     packages mobile/package.json declares. Any other bare specifier, such as
+//     an alias like `@/x` or `src/x`, is rejected: the check can't see where it leads.
 //   - Nothing outside mobile/ imports from mobile/.
 // Scans JS/TS (static, dynamic, export-from, require, import.meta.glob) and
-// CSS @import. Part of `npm test -w mobile`, which `npm run lint` runs first
-// (root `prelint`).  node mobile/check-boundary.mjs
+// CSS @import. Part of `npm test -w mobile`, which root `npm test` and
+// `npm run lint` (through `prelint`) both run.  node mobile/check-boundary.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -22,6 +24,8 @@ const CSS_IMPORT = /@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g;
 const EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '/index.ts', '/index.tsx'];
 
 const inMobile = (path) => path === 'mobile' || path.startsWith('mobile/');
+/** The npm package a bare specifier names: `react-dom/client` → `react-dom`, `@a/b/c` → `@a/b`. */
+const packageName = (specifier) => specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
 
 function specifiers(file, text) {
   const pattern = file.endsWith('.css') ? CSS_IMPORT : SCRIPT_IMPORT;
@@ -57,8 +61,11 @@ export function engineClosure(files, entry = ENGINE_ENTRY) {
   return seen;
 }
 
-/** files: Map of repo-relative path → source text. Returns human-readable violations. */
-export function boundaryViolations(files, entry = ENGINE_ENTRY) {
+/**
+ * files: Map of repo-relative path → source text; packages: the npm packages mobile/ declares.
+ * Returns human-readable violations.
+ */
+export function boundaryViolations(files, entry = ENGINE_ENTRY, packages = new Set()) {
   const engine = engineClosure(files, entry);
   const found = [];
   for (const [file, text] of files) {
@@ -76,7 +83,12 @@ export function boundaryViolations(files, entry = ENGINE_ENTRY) {
         found.push(`${file}: imports ${specifier}: use a relative path, so the check can see where it leads`);
         continue;
       }
-      if (!relative) continue; // an npm package
+      if (!relative) {
+        if (specifier.startsWith('node:') || packages.has(packageName(specifier))) continue;
+        found.push(`${file}: imports ${specifier}, which is neither a relative path nor a package mobile/package.json `
+          + 'declares; aliases hide where an import leads, so use a relative path (or declare the package)');
+        continue;
+      }
       const base = normalize(join(dirname(file), specifier));
       if (glob) {
         if (!inMobile(base)) found.push(`${file}: globs ${specifier}: mobile/ may only glob inside mobile/`);
@@ -95,7 +107,8 @@ export function boundaryViolations(files, entry = ENGINE_ENTRY) {
   return found;
 }
 
-// The rule, on fixtures: an engine of three files reached from the entry.
+// The rule, on fixtures: an engine of four files reached from the entry.
+const PACKAGES = new Set(['react', 'react-dom', 'remotion', '@remotion/player']);
 const fixture = (extra) => new Map([
   ['remotion/index.ts', "import { Root } from './Root';"],
   ['remotion/Root.tsx', "import { TimelineComposition } from '../src/editor/TimelineComposition';"],
@@ -111,11 +124,12 @@ const fixture = (extra) => new Map([
 ]);
 assert.deepEqual(engineClosure(fixture([])), new Set(['remotion/index.ts', 'remotion/Root.tsx', 'src/editor/TimelineComposition.tsx', 'src/editor/types.ts']));
 assert.deepEqual(boundaryViolations(fixture([
+  ['mobile/app/main.tsx', "import { createRoot } from 'react-dom/client';\nimport { strict } from 'node:assert';"],
   ['mobile/app/Preview.tsx', "import { TimelineComposition } from '../../src/editor/TimelineComposition.tsx';\nimport { Player } from '@remotion/player';"],
   ['mobile/app/theme.css', "@import './tokens.css';"],
   ['mobile/app/tokens.css', ':root {}'],
   ['src/ok.ts', "import { y } from '../shared/mobile-api.ts';\nconst m = 'mobile/x';"],
-])), [], 'mobile/ may use the engine, the contract and itself');
+]), ENGINE_ENTRY, PACKAGES), [], 'mobile/ may use the engine, the contract and itself');
 const mobileOut = boundaryViolations(fixture([
   ['mobile/app/a.tsx', "import { t } from '../../src/i18n/locale';"],
   ['mobile/app/b.ts', "export * from '../../shared/project-version.ts';"],
@@ -124,8 +138,12 @@ const mobileOut = boundaryViolations(fixture([
   ['mobile/app/e.css', "@import '../../src/index.css';"],
   ['mobile/app/f.ts', "import { x } from '/src/editor/types.ts';"],
   ['mobile/app/g.ts', "import { x } from '../../src/editor/missing';"],
-]));
-assert.equal(mobileOut.length, 7, mobileOut.join('\n'));
+  ['mobile/app/h.ts', "import { t } from '@/i18n/locale';"],
+  ['mobile/app/i.ts', "import { TopBar } from 'src/components/TopBar';"],
+  ['mobile/app/j.ts', "import { v } from 'lodash';"],
+]), ENGINE_ENTRY, PACKAGES);
+assert.equal(mobileOut.length, 10, mobileOut.join('\n'));
+assert.ok(mobileOut.slice(7).every((line) => line.includes('neither a relative path nor a package')), mobileOut.slice(7).join('\n'));
 assert.match(mobileOut[0], /src\/i18n\/locale\.ts, which is not in the render engine \(the import closure of remotion\/index\.ts\)/);
 const intoMobile = boundaryViolations(fixture([
   ['src/app/h.tsx', "import { App } from '../../mobile/app/App.tsx';"],
@@ -152,6 +170,8 @@ for (const path of paths) {
 assert.ok(files.has(ENGINE_ENTRY), `expected the render entry ${ENGINE_ENTRY}`);
 const engine = engineClosure(files);
 assert.ok(engine.has('src/editor/TimelineComposition.tsx'), 'the engine closure must reach TimelineComposition');
-const violations = boundaryViolations(files);
+const manifest = JSON.parse(readFileSync(join(root, 'mobile/package.json'), 'utf8'));
+const declared = new Set(['openchatcut-mobile', ...Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })]);
+const violations = boundaryViolations(files, ENGINE_ENTRY, declared);
 assert.deepEqual(violations, [], `mobile/ boundary broken:\n  ${violations.join('\n  ')}`);
 console.log(`check-boundary: ${files.size} files, engine closure ${engine.size} files, no imports cross the mobile/ boundary`);

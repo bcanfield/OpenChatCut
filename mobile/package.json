@@ -2,7 +2,7 @@
   "name": "openchatcut-mobile",
   "private": true,
   "version": "0.0.0",
-  "description": "Phone UI for OpenChatCut, served at /m/ by the dev server. Renders with ../composition. See CLAUDE.md.",
+  "description": "Phone UI for OpenChatCut, served at /m/ by the dev server. Renders with the export engine in ../src. See CLAUDE.md.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {

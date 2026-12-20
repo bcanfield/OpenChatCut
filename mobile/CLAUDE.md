@@ -5,9 +5,9 @@ A separate app for using OpenChatCut on a phone (watch a draft, comment, make sm
 ## Boundary
 
 - The engine isn't a directory. `mobile/check-boundary.mjs` computes it as the import closure of the export renderer's entry, `remotion/index.ts`: `TimelineComposition` and everything it renders with, about 150 files in `src/`.
-- `mobile/` imports only its own files, files in that closure, `shared/mobile-api.ts` (the HTTP contract) and npm packages. Use relative paths.
+- `mobile/` imports only its own files, files in that closure, `shared/mobile-api.ts` (the HTTP contract), `node:` builtins and packages `mobile/package.json` declares. Use relative paths: an alias such as `@/x` or `src/x` fails the check.
 - Nothing outside `mobile/` imports from it. The dev server loads it by path (`server/mobile-app-dev.ts`).
-- The check scans JS/TS imports, `import.meta.glob` and CSS `@import`. It runs in `npm run lint` and `npm test`, and its error names the file that is outside the engine.
+- The check scans JS/TS imports, `import.meta.glob` and CSS `@import`. It runs in root `npm test` and `npm run lint` (both through `npm test -w mobile`), and each error names the file and why.
 - Don't loosen the check, and don't move upstream files to make an import pass. If you need UI logic from `src/`, rebuild it here. If you need non-UI logic, add a server route that does the work.
 
 ## Contract
@@ -22,6 +22,7 @@ A separate app for using OpenChatCut on a phone (watch a draft, comment, make sm
 - Requests are same-origin, so the server's loopback and Origin checks pass with no token. Don't add CORS or ship a token to the page.
 - **Edits** (owner's call, 2026-12-19): every phone edit goes through the MCP tools agents use (`/api/external-mcp/mcp`; offline sessions edit with no desktop tab open). There is no mobile-only write path: don't add write routes to `mobile-api.ts` or write the store. The first screen that edits adds a small MCP client in `mobile/app/`. Same-origin pages get the MCP token from the editor bootstrap (`server/plugins/external-agent.ts`).
 - **Review verdict**: `review-status:<projectId>` (`shared/review-status.ts`) holds `approved` or `needs-changes`, beside the comments in `review:<projectId>`. It's set with MCP `manage_review_comments` `action=set_status`. Every `manage_review_comments` result includes it, so the agent's pull reads it from its `list` call.
+- **Strings** are hardcoded English for now: the boundary keeps `mobile/` out of `src/i18n`. When a second language is needed, add a table in `mobile/app/`.
 - **Preview**: `app/Preview.tsx` mounts `@remotion/player` with `TimelineComposition` and the same props `remotion/Root.tsx` renders with, so the phone shows the export's frames. It plays master media. The desktop's preview proxies (`src/media/previewMedia.ts`) aren't wired here yet.
 
 ## Run it
@@ -30,11 +31,11 @@ A separate app for using OpenChatCut on a phone (watch a draft, comment, make sm
 - Edits under `mobile/` hot-reload. Edits under `server/` need `~/srv/bin/occ-dev restart`.
 - To try a branch without touching the live store, run `node scripts/dev-profile.mjs --port 5198` in the worktree, which gives it an isolated profile, then open `:5198/m/`. Don't use `npm run dev` for this: its `predev` hook needs cmake for whisper-cli. Set phone size with `orca viewport --page <id> --width 390 --height 844 --mobile`.
 - Checks:
-  - `npm test -w mobile` runs the boundary check and the mobile tests. The root `npm run lint` runs it first, through `prelint`, so CI's lint step covers it.
+  - `npm test -w mobile` runs the boundary check, the mobile tests and `server/plugins/mobile-api.test.ts`. Root `npm test` runs it after the root suite, and root `npm run lint` runs it first through `prelint`, so both CI steps cover it.
   - `npx tsc -b` covers `mobile/tsconfig.json`.
   - `npm run build -w mobile` makes a standalone bundle in `mobile/dist`.
   - Production and Electron don't serve `/m/` yet.
-- Mobile tests are `*.test.ts(x)`, not the repo's `*.verify.*`. The root `npm test` requires every `*.verify.*` file to be listed in `pretest`, `test:serial` or `posttest`, and upstream edits those lines often. Hooking in through one new `prelint` line keeps upstream merges conflict-free.
+- Mobile tests are `*.test.ts(x)`, not the repo's `*.verify.*`. The root `npm test` requires every `*.verify.*` file to be listed in `pretest`, `test:serial` or `posttest`, and upstream edits those lines often. Hooking in through `prelint` and the end of the root `test` line, which upstream rarely edits, keeps upstream merges conflict-free.
 
 ## Layout
 

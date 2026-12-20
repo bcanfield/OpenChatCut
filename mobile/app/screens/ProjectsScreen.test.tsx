@@ -20,7 +20,7 @@ const projects = [
 ];
 
 // A card per project: link to the project route, poster, duration, last edit.
-const list = render({ state: { status: 'ready', projects, loadedAt: now } });
+const list = render({ state: { status: 'ready', data: projects, loadedAt: now } });
 assert.match(list, /<h1 class="projects-title">Reels<\/h1>/);
 assert.equal((list.match(/class="projects-card"/g) ?? []).length, 3);
 assert.match(list, /href="#\/p\/a"/);
@@ -36,16 +36,16 @@ assert.match(list, /projects-chip-approved">Approved</);
 assert.match(list, /projects-chip-changes">Needs changes</);
 
 // Search filters on name and description; an open search replaces the title.
-const searched = render({ state: { status: 'ready', projects, loadedAt: now }, query: 'elon' });
+const searched = render({ state: { status: 'ready', data: projects, loadedAt: now }, query: 'elon' });
 assert.doesNotMatch(searched, /projects-title/);
 assert.match(searched, /type="search"/);
 assert.equal((searched.match(/class="projects-card"/g) ?? []).length, 1);
 assert.match(searched, /moonbase-plan/);
-assert.match(render({ state: { status: 'ready', projects, loadedAt: now }, query: 'zzz' }), /No matches\./);
+assert.match(render({ state: { status: 'ready', data: projects, loadedAt: now }, query: 'zzz' }), /No matches\./);
 
 // Loading, empty and error states.
 assert.match(render({}), /Loading…/);
-assert.match(render({ state: { status: 'ready', projects: [], loadedAt: now } }), /No projects yet\./);
+assert.match(render({ state: { status: 'ready', data: [], loadedAt: now } }), /No projects yet\./);
 const failed = render({ state: { status: 'error', message: 'HTTP 403' } });
 assert.match(failed, /HTTP 403/);
 assert.match(failed, /Try again/);

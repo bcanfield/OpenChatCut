@@ -16,6 +16,9 @@ import { ExternalEditorCallError } from './broker.ts';
 type RunLocked = <T>(work: (store: LockedProjectStore) => Promise<T>) => Promise<T>;
 
 const reviewKey = (projectId: string): string => `review:${projectId}`;
+const ACTIONS = ['list', 'reply', 'resolve', 'set_status'] as const;
+type Action = (typeof ACTIONS)[number];
+const isAction = (value: unknown): value is Action => ACTIONS.includes(value as Action);
 
 function findComment(comments: readonly ReviewComment[], ref: unknown): ReviewComment {
   const id = typeof ref === 'string' ? ref.trim() : '';
@@ -42,8 +45,8 @@ export async function manageReviewComments(
   runLocked: RunLocked = withSerializedProjectStore,
 ): Promise<unknown> {
   const action = typeof args.action === 'string' && args.action ? args.action : 'list';
-  if (action !== 'list' && action !== 'reply' && action !== 'resolve' && action !== 'set_status') {
-    throw new ExternalEditorCallError('rejected', 'action must be list, reply, resolve or set_status');
+  if (!isAction(action)) {
+    throw new ExternalEditorCallError('rejected', `action must be ${ACTIONS.slice(0, -1).join(', ')} or ${ACTIONS.at(-1)}`);
   }
   return runLocked(async (store) => {
     const key = reviewKey(projectId);
