@@ -2,10 +2,10 @@
 // lanes and clips, the scale, the ruler and the display formats. Pure, so the
 // tests cover it; Timeline.tsx draws it.
 import { resolveTimelineRenderPlan } from '../../src/editor/sequenceGraph.ts';
-import { sourceFramesToTimelineFrames } from '../../src/editor/sourceLimit.ts';
+import { sourceFramesToTimelineFrames, timelineFramesToSourceFrames } from '../../src/editor/sourceLimit.ts';
 import { timelineTrackIds, trackAlias } from '../../src/editor/timelineTypes.ts';
 import type { Timeline, TimelineItem, TrackId } from '../../src/editor/types.ts';
-import type { MobileFilmstrip, MobileProjectDetail } from './api.ts';
+import type { MobileFilmstrip, MobilePeaks, MobileProjectDetail } from './api.ts';
 
 export interface Sequence {
   timeline: Timeline;
@@ -188,4 +188,32 @@ export function filmstripStyle(
     backgroundSize: `${width.toFixed(1)}px 100%`,
     backgroundPositionX: `${(-offset).toFixed(1)}px`,
   };
+}
+
+/** A clip's waveform as an SVG path `width` × `height` px: a centred bar every
+ *  2 px at the loudest peak under it, from the clip's in-point on (the
+ *  desktop's mapping, src/media/clipPreview.ts peaksPath). Empty without peaks. */
+export function waveformPath(
+  { peaks, peaksPerSecond }: MobilePeaks,
+  item: Pick<TimelineItem, 'srcInFrame' | 'playbackRate' | 'durationInFrames'>,
+  width: number,
+  height: number,
+  fps: number,
+): string {
+  if (!peaks.length || width <= 0) return '';
+  const columns = Math.max(1, Math.min(1000, Math.floor(width / 2)));
+  const mid = height / 2;
+  const perFrame = peaksPerSecond / fps;
+  const first = (item.srcInFrame ?? 0) * perFrame;
+  const span = timelineFramesToSourceFrames(item, item.durationInFrames) * perFrame;
+  const bars: string[] = [];
+  for (let column = 0; column < columns; column += 1) {
+    const from = Math.max(0, Math.floor(first + (column / columns) * span));
+    const to = Math.min(peaks.length - 1, Math.max(from, Math.ceil(first + ((column + 1) / columns) * span) - 1));
+    let peak = 0;
+    for (let index = from; index <= to; index += 1) peak = Math.max(peak, peaks[index] ?? 0);
+    const amplitude = Math.max(0.5, peak * (mid - 0.5));
+    bars.push(`M${(((column + 0.5) / columns) * width).toFixed(1)} ${(mid - amplitude).toFixed(1)}V${(mid + amplitude).toFixed(1)}`);
+  }
+  return bars.join('');
 }

@@ -1,10 +1,11 @@
 // The phone app's only way to the server: typed fetches against the routes in
 // shared/mobile-api.ts. Same origin as the editor, so no token or CORS.
 import type {
-  MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobileProject, MobileProjectDetail, MobileProjectList, MobileToolCall,
+  MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileProjectList,
+  MobileToolCall,
 } from '../../shared/mobile-api.ts';
 
-export type { MobileFilmstrip, MobileProject, MobileProjectDetail, MobileToolCall };
+export type { MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileToolCall };
 
 export const API = '/api/mobile/v1';
 
@@ -20,8 +21,8 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson<T>(path: string, signal?: AbortSignal, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${path}`, { signal, ...init, headers: { accept: 'application/json', ...init?.headers } });
+async function requestJson<T>(url: string, signal?: AbortSignal, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, { signal, ...init, headers: { accept: 'application/json', ...init?.headers } });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as Partial<MobileApiError> | null;
     throw new ApiError(res.status, body?.error ?? `HTTP ${res.status}`, body?.detail);
@@ -30,11 +31,11 @@ async function requestJson<T>(path: string, signal?: AbortSignal, init?: Request
 }
 
 export async function fetchProjects(signal?: AbortSignal): Promise<MobileProject[]> {
-  return (await requestJson<MobileProjectList>('/projects', signal)).projects;
+  return (await requestJson<MobileProjectList>(`${API}/projects`, signal)).projects;
 }
 
 export async function fetchProject(id: string, signal?: AbortSignal): Promise<MobileProjectDetail> {
-  return requestJson<MobileProjectDetail>(`/projects/${encodeURIComponent(id)}`, signal);
+  return requestJson<MobileProjectDetail>(`${API}/projects/${encodeURIComponent(id)}`, signal);
 }
 
 /** Runs agent MCP edit tools on the project (one edit session: all apply or none)
@@ -42,10 +43,15 @@ export async function fetchProject(id: string, signal?: AbortSignal): Promise<Mo
  *  `edit.updatedAt` is the project's as this screen loaded it: a 409 ApiError
  *  with the fresh `detail` says it has changed since, or the editor refused the edit. */
 export async function editProject(id: string, edit: MobileEditRequest): Promise<MobileProjectDetail> {
-  const result = await requestJson<MobileEditResult>(`/projects/${encodeURIComponent(id)}/edit`, undefined, {
+  const result = await requestJson<MobileEditResult>(`${API}/projects/${encodeURIComponent(id)}/edit`, undefined, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(edit),
   });
   return result.detail;
+}
+
+/** A clip source's peaks, from a detail's `waveforms` URL (the desktop's own route). */
+export async function fetchPeaks(url: string): Promise<MobilePeaks> {
+  return requestJson<MobilePeaks>(url);
 }

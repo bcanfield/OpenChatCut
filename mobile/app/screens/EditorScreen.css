@@ -7,7 +7,7 @@
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   overflow: hidden;
 }
-.editor > :not(.tl) { flex: none; } /* the timeline (Timeline.css) takes the rest */
+.editor > :not(.tl, .vol) { flex: none; } /* the timeline (Timeline.css), or a tool sheet over it, takes the rest */
 
 .editor-top { display: flex; align-items: center; height: 44px; padding: 0 4px; }
 .editor-back { width: var(--target); height: var(--target); display: grid; place-items: center; }

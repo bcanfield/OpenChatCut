@@ -1,8 +1,9 @@
 // The phone's write path end to end: runMobileEdit against the real MCP server
 // (handleMcpRequest behind the same bearer check the plugin uses) and a
 // throwaway project store. Covers the trims, split and delete screen 3 sends,
-// sync-lock followers, refusals, and that agents (occ_sync.py) see phone edits
-// and are never overwritten by one.
+// sync-lock followers, refusals, screen 4's volume, fades, lane mute and
+// ducking, and that agents (occ_sync.py) see phone edits and are never
+// overwritten by one.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -23,6 +24,16 @@ assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item' }] }), /args
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'split_item', args: { editorProjectId: 'x' } }] }), /edit session/);
 assert.throws(() => parseEditRequest({ calls: Array(21).fill({ tool: 'split_item', args: {} }) }), MobileEditError);
 assert.throws(() => parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }] }), /updatedAt/);
+assert.throws(() => parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'delete', trackId: 'A1' } }], updatedAt: 3 }), /update only/);
+assert.equal(parseEditRequest({ calls: [{ tool: 'edit_track', args: { action: 'update', trackId: 'A1', json: '{}' } }], updatedAt: 3 }).calls.length, 1);
+const volumeEdit = (args: object) => parseEditRequest({ calls: [{ tool: 'edit_item', args }], updatedAt: 3 });
+assert.equal(volumeEdit({ updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }] }).calls.length, 1);
+for (const args of [
+  { updates: [{ type: 'audio', itemId: 'a', volume: 0.5, assetId: 'x' }] },
+  { updates: [{ type: 'audio', itemId: 'a', volume: 0.5 }], deletes: [{ type: 'audio', itemId: 'a' }] },
+  { updates: [] },
+  { adds: [{ type: 'text', text: 'x' }] },
+]) assert.throws(() => volumeEdit(args), /clip volume only/);
 assert.deepEqual(parseEditRequest({ calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3, label: 7 }),
   { calls: [{ tool: 'remove_item', args: { itemId: 'a' } }], updatedAt: 3 });
 
@@ -175,6 +186,36 @@ try {
   assert.deepEqual(after.u, [before.u![0], 20, 0]);
   assert.deepEqual(after.B, before.B, 'the refused phone edit changed nothing');
 
+  // Screen 4, the volume sheet's save: a clip's level and fades and its lane's
+  // mute and ducking, as one edit (volume.ts volumeCalls builds these).
+  type Doc = ReturnType<typeof fixture> & { timelines: Array<{ tracks: Record<string, Record<string, unknown>> }> };
+  const audioOf = async () => {
+    const timeline = ((await getStoredEntry(`project:${projectId}`)).value as Doc).timelines[0]!;
+    const sound = timeline.items.find((item) => item.id === 'sB') as Record<string, unknown>;
+    const lane = timeline.tracks[String(sound.track)]!;
+    return { volume: sound.volume, fadeIn: sound.fadeInFrames, fadeOut: sound.fadeOutFrames, muted: lane.muted, role: lane.role, routing: lane.audioRouting, lane: String(sound.track) };
+  };
+  const quiet = await audioOf();
+  await edit(
+    { tool: 'edit_item', args: { updates: [{ type: 'audio', itemId: 'sB', volume: 0.5 }] } },
+    { tool: 'set_item_timing', args: { itemId: 'sB', fadeInSeconds: 0.5, fadeOutSeconds: 1 } },
+    { tool: 'edit_track', args: { action: 'update', trackId: quiet.lane, json: JSON.stringify({ muted: true, role: 'follower', audioRouting: { duckDepthDb: -18 } }) } },
+  );
+  assert.deepEqual(await audioOf(), { ...quiet, volume: 0.5, fadeIn: 12, fadeOut: 24, muted: true, role: 'follower', routing: { duckDepthDb: -18 } });
+  // Ducking off clears the role; a video clip's level is set the same way.
+  await edit({ tool: 'edit_track', args: { action: 'update', trackId: quiet.lane, json: JSON.stringify({ role: null }) } });
+  assert.equal((await audioOf()).role, undefined);
+  await edit({ tool: 'edit_item', args: { updates: [{ type: 'video', itemId: 'B', volume: 1.5 }] } });
+  const shotB = ((await getStoredEntry(`project:${projectId}`)).value as Doc).timelines[0]!.items.find((item) => item.id === 'B') as Record<string, unknown>;
+  assert.equal(shotB.volume, 1.5);
+  // All or none here too: a refused call leaves the level and the lane as they were.
+  const set = await audioOf();
+  await assert.rejects(edit(
+    { tool: 'edit_item', args: { updates: [{ type: 'audio', itemId: 'sB', volume: 1 }] } },
+    { tool: 'edit_track', args: { action: 'update', trackId: 'no-such-lane', json: JSON.stringify({ muted: false }) } },
+  ), /no track/);
+  assert.deepEqual(await audioOf(), set);
+
   // And what the agent's pull reads (read_project, in a session it then discards) is the owner's phone edit.
   await edit({ tool: 'set_item_timing', args: { itemId: 'u', durationInFrames: 12 } });
   assert.ok(await savedAt() > firstSave, 'a phone edit is a save: updatedAt moves');
@@ -195,4 +236,4 @@ try {
   await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 10 });
 }
 
-console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals and agent safety passed');
+console.log('mobile-edit.test: trims, split and delete through MCP, sync-lock followers, refusals, volume, fades, mute and ducking, and agent safety passed');

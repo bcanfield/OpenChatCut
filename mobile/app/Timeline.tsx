@@ -4,13 +4,15 @@
 // clears the selection. The selected clip has a trim handle outside each edge;
 // dragging one reports frames moved (onTrim) and the screen draws the result
 // back as `draft`. The edit itself is the screen's (useEdit), not this component's.
+// Audio clips draw their waveform, and clips with fades draw the ramps.
 import { memo, useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { TimelineItem } from '../../src/editor/types.ts';
 import type { MobileFilmstrip } from './api.ts';
 import {
-  filmstripStyle, formatSeconds, laneCollapsed, pixelsPerSecond, rulerMarks, ScrubSync, type Lane, type LaneClip, type Sequence,
+  filmstripStyle, formatSeconds, laneCollapsed, pixelsPerSecond, rulerMarks, ScrubSync, waveformPath, type Lane, type LaneClip, type Sequence,
 } from './timeline.ts';
 import { edgeAt, type Edge, type Timing } from './trim.ts';
+import { usePeaks } from './usePeaks.ts';
 
 /** A trim handle moved `delta` whole frames from where the drag began ('move'),
  *  or was let go ('end'; a tap ends with delta 0), or the drag was lost ('cancel'). */
@@ -24,6 +26,8 @@ export interface TimelineProps {
   sequence: Sequence;
   lanes: Lane[];
   filmstrips: Record<string, MobileFilmstrip>;
+  /** Peaks URLs for audio clips, by src (MobileProjectDetail.waveforms). */
+  waveforms: Record<string, string>;
   /** The playhead, from the player. */
   frame: number;
   selectedId: string | null;
@@ -41,7 +45,7 @@ export interface TimelineProps {
 /** Phone width, until the first measurement (and in the tests). */
 const DEFAULT_WIDTH = 390;
 
-export function Timeline({ sequence, lanes, filmstrips, frame, selectedId, onSeek, onSelect, edge = 'end', draft = null, onTrim }: TimelineProps) {
+export function Timeline({ sequence, lanes, filmstrips, waveforms, frame, selectedId, onSeek, onSelect, edge = 'end', draft = null, onTrim }: TimelineProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
@@ -76,7 +80,7 @@ export function Timeline({ sequence, lanes, filmstrips, frame, selectedId, onSee
   return (
     <div className="tl" ref={rootRef}>
       <div className="tl-scroll" ref={scrollRef} onScroll={onScroll} onClick={() => onSelect(null)}>
-        <TimelineContent sequence={sequence} lanes={lanes} filmstrips={filmstrips} width={width} pxPerFrame={pxPerFrame}
+        <TimelineContent sequence={sequence} lanes={lanes} filmstrips={filmstrips} waveforms={waveforms} width={width} pxPerFrame={pxPerFrame}
           selectedId={selectedId} onSelect={onSelect} edge={edge} draft={draft} onTrim={onTrim} />
       </div>
       <i className="tl-playhead" aria-hidden="true" />
@@ -85,10 +89,11 @@ export function Timeline({ sequence, lanes, filmstrips, frame, selectedId, onSee
 }
 
 /** The ruler and lanes. Memoized: during playback only the scroll position changes. */
-const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstrips, width, pxPerFrame, selectedId, onSelect, edge, draft, onTrim }: {
+const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstrips, waveforms, width, pxPerFrame, selectedId, onSelect, edge, draft, onTrim }: {
   sequence: Sequence;
   lanes: Lane[];
   filmstrips: Record<string, MobileFilmstrip>;
+  waveforms: Record<string, string>;
   width: number;
   pxPerFrame: number;
   selectedId: string | null;
@@ -119,7 +124,8 @@ const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstr
               return (
                 <ClipBlock key={clip.item.id} clip={clip} shown={shown} left={pad + shown.startFrame * pxPerFrame} pxPerFrame={pxPerFrame}
                   fps={fps} labelled={!collapsed} selected={clip.item === selected}
-                  strip={lane.strip && clip.item.src ? filmstrips[clip.item.src] : undefined} onSelect={onSelect} />
+                  strip={lane.strip && clip.item.src ? filmstrips[clip.item.src] : undefined}
+                  wave={!collapsed && clip.item.kind === 'audio' && clip.item.src ? waveforms[clip.item.src] : undefined} onSelect={onSelect} />
               );
             })}
             {onTrim && shownSelected && (['start', 'end'] as const).map((side) => (
@@ -133,7 +139,7 @@ const TimelineContent = memo(function TimelineContent({ sequence, lanes, filmstr
   );
 });
 
-function ClipBlock({ clip, shown, left, pxPerFrame, fps, labelled, selected, strip, onSelect }: {
+function ClipBlock({ clip, shown, left, pxPerFrame, fps, labelled, selected, strip, wave, onSelect }: {
   clip: LaneClip;
   /** The clip's timing as drawn: its own, or a trim's draft. */
   shown: TimelineItem;
@@ -143,13 +149,16 @@ function ClipBlock({ clip, shown, left, pxPerFrame, fps, labelled, selected, str
   labelled: boolean;
   selected: boolean;
   strip: MobileFilmstrip | undefined;
+  /** Its peaks URL, for an audio clip in an open lane. */
+  wave: string | undefined;
   onSelect: (id: string) => void;
 }) {
   const { item, tone } = clip;
   // A 1 px gap each side, so cuts between adjacent clips show.
+  const width = Math.max(2, shown.durationInFrames * pxPerFrame - 2);
   const style = {
     left: left + 1,
-    width: Math.max(2, shown.durationInFrames * pxPerFrame - 2),
+    width,
     ...(item.kind === 'video' ? filmstripStyle(strip, shown, pxPerFrame) : null),
   };
   const length = formatSeconds(shown.durationInFrames / fps);
@@ -157,9 +166,24 @@ function ClipBlock({ clip, shown, left, pxPerFrame, fps, labelled, selected, str
     <button type="button" className={`tl-clip tl-clip-${tone}${selected ? ' tl-clip-selected' : ''}`} style={style}
       aria-label={`${item.name}, ${length}`} aria-pressed={selected}
       onClick={(event) => { event.stopPropagation(); onSelect(item.id); }}>
+      {wave && <ClipWave url={wave} item={shown} width={width} fps={fps} />}
+      {!!shown.fadeInFrames && <i className="tl-fade tl-fade-in" style={{ width: shown.fadeInFrames * pxPerFrame }} />}
+      {!!shown.fadeOutFrames && <i className="tl-fade tl-fade-out" style={{ width: shown.fadeOutFrames * pxPerFrame }} />}
       {labelled && <span className="tl-clip-label">{tone === 'video' ? length : item.name}</span>}
     </button>
   );
+}
+
+/** An audio clip's waveform, once its peaks arrive. */
+const WAVE_HEIGHT = 26;
+function ClipWave({ url, item, width, fps }: { url: string; item: TimelineItem; width: number; fps: number }) {
+  const peaks = usePeaks(url);
+  const path = peaks ? waveformPath(peaks, item, width, WAVE_HEIGHT, fps) : '';
+  return path ? (
+    <svg className="tl-wave" width={width} height={WAVE_HEIGHT} viewBox={`0 0 ${width} ${WAVE_HEIGHT}`} aria-hidden="true">
+      <path d={path} />
+    </svg>
+  ) : null;
 }
 
 /** A handle just outside a clip edge (`at`, in content pixels): 14 px drawn, 44 px

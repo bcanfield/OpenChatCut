@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import type { ProjectDoc, Timeline, TimelineItem } from '../../src/editor/types.ts';
 import {
   clampFrame, SCRUB_SETTLE_MS, ScrubSync, filmstripStyle, findClip, formatSeconds, formatTimecode, laneCollapsed, lanesOf, pixelsPerSecond, rulerMarks, sequenceOf,
+  waveformPath,
 } from './timeline.ts';
 
 const item = (id: string, track: string, startFrame: number, durationInFrames: number, extra: Partial<TimelineItem> = {}): TimelineItem =>
@@ -112,4 +113,15 @@ assert.equal(clampFrame(999, 420), 419);
   assert.equal(sync.scrolled(838, 2, 420, 1000), 419);
 }
 
-console.log('timeline.test: sequence, lanes, collapse, scale, ruler, formats, filmstrips and scrub sync passed');
+// Waveforms: a bar every 2 px at the loudest peak under it, from the clip's in-point.
+// 10 peaks a second at 10 fps: one peak per source frame.
+const peaks = { peaks: [0, 0, 1, 1, 0.5, 0.5, 0, 0, 0, 0], peaksPerSecond: 10 };
+assert.equal(waveformPath(peaks, { durationInFrames: 4 }, 8, 10, 10), 'M1.0 4.5V5.5M3.0 4.5V5.5M5.0 0.5V9.5M7.0 0.5V9.5',
+  'frames 0–3: silence, then full scale');
+assert.equal(waveformPath(peaks, { durationInFrames: 2, srcInFrame: 4 }, 4, 10, 10), 'M1.0 2.8V7.3M3.0 2.8V7.3', 'from the in-point on');
+assert.equal(waveformPath(peaks, { durationInFrames: 2, srcInFrame: 2, playbackRate: 2 }, 4, 10, 10), 'M1.0 0.5V9.5M3.0 2.8V7.3',
+  'at 2× a clip frame spans two source frames');
+assert.equal(waveformPath(peaks, { durationInFrames: 4, srcInFrame: 9 }, 4, 10, 10), 'M1.0 4.5V5.5M3.0 4.5V5.5', 'past the peaks: silence');
+assert.equal(waveformPath({ peaks: [], peaksPerSecond: 100 }, { durationInFrames: 4 }, 40, 10, 10), '');
+
+console.log('timeline.test: sequence, lanes, collapse, scale, ruler, formats, filmstrips, waveforms and scrub sync passed');

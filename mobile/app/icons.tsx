@@ -20,3 +20,5 @@ export const StepForwardIcon = () => <Icon><path d="M18 6v12M6 6l8 6-8 6z" /></I
 export const SplitIcon = () => <Icon><path d="M12 2v20" /><path d="M9 7H4v10h5M15 7h5v10h-5" /></Icon>;
 export const DeleteIcon = () => <Icon><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></Icon>;
 export const ToPlayheadIcon = () => <Icon><path d="M14 3v18" /><path d="M4 8h6v8H4" /></Icon>;
+export const CheckIcon = () => <Icon><path d="M5 12.5l4.5 4.5L19 7" strokeWidth="2.4" /></Icon>;
+export const VolumeIcon = () => <Icon><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" /></Icon>;

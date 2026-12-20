@@ -1,10 +1,12 @@
-// Screens 2 and 3, the main editor: top bar, the preview (the export's own
+// Screens 2 to 4, the main editor: top bar, the preview (the export's own
 // frames), the transport, and the timeline under a fixed centre playhead.
 // Scrolling the timeline scrubs; tapping a clip selects it. A selected clip
 // (screen 3) gets trim handles on the timeline and the clip toolbar: nudge or
-// trim its active edge, split it at the playhead, delete it. Every edit is an
-// agent MCP tool call, sent through useEdit; while a handle is dragged the
-// preview shows the clip's edge frame (trim.ts edgePreview).
+// trim its active edge, split it at the playhead, delete it, or open the
+// volume sheet (screen 4) over the timeline. Every edit is an agent MCP tool
+// call, sent through useEdit. While a handle is dragged the preview shows the
+// clip's edge frame (trim.ts edgePreview); while the volume sheet is open it
+// plays the sheet's draft (volume.ts volumePreview).
 import type { PlayerRef } from '@remotion/player';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ClipToolbar } from '../ClipToolbar.tsx';
@@ -16,6 +18,8 @@ import { clipActions, dragStep, edgeAt, edgeDelta, edgePreview, formatFrames, ty
 import { useEdit, type Edit } from '../useEdit.ts';
 import { usePlayback, type Playback } from '../usePlayback.ts';
 import { useProject, type ProjectState } from '../useProjects.ts';
+import { hasSound, hasVoiceLane, volumeOf, volumePreview, volumeSave, type VolumeSettings } from '../volume.ts';
+import { VolumeSheet } from '../VolumeSheet.tsx';
 
 export function EditorScreen({ id }: { id: string }) {
   const { state, replace } = useProject(id);
@@ -23,6 +27,8 @@ export function EditorScreen({ id }: { id: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [edge, setEdge] = useState<Edge>('end');
   const [drag, setDrag] = useState<Drag | null>(null);
+  /** The volume sheet's draft, while it is open. */
+  const [volume, setVolume] = useState<VolumeSettings | null>(null);
   const detail = state.status === 'ready' ? state.data : null;
   const sequence = useMemo(() => (detail ? sequenceOf(detail) : null), [detail]);
   const lanes = useMemo(() => (sequence ? lanesOf(sequence) : []), [sequence]);
@@ -68,15 +74,36 @@ export function EditorScreen({ id }: { id: string }) {
   const onSelect = useCallback((next: string | null) => {
     setSelectedId(next);
     setEdge('end');
+    setVolume(null);
   }, []);
+
+  // The volume sheet: what's saved is read from the project as it is now, so after a refused edit the draft is compared with the fresh one.
+  const item = found?.clip.item;
+  const saved = useMemo(() => item && sequence ? volumeOf(item, sequence.timeline.tracks?.[item.track]) : null, [item, sequence]);
+  const draft = item && saved ? volume : null;
+  const heard = useMemo(() => detail && sequence && item && draft ? volumePreview(detail.doc, sequence, item, draft) : null,
+    [detail, sequence, item, draft]);
+  const onApply = useCallback(() => {
+    if (!item || !saved || !draft || !sequence) return;
+    const save = volumeSave(item, sequence.timeline.fps, saved, draft);
+    if (!save) setVolume(null);
+    else run(save.calls, save.label, (applied) => { if (applied) setVolume(null); });
+  }, [item, saved, draft, sequence, run]);
+  const shown = edgeView ?? heard;
 
   return (
     <EditorView state={state} sequence={sequence} lanes={lanes} playback={playback}
       frame={drag ? drag.held : playback.frame}
       selectedId={selectedId} onSelect={onSelect}
       edge={edge} drag={drag} edit={edit} onTrim={onTrim} onAction={onAction}
+      onVolume={() => setVolume(saved)}
+      sheet={found && item && sequence && saved && draft && (
+        <VolumeSheet item={item} lane={found.lane} fps={sequence.timeline.fps} saved={saved} draft={draft}
+          voiceLane={hasVoiceLane(sequence.timeline, item.track)} busy={busy}
+          onChange={setVolume} onApply={onApply} onClose={() => setVolume(null)} />
+      )}
       preview={detail && sequence && (
-        <Preview doc={edgeView?.doc ?? detail.doc} sequence={edgeView?.sequence ?? sequence} ref={setPlayer} />
+        <Preview doc={shown?.doc ?? detail.doc} sequence={shown?.sequence ?? sequence} ref={setPlayer} />
       )} />
   );
 }
@@ -96,12 +123,16 @@ export interface EditorViewProps {
   edit: Pick<Edit, 'busy' | 'error' | 'dismiss'>;
   onTrim: (event: TrimEvent) => void;
   onAction: (action: ClipAction) => void;
+  /** Opens the volume sheet on the selected clip; offered only on a clip with sound. */
+  onVolume?: () => void;
+  /** An open tool sheet (VolumeSheet): it takes the timeline's and the clip toolbar's place. */
+  sheet?: ReactNode;
   /** The player; a slot so the tests can render the view without one. */
   preview: ReactNode;
 }
 
 export function EditorView({
-  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, preview,
+  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, sheet, preview,
 }: EditorViewProps) {
   const project = state.status === 'ready' ? state.data.project : undefined;
   const found = findClip(lanes, selectedId);
@@ -126,19 +157,22 @@ export function EditorView({
             )}
           </div>
           <Transport sequence={sequence} playback={playback} frame={frame} />
-          <Timeline sequence={sequence} lanes={lanes} filmstrips={state.data.filmstrips} frame={frame} selectedId={selectedId}
-            onSeek={playback.seek} onSelect={onSelect}
-            edge={edge} draft={drag?.timing ?? null} onTrim={edit.busy ? undefined : onTrim} />
+          {!sheet && (
+            <Timeline sequence={sequence} lanes={lanes} filmstrips={state.data.filmstrips} waveforms={state.data.waveforms} frame={frame}
+              selectedId={selectedId} onSeek={playback.seek} onSelect={onSelect}
+              edge={edge} draft={drag?.timing ?? null} onTrim={edit.busy ? undefined : onTrim} />
+          )}
           {edit.error && (
             <p className="editor-toast" role="alert">
               <span>{edit.error}</span>
               <button type="button" onClick={edit.dismiss}>OK</button>
             </p>
           )}
-          {found && (
+          {sheet}
+          {found && !sheet && (
             <ClipToolbar key={found.clip.item.id} name={found.clip.item.name} edge={edge} busy={edit.busy}
               actions={clipActions(found.clip.item, found.lane, edge, frame, state.data.doc.assets)}
-              onAction={onAction} onClose={() => onSelect(null)} />
+              onAction={onAction} onVolume={hasSound(found.clip.item) ? onVolume : undefined} onClose={() => onSelect(null)} />
           )}
         </>
       )}
