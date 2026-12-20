@@ -1,5 +1,5 @@
-/* Screen 2: the design page's portrait stack. Top bar 44, preview about 42%,
-   transport 44, the timeline takes the rest, the clip bar 56 when selected. */
+/* Screens 2 and 3: the design page's portrait stack. Top bar 44, preview about
+   42%, transport 44, the timeline takes the rest, the clip toolbar 60 when selected. */
 .editor {
   height: 100dvh;
   display: flex;
@@ -14,7 +14,7 @@
 .editor-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor-note { margin: 24px 16px; color: var(--text-2); font-size: 13.5px; text-align: center; }
 
-.editor-preview { height: 42%; min-height: 160px; background: var(--black); }
+.editor-preview { position: relative; height: 42%; min-height: 160px; background: var(--black); }
 
 .editor-transport { display: flex; align-items: center; height: 44px; padding: 0 8px; }
 .editor-timecode, .editor-transport-end { flex: 1 1 0; min-width: 0; }
@@ -31,16 +31,32 @@
   .editor-controls .editor-play { width: 44px; }
 }
 
-.editor-clipbar {
+/* While a trim handle is dragged: which edge, where it lands, how far it moved. */
+.editor-edge {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Why an edit failed, above the toolbar until dismissed. */
+.editor-toast {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 56px;
-  padding: 0 4px 0 16px;
-  background: var(--sheet);
-  border-top: 1px solid var(--control);
+  margin: 0;
+  padding: 8px 4px 8px 14px;
+  background: #3a1d1b;
+  color: var(--text);
+  font-size: 13px;
 }
-.editor-clip-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.editor-clip-name, .editor-clip-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.editor-clip-name { font-size: 14px; font-weight: 600; }
-.editor-clip-meta { font-size: 12px; color: var(--text-2); }
+.editor-toast span { flex: 1; min-width: 0; }
+.editor-toast button { flex: none; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--control); font-weight: 600; }

@@ -17,3 +17,6 @@ export const PlayIcon = () => <Icon size={26}><path d="M8 5.5v13l10.5-6.5z" fill
 export const PauseIcon = () => <Icon size={26}><path d="M8 5.5v13M16 5.5v13" strokeWidth="3" /></Icon>;
 export const StepBackIcon = () => <Icon><path d="M6 6v12M18 6l-8 6 8 6z" /></Icon>;
 export const StepForwardIcon = () => <Icon><path d="M18 6v12M6 6l8 6-8 6z" /></Icon>;
+export const SplitIcon = () => <Icon><path d="M12 2v20" /><path d="M9 7H4v10h5M15 7h5v10h-5" /></Icon>;
+export const DeleteIcon = () => <Icon><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></Icon>;
+export const ToPlayheadIcon = () => <Icon><path d="M14 3v18" /><path d="M4 8h6v8H4" /></Icon>;

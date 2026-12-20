@@ -9,7 +9,8 @@ export function useProjects(): { state: ProjectsState; reload: () => void } {
   return useReloadingFetch(fetchProjects, 'projects');
 }
 
-/** One project's detail, refetched the same way. A screen that edits calls `reload` after the edit. */
-export function useProject(id: string): { state: ProjectState; reload: () => void } {
+/** One project's detail, refetched the same way. A screen that edits shows the
+ *  edit's response with `replace` (see useEdit). */
+export function useProject(id: string): { state: ProjectState; reload: () => void; replace: (detail: MobileProjectDetail) => void } {
   return useReloadingFetch((signal) => fetchProject(id, signal), id);
 }

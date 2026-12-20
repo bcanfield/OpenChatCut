@@ -1,0 +1,38 @@
+/* The clip toolbar (ClipToolbar.tsx): ‹ then a sideways-scrolling row of 64 px
+   icon-over-label tools, 60 px tall, as on the design page's screen 3. */
+.clipbar {
+  display: flex;
+  align-items: stretch;
+  height: 60px;
+  background: var(--sheet);
+  border-top: 1px solid var(--control);
+}
+.clipbar-back { flex: none; width: var(--target); display: grid; place-items: center; border-right: 1px solid var(--control); }
+.clipbar-tools {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* A fade at the right edge while there is more to scroll. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.clipbar-tools::-webkit-scrollbar { display: none; }
+.clipbar-tool {
+  flex: none;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.clipbar-tool span { font-size: 10.5px; color: var(--text-2); white-space: nowrap; }
+.clipbar-tool:disabled { opacity: 0.35; cursor: default; }
+.clipbar-nudge b { font-size: 15px; font-weight: 600; line-height: 22px; }
+.clipbar-delete { color: var(--destructive); }
+.clipbar-divider { flex: none; width: 1px; margin: 14px 4px; background: var(--control); }
+.clipbar-tools > :last-child { margin-right: 24px; }
+.clipbar-armed { background: var(--destructive); color: #fff; border-radius: 10px; }
+.clipbar-armed span { color: #fff; font-weight: 600; }

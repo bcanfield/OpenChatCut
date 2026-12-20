@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ProjectDoc, Timeline, TimelineItem, TrackFlags } from '../../../src/editor/types.ts';
 import type { MobileProjectDetail } from '../api.ts';
+import { ClipToolbar } from '../ClipToolbar.tsx';
 import { lanesOf, sequenceOf } from '../timeline.ts';
+import { clipActions } from '../trim.ts';
 import { EditorView, type EditorViewProps } from './EditorScreen.tsx';
 
 const item = (id: string, track: string, startFrame: number, durationInFrames: number, extra: Partial<TimelineItem> = {}): TimelineItem =>
@@ -33,10 +35,12 @@ const detail: MobileProjectDetail = {
 const sequence = sequenceOf(detail)!;
 const lanes = lanesOf(sequence);
 const noop = () => {};
+const idle = { busy: false, error: null, dismiss: noop };
 const render = (props: Partial<EditorViewProps>) => renderToStaticMarkup(
   <EditorView state={{ status: 'ready', data: detail, loadedAt: 0 }} sequence={sequence} lanes={lanes}
-    playback={{ frame: 75, playing: false, seek: noop, step: noop, toggle: noop }}
-    selectedId={null} onSelect={noop} preview={<div className="fake-player" />} {...props} />,
+    playback={{ frame: 75, playing: false, seek: noop, step: noop, toggle: noop }} frame={75}
+    selectedId={null} onSelect={noop} edge="end" drag={null} edit={idle} onTrim={noop} onAction={noop}
+    preview={<div className="fake-player" />} {...props} />,
 );
 
 // The stack: top bar, the preview slot, transport, timeline; no clip bar without a selection.
@@ -49,7 +53,8 @@ assert.match(html, /aria-label="Play"/);
 assert.match(render({ playback: { frame: 0, playing: true, seek: noop, step: noop, toggle: noop } }), /aria-label="Pause"/);
 assert.match(html, /aria-label="Back one frame"/);
 assert.match(html, /aria-label="Forward one frame"/);
-assert.doesNotMatch(html, /editor-clipbar/);
+assert.doesNotMatch(html, /class="clipbar"/);
+assert.doesNotMatch(html, /tl-handle/, 'no handles without a selection');
 
 // The timeline: ruler, a fixed playhead, a filmstrip lane, collapsed bars past four lanes.
 assert.match(html, /class="tl-tick"[^>]*>0s</);
@@ -63,18 +68,59 @@ assert.match(html, /aria-label="s1_t3\.mp4, 1\.5s"/);
 assert.match(html, /<span class="tl-clip-label">1\.5s<\/span>/, 'video clips are labelled with their length');
 assert.match(html, /aria-pressed="false"/);
 
-// Selecting: the clip gets the accent, its collapsed lane opens, the clip bar names it.
+// Selecting (screen 3): the clip gets the accent and a handle outside each edge, its
+// collapsed lane opens, and the clip toolbar replaces the root toolbar.
 const selected = render({ selectedId: 'line' });
 assert.match(selected, /tl-clip-voice tl-clip-selected" [^>]*aria-pressed="true"/);
 assert.equal((selected.match(/tl-lane-bar/g) ?? []).length, 3);
-assert.match(selected, /<b class="editor-clip-name">voice\.wav<\/b>/);
-assert.match(selected, /A4 · 0:07\.21–0:10\.06 · 2\.3s/);
-assert.match(selected, /aria-label="Clear selection"/);
-assert.doesNotMatch(render({ selectedId: 'gone' }), /editor-clipbar/, 'a selection an edit removed shows nothing');
+assert.match(selected, /class="tl-handle tl-handle-start"[^>]*aria-label="Trim the in edge" aria-pressed="false"/);
+assert.match(selected, /class="tl-handle tl-handle-end tl-handle-on"[^>]*aria-label="Trim the out edge" aria-pressed="true"/);
+assert.match(selected, /role="toolbar" aria-label="voice\.wav tools"/);
+assert.match(selected, /aria-label="Done with this clip"/);
+// The playhead (75) is before the voice line (189–246): no split, and its out edge can't reach the playhead.
+const tools = (markup: string) => Object.fromEntries([...markup.matchAll(/class="clipbar-tool[^"]*" aria-label="([^"]+)"( disabled="")?/g)]
+  .map((match) => [match[1], !match[2]]));
+assert.deepEqual(tools(selected), {
+  'Nudge the out edge back a frame': true,
+  'Nudge the out edge on a frame': true,
+  'Trim the out edge to the playhead': false,
+  'Split at the playhead': false,
+  'Delete voice.wav': true,
+});
+// On a V1 shot with the playhead inside it, Split and To playhead light up; the in edge's names follow the edge.
+const shot = render({ selectedId: 'shot2', edge: 'start', frame: 50 });
+assert.deepEqual(tools(shot), {
+  'Nudge the in edge back a frame': false,
+  'Nudge the in edge on a frame': true,
+  'Trim the in edge to the playhead': true,
+  'Split at the playhead': true,
+  'Delete s4_t1.mp4': true,
+});
+assert.match(shot, /<b>−1f<\/b><span>in edge<\/span>/);
+// Delete takes two taps: the first arms it (the confirm state, rendered here directly).
+assert.match(shot, /class="clipbar-tool clipbar-delete" aria-label="Delete s4_t1\.mp4"[^>]*>.*<span>Delete<\/span>/);
+const armed = renderToStaticMarkup(<ClipToolbar name="s4_t1.mp4" edge="end" busy={false} armed
+  actions={clipActions(lanes[0]!.clips[1]!.item, lanes[0]!, 'end', 50, [])} onAction={noop} onClose={noop} />);
+assert.match(armed, /class="clipbar-tool clipbar-delete clipbar-armed" aria-label="Tap again to delete s4_t1\.mp4"[^>]*>.*<span>Confirm<\/span>/);
+// While an edit is in flight every tool waits and the handles are gone.
+const busy = render({ selectedId: 'shot2', frame: 50, edit: { ...idle, busy: true } });
+assert.ok(Object.values(tools(busy)).every((enabled) => !enabled));
+assert.doesNotMatch(busy, /tl-handle/);
+assert.match(busy, /aria-busy="true"/);
+// A failed edit says why.
+assert.match(render({ selectedId: 'shot2', edit: { ...idle, error: 'Nothing changed: the editor refused the edit.' } }),
+  /<p class="editor-toast" role="alert"><span>Nothing changed: the editor refused the edit\.<\/span><button type="button">OK<\/button><\/p>/);
+// Dragging the out edge 6 frames in: the clip is drawn trimmed and the preview says where the edge lands.
+const dragging = render({ selectedId: 'shot2', drag: { edge: 'end', timing: { startFrame: 36, durationInFrames: 60 }, held: 75, saving: false } });
+assert.match(dragging, /<span class="editor-edge">OUT · 0:04\.00 · −6f<\/span>/);
+assert.match(dragging, /aria-label="s4_t1\.mp4, 2\.5s"/, 'drawn at its draft length');
+assert.doesNotMatch(render({ selectedId: 'shot2', drag: { edge: 'end', timing: { startFrame: 36, durationInFrames: 60 }, held: 75, saving: true } }),
+  /editor-edge/, 'saving: the preview is back on the playhead');
+assert.doesNotMatch(render({ selectedId: 'gone' }), /class="clipbar"/, 'a selection an edit removed shows nothing');
 
 // Loading, error and no-sequence states.
 assert.match(render({ state: { status: 'loading' } }), /Loading…/);
 assert.match(render({ state: { status: 'error', message: 'project not found' } }), /Couldn&#x27;t open this project: project not found/);
 assert.match(render({ sequence: null, lanes: [] }), /no sequence to play/);
 
-console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection and states passed');
+console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag and states passed');

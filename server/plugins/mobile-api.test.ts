@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { Readable } from 'node:stream';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
-import { decodeThumb, filmstripsFor, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type SummaryCache } from './mobile-api.ts';
+import type { MobileEditRequest } from '../../shared/mobile-api.ts';
+import { decodeThumb, filmstripsFor, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type RunEdit, type SummaryCache } from './mobile-api.ts';
+import { MobileEditError } from './mobile-edit.ts';
 
 const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -129,7 +132,8 @@ await getMobileProject(readEntry, 'doc');
 assert.deepEqual(reads.filter((key) => key.startsWith('project:')), ['project:doc']);
 
 // The HTTP handler, with a minimal response double.
-async function request(method: string, url: string) {
+async function request(method: string, url: string, body?: string, runEdit?: RunEdit) {
+  const req = Object.assign(Readable.from(body === undefined ? [] : [Buffer.from(body)]), { method, url });
   const res = {
     statusCode: 0,
     headers: {} as Record<string, string>,
@@ -138,7 +142,7 @@ async function request(method: string, url: string) {
     setHeader(name: string, value: string) { this.headers[name.toLowerCase()] = value; },
     end(chunk?: unknown) { this.body = chunk; this.headersSent = true; },
   };
-  await handleMobileApi({ method, url } as IncomingMessage, res as unknown as ServerResponse, readEntry);
+  await handleMobileApi(req as unknown as IncomingMessage, res as unknown as ServerResponse, readEntry, runEdit);
   return res;
 }
 
@@ -159,4 +163,35 @@ assert.equal((await request('GET', '/projects/..%2Fx/thumb')).statusCode, 404);
 assert.equal((await request('POST', '/projects')).statusCode, 405);
 assert.equal((await request('GET', '/nope')).statusCode, 404);
 
-console.log('mobile-api.test: project list, detail, filmstrips, sequence summary and thumbnails passed');
+// The edit route: parses the calls, runs them (mobile-edit.test.ts runs the real MCP path),
+// then answers with the project as it now is.
+const ran: Array<[string, MobileEditRequest]> = [];
+const runEdit: RunEdit = async (id, edit) => {
+  ran.push([id, edit]);
+  if (edit.calls[0]?.tool === 'split_item') throw new MobileEditError('Nothing changed: the editor refused the edit.');
+};
+const trimBody = JSON.stringify({ calls: [{ tool: 'set_item_timing', args: { itemId: 'c1', durationInFrames: 20, ripple: true } }], updatedAt: 50, label: 'Trim' });
+const edited = await request('POST', '/projects/doc/edit', trimBody, runEdit);
+assert.equal(edited.statusCode, 200);
+assert.equal(JSON.parse(String(edited.body)).detail.timelineId, 'tl_b', 'the response carries the fresh detail');
+assert.deepEqual(ran, [['doc', JSON.parse(trimBody)]]);
+const refused = await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'split_item', args: { itemId: 'c1', atFrame: 0 } }], updatedAt: 50 }), runEdit);
+assert.equal(refused.statusCode, 409);
+assert.match(JSON.parse(String(refused.body)).error, /Nothing changed/);
+assert.equal(JSON.parse(String(refused.body)).detail.project.id, 'doc', 'a refusal carries the fresh project');
+// Saved since the phone loaded it: refused before anything runs, with the fresh project.
+const stale = await request('POST', '/projects/doc/edit', trimBody.replace('"updatedAt":50', '"updatedAt":49'), runEdit);
+assert.equal(stale.statusCode, 409);
+assert.match(JSON.parse(String(stale.body)).error, /changed since/);
+assert.equal(JSON.parse(String(stale.body)).detail.project.updatedAt, 50);
+assert.equal((await request('POST', '/projects/nope/edit', trimBody, runEdit)).statusCode, 404);
+const notOpen = await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'clear_timeline', args: {} }] }), runEdit);
+assert.equal(notOpen.statusCode, 400, 'only the listed MCP tools are open to the phone');
+assert.equal((await request('POST', '/projects/doc/edit', 'not json', runEdit)).statusCode, 400);
+assert.equal((await request('POST', '/projects/doc/edit', JSON.stringify({ calls: [{ tool: 'remove_item', args: { itemId: 'c1', editSessionId: 'x' } }], updatedAt: 50 }), runEdit)).statusCode, 400,
+  'the server owns the edit session');
+assert.equal((await request('POST', '/projects/doc/edit', '{', undefined)).statusCode, 405, 'no edit runner, no writes');
+assert.equal((await request('POST', '/projects/..%2Fx/edit', trimBody, runEdit)).statusCode, 405);
+assert.equal(ran.length, 2, 'rejected requests never reach the MCP server');
+
+console.log('mobile-api.test: project list, detail, filmstrips, sequence summary, thumbnails and the edit route passed');
