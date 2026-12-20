@@ -1,8 +1,8 @@
 // Runnable check: `npx tsx src/agent/tools/read-project-tools.verify.ts`.
 import assert from 'node:assert/strict';
-import { activeEditorState } from '../../../composition/editor/types';
+import { activeEditorState } from '../../editor/types';
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version.js';
-import type { ProjectDoc, Timeline } from '../../../composition/editor/types';
+import type { ProjectDoc, Timeline } from '../../editor/types';
 import type { AgentContext } from '../context';
 import { execReadProjectTool } from './read-project-tools';
 import { READ_PROJECT_TOOL_SCHEMAS } from './schemas/read-project-tools';

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { TimelineItem } from '../../composition/editor/types';
+import type { TimelineItem } from '../editor/types';
 import { useT } from '../i18n/locale';
-import type { TranscriptWord } from '../../composition/transcript/types';
+import type { TranscriptWord } from '../transcript/types';
 import {
   appendManualCue, appendManualLane, isManualCaptionEntry,
   removeManualCue, removeManualLane, updateManualCue,
-} from '../../composition/captions/manualCaptions';
-import type { CaptionsData, CaptionSourceEntry } from '../../composition/captions/types';
+} from './manualCaptions';
+import type { CaptionsData, CaptionSourceEntry } from './types';
 
 interface Props {
   captions: CaptionsData;

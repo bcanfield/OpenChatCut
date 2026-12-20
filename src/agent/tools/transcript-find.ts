@@ -1,7 +1,7 @@
 import type { AgentContext } from '../context';
-import { resolveTrackId, trackAlias, type TimelineItem, type TimelineState } from '../../../composition/editor/types';
-import { itemEditOpts, itemWindow, keptSegments, type EditOpts } from '../../../composition/transcript/edit';
-import { hasOperationalTranscript, msToFrame, type TranscriptWord } from '../../../composition/transcript/types';
+import { resolveTrackId, trackAlias, type TimelineItem, type TimelineState } from '../../editor/types';
+import { itemEditOpts, itemWindow, keptSegments, type EditOpts } from '../../transcript/edit';
+import { hasOperationalTranscript, msToFrame, type TranscriptWord } from '../../transcript/types';
 
 // find_transcript — Parameter surface: query (required) + asset / track / fuzzy /
 // includeWordTimestamps/limit. Time coordinate query: Locate when a sentence was spoken, and

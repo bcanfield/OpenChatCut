@@ -1,5 +1,5 @@
 import type { AgentContext } from '../context';
-import type { MediaAsset, ProjectDoc, Timeline, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, ProjectDoc, Timeline, TimelineState } from '../../editor/types';
 import { submitImage } from '../../generate/image';
 import { submitMusic, type MusicGenerationSubmission } from '../../generate/music';
 import { submitSound, type SoundGenerationSubmission } from '../../generate/sound';
@@ -20,7 +20,7 @@ import {
   type GenerationRetryClass,
 } from '../../persist/jobRegistryStore';
 import { fontFallbackGate } from './font-tools';
-import { refreshSystemFonts } from '../../../composition/fonts/systemFonts';
+import { refreshSystemFonts } from '../../fonts/systemFonts';
 import {
   buildSubmitImageArgs,
   buildSubmitMusicArgs,

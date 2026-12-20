@@ -1,9 +1,9 @@
-import type { MediaAsset, MediaAssetRelinkPatch, TimelineItem, TimelineState, TrackId, TrackKind } from '../../composition/editor/types';
-import { defaultTrackId, timelineTrackIds, trackKind } from '../../composition/editor/types';
-import { remainingSourceFrames, sourceFramesToTimelineFrames, timelineFramesToSourceFrames } from '../../composition/editor/sourceLimit';
-import { editedFrames, itemEditOpts } from '../../composition/transcript/edit';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
-import type { CaptionsData } from '../../composition/captions/types';
+import type { MediaAsset, MediaAssetRelinkPatch, TimelineItem, TimelineState, TrackId, TrackKind } from './types';
+import { defaultTrackId, timelineTrackIds, trackKind } from './types';
+import { remainingSourceFrames, sourceFramesToTimelineFrames, timelineFramesToSourceFrames } from './sourceLimit';
+import { editedFrames, itemEditOpts } from '../transcript/edit';
+import { hasOperationalTranscript } from '../transcript/types';
+import type { CaptionsData } from '../captions/types';
 import type { Action } from './reducerActions';
 
 const TRACK_KIND_ORDER: readonly TrackKind[] = ['caption', 'video', 'audio'];

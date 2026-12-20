@@ -1,12 +1,12 @@
 import type { AgentContext } from '../context';
-import type { CaptionAnchor, CaptionLayoutPolicy, CaptionPerSource, CaptionSlot, CaptionsData, CaptionSourceEntry } from '../../../composition/captions/types';
+import type { CaptionAnchor, CaptionLayoutPolicy, CaptionPerSource, CaptionSlot, CaptionsData, CaptionSourceEntry } from '../../captions/types';
 import { mapCaptionStyle } from '../../captions/styleMap';
-import { captionStyleFor } from '../../../composition/captions/styles';
-import { findVariantByLang } from '../../../composition/transcript/variants';
-import { resolveTrackId, type TimelineState } from '../../../composition/editor/types';
-import { moveCaptionSourceEntry, normalizeCaptionSourceEntries } from '../../../composition/captions/sourceOrder';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
-import { isStableIdentity } from '../../../composition/transcript/identity';
+import { captionStyleFor } from '../../captions/styles';
+import { findVariantByLang } from '../../transcript/variants';
+import { resolveTrackId, type TimelineState } from '../../editor/types';
+import { moveCaptionSourceEntry, normalizeCaptionSourceEntries } from '../../captions/sourceOrder';
+import { hasOperationalTranscript } from '../../transcript/types';
+import { isStableIdentity } from '../../transcript/identity';
 
 // edit_captions Multi-lane tool set:
 // - positions puts multiple sources into place in one call (same anchor point = stacked in the same block)

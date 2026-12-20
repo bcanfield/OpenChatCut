@@ -1,7 +1,7 @@
 import {
   isTranscriptionProviderId,
   type TranscriptionProviderId,
-} from '../../../composition/transcript/types';
+} from '../../transcript/types';
 // Agent settings that actually change code paths (not soft prompt hints).
 // Ask/YOLO controls proposal application and prompt behavior; built-in tools
 // execute directly in both modes.

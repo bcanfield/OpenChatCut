@@ -1,6 +1,6 @@
-import type { TimelineItem } from '../../../composition/editor/types';
-import { resolveCaptionWordIndices, resolveCaptionWordRefs } from '../../../composition/captions/resolve';
-import type { CaptionsData, CaptionWordOverride } from '../../../composition/captions/types';
+import type { TimelineItem } from '../../editor/types';
+import { resolveCaptionWordIndices, resolveCaptionWordRefs } from '../../captions/resolve';
+import type { CaptionsData, CaptionWordOverride } from '../../captions/types';
 import {
   captionWordOverride,
   clearCaptionWordOverride,

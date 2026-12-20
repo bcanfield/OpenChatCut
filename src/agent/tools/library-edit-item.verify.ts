@@ -2,13 +2,13 @@
 //   npx vite-node src/agent/library-edit-item.check.ts
 import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
-import type { ProjectDoc, Timeline, TimelineItem } from '../../../composition/editor/types';
+import type { ProjectDoc, Timeline, TimelineItem } from '../../editor/types';
 import type { AgentContext } from '../context';
 import { execLibraryTool } from './library-tools';
 import { execEditItemTool } from './edit-item-tools';
 import { execEffectTool } from './effect-tools';
-import { FX_IDS, LUT_IDS } from '../../../composition/gl/fx/effects';
-import { TRANSITION_ORDER, ZOOM_SHAPE_ORDER } from '../../../composition/editor/types';
+import { FX_IDS, LUT_IDS } from '../../gl/fx/effects';
+import { TRANSITION_ORDER, ZOOM_SHAPE_ORDER } from '../../editor/types';
 import { TEMPLATES } from '../../editor/initial';
 import { SOUND_EFFECTS } from '../../audio/soundLibrary';
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
@@ -226,7 +226,7 @@ console.log(`catalog: fx=${FX_IDS.length} lut=${LUT_IDS.length} tr=${TRANSITION_
 
 // ── 4d. fx 注册/反注册(ALL_FX 原地写入/摘除;内置不可卸) ─────────────────────
 {
-  const { ALL_FX, registerCustomFx, unregisterCustomFx } = await import('../../../composition/gl/fx/effects');
+  const { ALL_FX, registerCustomFx, unregisterCustomFx } = await import('../../gl/fx/effects');
   registerCustomFx({ id: 'plugin:p/f', name: 'f', desc: 'x', frag: 'uniform sampler2D u_input; void main(){}', props: [] });
   assert.ok('plugin:p/f' in ALL_FX, '注册进 ALL_FX');
   assert.strictEqual(unregisterCustomFx('plugin:p/f'), true);

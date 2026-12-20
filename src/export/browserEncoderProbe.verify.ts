@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { TimelineState } from '../../composition/editor/types';
+import type { TimelineState } from '../editor/types';
 import { avcHighProfileCodecString, h264LevelIdc, mediabunnyAvcLevelIdc } from './h264Level';
 import {
   browserEncodingContentType,

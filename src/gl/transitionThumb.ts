@@ -1,7 +1,7 @@
-import type { GlslTransitionType } from '../../composition/editor/types';
-import { createGlRuntime, type GlRuntime } from '../../composition/gl/runtime';
+import type { GlslTransitionType } from '../editor/types';
+import { createGlRuntime, type GlRuntime } from './runtime';
 import { clearSampleFrames, ensureSampleFrame, getSampleFrame, SAMPLE_H, SAMPLE_W } from './sampleFrames';
-import { GLSL_TRANSITIONS } from '../../composition/gl/transitions';
+import { GLSL_TRANSITIONS } from './transitions';
 
 // Photoreal A/B samples (outdoor → warm interior) so transition motion is
 // obvious. Hover plays full 0→1 with a short hold, then loops.
@@ -93,7 +93,7 @@ function paintTransition(
   dest: HTMLCanvasElement | CanvasRenderingContext2D,
   frag: string | null,
   progress: number,
-  extra: Record<string, import('../../composition/gl/runtime').UniformValue>,
+  extra: Record<string, import('./runtime').UniformValue>,
   fallbackType: GlslTransitionType | 'custom',
 ): boolean {
   const sampleA = getSampleFrame('out');

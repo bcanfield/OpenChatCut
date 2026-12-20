@@ -1,6 +1,6 @@
 import type { AgentReference } from '../../agent/context';
 import { refPromptToken } from '../../agent/selection-refs';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { kindOf } from '../../media/upload';
 import {
   projectDocumentKind,

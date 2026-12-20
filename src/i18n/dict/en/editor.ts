@@ -1,5 +1,5 @@
 // EN dictionary (field fragmentation, key = Chinese original text). Data files are exempt from the upper limit of row count.
-// Source: composition/editor/types.ts UI label of top-level constant (the constant body remains in Chinese, and the usage package is t(label)).
+// Source: src/editor/types.ts UI label of top-level constant (the constant body remains in Chinese, and the usage package is t(label)).
 // The dynamic label v1 of undo historical/project data stored in reduce/store does not enter i18n (see the scanning rules).
 export default {
   // ZOOM_SHAPE_LABELS

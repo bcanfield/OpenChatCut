@@ -1,7 +1,7 @@
 import type { DirectoryImportedFile } from '../../shared/directory-import';
 import { normalizeSha256Hash } from '../../shared/content-hash';
 import { createMediaSourceRevision } from '../editor/mediaSourceRevision';
-import type { MediaAsset, MediaAssetKind } from '../../composition/editor/types';
+import type { MediaAsset, MediaAssetKind } from '../editor/types';
 import { t } from '../i18n/locale';
 
 const FALLBACK_SECONDS = 5;

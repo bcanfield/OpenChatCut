@@ -1,4 +1,4 @@
-import type { DesignStyle } from '../../composition/editor/types';
+import type { DesignStyle } from '../editor/types';
 
 const FORMAT = 'openchatcut.design-style';
 const VERSION = 1;

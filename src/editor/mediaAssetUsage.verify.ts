@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { historyReduce, projectReduce } from './reduce';
 import { makeDraft } from './store';
-import { timelineItemAssetId, usedMediaAssetIds } from '../../composition/editor/mediaAssetUsage';
+import { timelineItemAssetId, usedMediaAssetIds } from './mediaAssetUsage';
 import { verifyMulticamAssetRemoval } from './mediaAssetUsageMulticam.verify-support';
 import { sourceRevisionForTimelineItem } from './mediaSourceRevision';
-import { resolveTimelineRenderPlan } from '../../composition/editor/sequenceGraph';
-import { remainingSourceFrames } from '../../composition/editor/sourceLimit';
-import type { MediaAsset, MediaAssetRelinkPatch, ProjectDoc, Timeline, TimelineItem } from '../../composition/editor/types';
+import { resolveTimelineRenderPlan } from './sequenceGraph';
+import { remainingSourceFrames } from './sourceLimit';
+import type { MediaAsset, MediaAssetRelinkPatch, ProjectDoc, Timeline, TimelineItem } from './types';
 
 const assetA: MediaAsset = {
   id: 'asset-a', name: 'A.mp4', kind: 'video', src: '/media/shared.mp4', durationInFrames: 90, sourceRevision: 'rev-a',

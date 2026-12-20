@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
-import { appearanceAt } from '../../../composition/editor/clipFade';
+import type { TimelineItem, TimelineState } from '../../editor/types';
+import { appearanceAt } from '../../editor/clipFade';
 import * as previewTransformModule from './previewTransform';
 import {
   cyclePreviewCandidate,

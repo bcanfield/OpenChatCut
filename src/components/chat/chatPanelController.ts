@@ -7,8 +7,8 @@ import {
   type SetStateAction,
 } from 'react';
 import type { AgentContext } from '../../agent/context';
-import type { TimelineState } from '../../../composition/editor/types';
-import { trackAlias } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
+import { trackAlias } from '../../editor/types';
 import type { EditorDragPayload } from '../../editor/editorDrag';
 import { preloadAgentRuntime, type DisplayMessage } from '../../agent/agent-session';
 import type { AgentController } from '../../agent/useAgent';

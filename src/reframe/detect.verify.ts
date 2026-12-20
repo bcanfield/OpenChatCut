@@ -2,7 +2,7 @@
 // 只测无 DOM 的纯数学(不碰真实视频/网络):focalFromEnergyGrid / magnificationForAspect /
 // energyGridFromImageData / sampleFrames,并校验产出的关键帧字段落在 ReframeKeyframe 取值域。
 import assert from 'node:assert';
-import type { ReframeKeyframe } from '../../composition/editor/types';
+import type { ReframeKeyframe } from '../editor/types';
 import {
   focalFromEnergyGrid,
   magnificationForAspect,

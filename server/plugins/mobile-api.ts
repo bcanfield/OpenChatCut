@@ -7,7 +7,7 @@ import type { Plugin } from 'vite';
 import type { MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
 import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-status.ts';
-import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
+import { projectStoreReadAuthorized } from '../project-store-http-auth.ts';
 import { getStoredEntry } from './project-store.ts';
 
 export const MOBILE_API_PREFIX = '/api/mobile/v1';
@@ -72,37 +72,59 @@ export function sequenceSummary(doc: unknown): Pick<MobileProject, 'durationSec'
   };
 }
 
-export async function listMobileProjects(readEntry: ReadEntry): Promise<MobileProjectList> {
-  const index = await readEntry('projects');
-  const metas = indexMetas(index.value)
+type Summary = ReturnType<typeof sequenceSummary>;
+/** Sequence summaries keyed by project id, valid while the index's updatedAt matches,
+ *  so listing reads a project's full document only after it changes. */
+export type SummaryCache = Map<string, { updatedAt: number; summary: Summary }>;
+const summaryCache: SummaryCache = new Map();
+
+async function activeMetas(readEntry: ReadEntry): Promise<IndexMeta[]> {
+  return indexMetas((await readEntry('projects')).value)
     .filter((meta) => !meta.deletedAt)
     .sort((a, b) => b.updatedAt - a.updatedAt);
-  const projects = await Promise.all(metas.map(async (meta): Promise<MobileProject> => {
-    const [doc, thumb, review] = await Promise.all([
-      readEntry(`project:${meta.id}`).catch(() => ({ found: false })),
-      readEntry(`thumb:${meta.id}`).catch(() => ({ found: false })),
-      readEntry(reviewStatusKey(meta.id)).catch(() => ({ found: false })),
-    ]);
-    const poster = 'value' in thumb ? asThumb(thumb.value) : null;
-    return {
-      id: meta.id,
-      name: meta.name,
-      ...(meta.description ? { description: meta.description } : {}),
-      updatedAt: meta.updatedAt,
-      ...sequenceSummary('value' in doc ? doc.value : undefined),
-      thumbUrl: poster ? `${MOBILE_API_PREFIX}/projects/${meta.id}/thumb?v=${poster.key}` : null,
-      reviewStatus: normalizeReviewStatus('value' in review ? review.value : null)?.status ?? null,
-    };
-  }));
+}
+
+async function toMobileProject(readEntry: ReadEntry, meta: IndexMeta, summary: () => Promise<Summary>): Promise<MobileProject> {
+  const [thumb, review, sequence] = await Promise.all([
+    readEntry(`thumb:${meta.id}`).catch(() => ({ found: false })),
+    readEntry(reviewStatusKey(meta.id)).catch(() => ({ found: false })),
+    summary(),
+  ]);
+  const poster = 'value' in thumb ? asThumb(thumb.value) : null;
+  return {
+    id: meta.id,
+    name: meta.name,
+    ...(meta.description ? { description: meta.description } : {}),
+    updatedAt: meta.updatedAt,
+    ...sequence,
+    thumbUrl: poster ? `${MOBILE_API_PREFIX}/projects/${meta.id}/thumb?v=${poster.key}` : null,
+    reviewStatus: normalizeReviewStatus('value' in review ? review.value : null)?.status ?? null,
+  };
+}
+
+export async function listMobileProjects(readEntry: ReadEntry, cache: SummaryCache = summaryCache): Promise<MobileProjectList> {
+  const metas = await activeMetas(readEntry);
+  const live = new Set(metas.map((meta) => meta.id));
+  for (const id of cache.keys()) if (!live.has(id)) cache.delete(id);
+  const projects = await Promise.all(metas.map((meta) => toMobileProject(readEntry, meta, async () => {
+    const hit = cache.get(meta.id);
+    if (hit?.updatedAt === meta.updatedAt) return hit.summary;
+    const doc = await readEntry(`project:${meta.id}`).catch(() => ({ found: false }));
+    const summary = sequenceSummary('value' in doc ? doc.value : undefined);
+    cache.set(meta.id, { updatedAt: meta.updatedAt, summary });
+    return summary;
+  })));
   return { projects };
 }
 
 /** One project with its migrated document, or null when it is missing, deleted or unreadable. */
 export async function getMobileProject(readEntry: ReadEntry, id: string): Promise<MobileProjectDetail | null> {
-  const project = (await listMobileProjects(readEntry)).projects.find((candidate) => candidate.id === id);
-  if (!project) return null;
-  const migrated = runProjectMigrations((await readEntry(`project:${id}`)).value);
+  const meta = (await activeMetas(readEntry)).find((candidate) => candidate.id === id);
+  if (!meta) return null;
+  const raw = (await readEntry(`project:${id}`)).value;
+  const migrated = runProjectMigrations(raw);
   if (!migrated) return null;
+  const project = await toMobileProject(readEntry, meta, async () => sequenceSummary(raw));
   const doc = migrated.doc;
   const timelineId = doc.timelines.some((timeline) => timeline.id === doc.activeTimelineId)
     ? doc.activeTimelineId
@@ -110,10 +132,11 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
   return timelineId ? { project, doc, timelineId } : null;
 }
 
-/** Decodes the stored poster frame (a data URL the desktop dashboard saves) to image bytes. */
+/** Decodes the stored poster frame (a data URL the desktop dashboard saves) to image bytes.
+ *  Raster types only: an SVG served same-origin could run script. */
 export function decodeThumb(value: unknown): { type: string; bytes: Buffer } | null {
   const thumb = asThumb(value);
-  const match = thumb && /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i.exec(thumb.dataUrl);
+  const match = thumb && /^data:(image\/(?:png|jpeg|webp));base64,(.*)$/.exec(thumb.dataUrl);
   return match ? { type: match[1], bytes: Buffer.from(match[2], 'base64') } : null;
 }
 
@@ -155,6 +178,7 @@ export async function handleMobileApi(
     }
     res.statusCode = 200;
     res.setHeader('Content-Type', image.type);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     // The URL carries ?v=<thumb key>, so a new poster frame is a new URL.
     res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
     res.end(image.bytes);
@@ -168,7 +192,7 @@ export function mobileApiPlugin(readEntry: ReadEntry = getStoredEntry): Plugin {
     name: 'openchatcut-mobile-api',
     configureServer(server) {
       server.middlewares.use(MOBILE_API_PREFIX, (req, res) => {
-        if (!projectStoreReadAuthorized(req) && !projectStoreHttpAuthorized(req)) {
+        if (!projectStoreReadAuthorized(req)) {
           sendJson(res, 403, { error: 'untrusted request' });
           return;
         }

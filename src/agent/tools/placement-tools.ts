@@ -5,8 +5,8 @@ import {
   trackKind,
   type TimelineItem,
   type TimelineState,
-} from '../../../composition/editor/types';
-import { sourceFrameAt } from '../../../composition/editor/sourceLimit';
+} from '../../editor/types';
+import { sourceFrameAt } from '../../editor/sourceLimit';
 import {
   safeBoxForRange,
   projectGeometryThroughItem,

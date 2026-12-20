@@ -1,11 +1,11 @@
 export { TRANSCRIPT_TOOL_SCHEMAS, TRANSCRIPT_TOOL_NAMES } from './schemas/transcript-tools';
 import type { AgentContext } from '../context';
-import { defaultTrackId, resolveTrackId, trackAlias, type TimelineItem, type TrackId } from '../../../composition/editor/types';
+import { defaultTrackId, resolveTrackId, trackAlias, type TimelineItem, type TrackId } from '../../editor/types';
 import { transcribePath, TranscriptionError } from '../../transcript/provider';
-import { hasOperationalTranscript, isTranscriptionProviderId } from '../../../composition/transcript/types';
-import { fillerIndices } from '../../../composition/transcript/edit';
+import { hasOperationalTranscript, isTranscriptionProviderId } from '../../transcript/types';
+import { fillerIndices } from '../../transcript/edit';
 import { translateLines } from '../../captions/translate';
-import { createVariant, findVariantByLang, upsertVariant } from '../../../composition/transcript/variants';
+import { createVariant, findVariantByLang, upsertVariant } from '../../transcript/variants';
 import { buildSilenceGapCaps, parseCleanOnly, parseSilenceRule, type SilenceRule } from '../../transcript/clean';
 import type { Action } from '../../editor/reduce';
 import { execFindTranscript, findPhrase, normalize } from './transcript-find';

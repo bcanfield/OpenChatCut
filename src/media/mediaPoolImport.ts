@@ -1,6 +1,6 @@
 import type { MediaNormalizationStatus } from './upload';
 import { DIRECTORY_IMPORT_CONCURRENCY } from '../../shared/directory-scan';
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 import { isMediaImportCancelled } from './mediaImportConflict';
 
 interface MediaImportLifecycle {

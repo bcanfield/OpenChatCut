@@ -1,7 +1,7 @@
-import { hasOperationalTranscript } from '../../composition/transcript/types';
-import { scaleItemKeyframes } from '../../composition/editor/keyframes';
-import { timelineFramesToSourceFrames } from '../../composition/editor/sourceLimit';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import { hasOperationalTranscript } from '../transcript/types';
+import { scaleItemKeyframes } from './keyframes';
+import { timelineFramesToSourceFrames } from './sourceLimit';
+import type { TimelineItem, TimelineState } from './types';
 
 export type RateStretchEdge = 'left' | 'right';
 

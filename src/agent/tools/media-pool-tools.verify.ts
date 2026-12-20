@@ -1,7 +1,7 @@
 // Runnable contract check: `npx tsx src/agent/media-pool-tools.check.ts`.
 import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 import { execMediaPoolTool } from './media-pool-tools';

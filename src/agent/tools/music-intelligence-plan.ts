@@ -5,11 +5,11 @@ import {
   type MediaAsset,
   type TimelineItem,
   type TimelineState,
-} from '../../../composition/editor/types';
+} from '../../editor/types';
 import {
   sourceFramesToTimelineFrames,
   sourceWindowForTimelineRange,
-} from '../../../composition/editor/sourceLimit';
+} from '../../editor/sourceLimit';
 import type { MusicAnalysis, MusicEditPlan } from '../../audio/intelligence/types';
 import {
   loadMusicAnalysisForAsset,

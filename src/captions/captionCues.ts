@@ -1,7 +1,7 @@
-import type { TimelineItem } from '../../composition/editor/types';
-import { buildCaptionPages } from '../../composition/captions/captionPages';
-import type { CaptionsData, CaptionWordOverride } from '../../composition/captions/types';
-import { joinCaptionWords } from '../../composition/captions/types';
+import type { TimelineItem } from '../editor/types';
+import { buildCaptionPages } from './captionPages';
+import type { CaptionsData, CaptionWordOverride } from './types';
+import { joinCaptionWords } from './types';
 import { setCaptionWordOverride } from './wordOverrides';
 
 export interface CueRow {

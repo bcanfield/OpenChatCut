@@ -11,10 +11,10 @@ import {
   type TimelineItem,
   type MediaAsset,
   type TimelineState,
-} from '../../../composition/editor/types';
-import { backgroundFillStrengthOf } from '../../../composition/editor/backgroundFill';
-import type { CaptionsData } from '../../../composition/captions/types';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
+} from '../../editor/types';
+import { backgroundFillStrengthOf } from '../../editor/backgroundFill';
+import type { CaptionsData } from '../../captions/types';
+import { hasOperationalTranscript } from '../../transcript/types';
 import { resolveTimeline } from './timeline-target';
 import {
   projectLinkGroups,

@@ -1,11 +1,11 @@
-import type { TimelineItem } from '../../composition/editor/types';
+import type { TimelineItem } from '../editor/types';
 import {
   appendManualCue,
   appendManualLane,
   isManualCaptionEntry,
   newManualCaptions,
-} from '../../composition/captions/manualCaptions';
-import type { CaptionsData } from '../../composition/captions/types';
+} from './manualCaptions';
+import type { CaptionsData } from './types';
 
 export interface CaptionTimelineCue {
   text: string;

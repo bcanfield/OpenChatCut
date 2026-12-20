@@ -3,7 +3,7 @@
 import assert from 'node:assert';
 import { makeDraft, replayActions, projectReduce } from './store';
 import { historyReduce } from './reduce';
-import { activeTimeline, type ProjectDoc, type Timeline } from '../../composition/editor/types';
+import { activeTimeline, type ProjectDoc, type Timeline } from './types';
 import { buildOperation, buildProposal, isProposalStale, partitionProposalActions } from '../agent/proposal';
 import { serverRunDraftBaseChanged } from '../agent/serverRunProposalLifecycle';
 import { resolveAgentReferences, type AgentContext } from '../agent/context';

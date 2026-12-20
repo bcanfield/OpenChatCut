@@ -1,4 +1,4 @@
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../editor/types';
 
 export const video = (id: string, track: string, startFrame: number, src: string): TimelineItem => ({
   id,

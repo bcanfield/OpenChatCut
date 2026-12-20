@@ -1,6 +1,6 @@
-import type { TimelineItem, TimelineState, TrackFlags, TransitionItem } from '../../composition/editor/types';
-import { captionTrackEntries, captionsOnTrack, DEFAULT_WATERMARK, defaultTrackId, isAudioTransition, timelineTrackIds, trackEnd, trackKind } from '../../composition/editor/types';
-import { reconcileTimelineCaptionReferences } from '../../composition/captions/reconcileSources.js';
+import type { TimelineItem, TimelineState, TrackFlags, TransitionItem } from './types';
+import { captionTrackEntries, captionsOnTrack, DEFAULT_WATERMARK, defaultTrackId, isAudioTransition, timelineTrackIds, trackEnd, trackKind } from './types';
+import { reconcileTimelineCaptionReferences } from '../captions/reconcileSources.js';
 import type { Action } from './reducerActions';
 import { placeTrack, withTrackCaptions } from './reducerTimelineHelpers';
 

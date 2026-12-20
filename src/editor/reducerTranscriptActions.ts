@@ -1,7 +1,7 @@
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
-import { newTranscriptGeneration } from '../../composition/transcript/identity';
-import { fillerIndices } from '../../composition/transcript/edit';
+import type { TimelineItem, TimelineState } from './types';
+import { hasOperationalTranscript } from '../transcript/types';
+import { newTranscriptGeneration } from '../transcript/identity';
+import { fillerIndices } from '../transcript/edit';
 import type { Action } from './reducerActions';
 import { editedDuration } from './reducerTimelineHelpers';
 

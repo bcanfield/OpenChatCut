@@ -6,7 +6,7 @@
 // view_asset_frames / view_timeline_frames remain the actual vision path; this job only
 // answers whether the asset is pre-warmed and reachable by frame tools.
 
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { isMediaSrcReachable } from '../../persist/mediaBlobStore';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
 import { isTerminal, type JobReportBase } from './job-model';

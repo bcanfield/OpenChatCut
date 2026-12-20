@@ -7,11 +7,11 @@ import {
   isBackgroundFillActive,
   isBackgroundFillEligible,
   isBackgroundFillStrength,
-} from '../../composition/editor/backgroundFill';
-import { clipOpacityAt } from '../../composition/editor/clipFade';
-import { isGlBaseHidden, updateReadyGlWindows } from '../../composition/editor/glTransitionVisibilityState';
+} from './backgroundFill';
+import { clipOpacityAt } from './clipFade';
+import { isGlBaseHidden, updateReadyGlWindows } from './glTransitionVisibilityState';
 import { historyReduce, reduce, type History } from './reduce';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from './types';
 import { docFromTimeline } from '../persist/projectStore';
 
 const clip = (id: string, track: string, kind: 'video' | 'image' = 'video'): TimelineItem => ({

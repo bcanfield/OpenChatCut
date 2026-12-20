@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { activeEditorState, type ProjectDoc } from '../../composition/editor/types';
+import { activeEditorState, type ProjectDoc } from '../editor/types';
 import type { EditorCommands } from '../editor/store';
 import { keyboardPreviewNudgePlan, type PreviewNudgeDirection } from '../components/preview/previewTransform';
 import { saveVersion } from '../persist/versionStore';

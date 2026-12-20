@@ -4,8 +4,8 @@ import type {
   TimelineItem,
   ZoomEffect,
   ZoomShape,
-} from '../../../composition/editor/types';
-import { ALL_FX } from '../../../composition/gl/fx/effects';
+} from '../../editor/types';
+import { ALL_FX } from '../../gl/fx/effects';
 import { parseZoomLibraryId } from './library-catalog';
 
 export type Args = Record<string, unknown>;

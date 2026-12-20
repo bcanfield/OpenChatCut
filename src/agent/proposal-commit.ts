@@ -1,4 +1,4 @@
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import type { ProjectSaveResult } from '../persist/projectStoreCoordinators';
 
 interface ProposalDocumentCommit {

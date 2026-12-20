@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isolateVerifyHome } from '../../shared/verify-home.ts';
-import type { TimelineState } from '../../composition/editor/types';
+import type { TimelineState } from '../editor/types';
 
 function makeState(): TimelineState {
   return {

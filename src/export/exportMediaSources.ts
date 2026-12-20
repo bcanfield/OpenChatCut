@@ -9,7 +9,7 @@ import {
   MAX_EXPORT_MEDIA_SOURCES,
   type ExportMediaSourceMap,
 } from '../../shared/export-media-sources';
-import type { TimelineState } from '../../composition/editor/types';
+import type { TimelineState } from '../editor/types';
 import { exportMediaDir } from './mediaDir';
 
 const UPLOAD_PREFIX = '/media/uploads/';

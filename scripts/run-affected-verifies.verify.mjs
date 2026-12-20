@@ -60,8 +60,8 @@ const countIn = (dir, re = /\.verify\.(ts|tsx|mjs)$/) => readdirSync(dir).filter
     'shared/project-version.ts', 'no/such/dir/file.ts', 'src/agent/skills/new/SKILL.md']) {
     assert.ok(affectedSelection([file]).requiresFullGate.includes(file), `${file} cannot silently pass`);
   }
-  assert.ok(matchingVerifies(['composition/gl/fx/invert.frag']).includes('src/gl/clipFxExport.verify.mjs'),
-    'shader changes reach the render verification in src/gl');
+  assert.ok(matchingVerifies(['src/gl/fx/invert.frag']).includes('src/gl/clipFxExport.verify.mjs'),
+    'shader changes reach the render verification in the parent directory');
   assert.ok(matchingVerifies(['desktop/prepare-target.mts']).includes('desktop/desktop.verify.ts'),
     '.mts sources reach their directory suites');
 }

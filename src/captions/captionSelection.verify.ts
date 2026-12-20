@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { appendManualCue, newManualCaptions } from '../../composition/captions/manualCaptions';
-import type { TimelineState } from '../../composition/editor/types';
-import type { CaptionsData } from '../../composition/captions/types';
+import { appendManualCue, newManualCaptions } from './manualCaptions';
+import type { TimelineState } from '../editor/types';
+import type { CaptionsData } from './types';
 
 const modulePath = './captionSelection';
 const {

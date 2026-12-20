@@ -3,7 +3,7 @@
 import assert from 'node:assert';
 import { makeDraft } from '../editor/store';
 import { buildOperation, buildProposal, isProposalStale } from '../agent/proposal';
-import type { ProjectDoc, Timeline } from '../../composition/editor/types';
+import type { ProjectDoc, Timeline } from '../editor/types';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import {
   clearProposal, loadProposal, parseProposal, resetProposalStoreMemory, saveProposal,

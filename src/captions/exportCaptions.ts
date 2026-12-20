@@ -1,9 +1,9 @@
 // Caption export (submit_export format=captions, subtitleFormat srt/txt):
 // Page into cue from the current caption track (CaptionsData → resolveCaptionWords rearranged word list),
 // Spit SubRip or plain text. Pure function, no DOM/fetch, same input and same output, shared by check and UI.
-import { joinCaptionWords, type CaptionPage, type CaptionsData } from '../../composition/captions/types';
-import type { TimelineItem } from '../../composition/editor/types';
-import { buildCaptionPages } from '../../composition/captions/captionPages';
+import { joinCaptionWords, type CaptionPage, type CaptionsData } from './types';
+import type { TimelineItem } from '../editor/types';
+import { buildCaptionPages } from './captionPages';
 
 /** ms → SRT timecode `HH:MM:SS,mmm`. */
 export function srtTimestamp(ms: number): string {

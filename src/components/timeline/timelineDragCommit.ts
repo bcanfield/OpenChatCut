@@ -1,7 +1,7 @@
-import { trackKind, type TimelineState, type TrackId } from '../../../composition/editor/types';
+import { trackKind, type TimelineState, type TrackId } from '../../editor/types';
 import { groupMoveIds, moveItemsByDelta } from '../../editor/multiSelect';
 import { rateStretchItem } from '../../editor/rateStretch';
-import { trimStartTiming } from '../../../composition/editor/sourceLimit';
+import { trimStartTiming } from '../../editor/sourceLimit';
 import { reduce } from '../../editor/reduce';
 import type { EditorCommands } from '../../editor/store';
 import { showAppToast } from '../../ui/appToast';

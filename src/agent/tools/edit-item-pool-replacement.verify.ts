@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { docFromTimeline } from '../../persist/projectStore';
-import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineItem } from '../../editor/types';
 import {
   replaceTimelineItemAsset,
   validatePoolAssetReplacement,

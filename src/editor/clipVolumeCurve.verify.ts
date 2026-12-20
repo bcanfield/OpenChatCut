@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { withClipVolume } from './reducerClipActions';
-import type { TimelineItem } from '../../composition/editor/types';
+import type { TimelineItem } from './types';
 
 const item = (volume?: number[]) => ({
   id: 'a', kind: 'audio', track: 'A1', startFrame: 0, durationInFrames: 90,

@@ -23,5 +23,3 @@ export async function fetchProject(id: string, signal?: AbortSignal): Promise<Mo
   return getJson<MobileProjectDetail>(`/projects/${encodeURIComponent(id)}`, signal);
 }
 
-/** The desktop editor's URL for a project (same origin). */
-export const desktopEditorUrl = (projectId: string): string => `/#/editor/${encodeURIComponent(projectId)}`;

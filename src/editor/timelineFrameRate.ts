@@ -7,7 +7,7 @@ import {
   type MediaAssetKind,
   type ProjectDoc,
   type TimelineState,
-} from '../../composition/editor/types';
+} from './types';
 
 /**
  * Frame rates a timeline can be set to. They are the rates every export route

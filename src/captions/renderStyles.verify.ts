@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { captionBoxStyle, captionPreviewTextColor, captionTextStyle, containerStyle, effectivePreset, wordStyle } from '../../composition/captions/renderStyles';
-import { CAPTION_STYLE_BY_ID, type CaptionStyle } from '../../composition/captions/styles';
+import { captionBoxStyle, captionPreviewTextColor, captionTextStyle, containerStyle, effectivePreset, wordStyle } from './renderStyles';
+import { CAPTION_STYLE_BY_ID, type CaptionStyle } from './styles';
 import { mapCaptionStyle } from './styleMap';
 
 const preset: CaptionStyle = {

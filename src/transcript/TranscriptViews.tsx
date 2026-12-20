@@ -9,7 +9,7 @@ import {
   type IndexedWord,
   type WordGroup,
 } from './segment';
-import { msToFrame, type TranscriptWord } from '../../composition/transcript/types';
+import { msToFrame, type TranscriptWord } from './types';
 import { Icon } from '../components/icons';
 import { useT } from '../i18n/locale';
 

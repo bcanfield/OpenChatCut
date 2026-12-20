@@ -1,4 +1,4 @@
-import { sourceFrameAt } from '../../composition/editor/sourceLimit';
+import { sourceFrameAt } from '../editor/sourceLimit';
 import { createGrayTemplate, findBestMatch, rgbaToGrayscale } from './templateMatch';
 import {
   TrackingError,

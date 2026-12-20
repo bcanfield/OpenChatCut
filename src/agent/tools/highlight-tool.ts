@@ -1,8 +1,8 @@
 export { HIGHLIGHT_TOOL_SCHEMAS, HIGHLIGHT_TOOL_NAMES } from './schemas/highlight-tool';
 import type { AgentContext } from '../context';
-import { ASPECT_PRESETS, type AspectPreset, type TimelineItem } from '../../../composition/editor/types';
-import { sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
-import { hasOperationalTranscript, msToFrame, type TranscriptWord } from '../../../composition/transcript/types';
+import { ASPECT_PRESETS, type AspectPreset, type TimelineItem } from '../../editor/types';
+import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
+import { hasOperationalTranscript, msToFrame, type TranscriptWord } from '../../transcript/types';
 import { generateAgentText } from '../client';
 
 // find_highlights - smart slicing / convert long to short into slices.

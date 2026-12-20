@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
-import { keptSegments, projectRetimedWords, type EditOpts } from '../../composition/transcript/edit';
-import { msToFrame, type TranscriptWord } from '../../composition/transcript/types';
-import { wordSegmentLookup } from '../../composition/transcript/wordSegments';
+import { keptSegments, projectRetimedWords, type EditOpts } from './edit';
+import { msToFrame, type TranscriptWord } from './types';
+import { wordSegmentLookup } from './wordSegments';
 
 // Characterization oracle: the previous two linear first-match passes, including
 // touching boundaries and post-projection de-overlap, intentionally independent.

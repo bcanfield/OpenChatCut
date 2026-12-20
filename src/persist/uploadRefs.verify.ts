@@ -4,7 +4,7 @@
 // ② When the project document cannot be read, it degenerates into scanning the original bytes instead of treating it as a "zero reference".
 import assert from 'node:assert/strict';
 import { collectUploadSrcs, rawUploadSrcs } from './projectTransfer';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 
 const docOf = (items: unknown[], assets: unknown[] = []): ProjectDoc => ({
   version: 3, assets, mediaFolders: [], activeTimelineId: 'tl1',

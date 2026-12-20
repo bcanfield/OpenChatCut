@@ -5,7 +5,7 @@
 // Hydration only serves repository and agent tool visibility.
 import { validatePack } from './validate';
 import { pluginAssetId, type PluginFxItem, type PluginLutItem, type PluginPack, type PluginTransitionItem } from './types';
-import type { SerializableFxDef } from '../../composition/gl/fx/uniforms';
+import type { SerializableFxDef } from '../gl/fx/uniforms';
 import type { CustomTransitionDef } from '../gl/customTransitions';
 import { registerCustomZoom, unregisterCustomZoom } from '../editor/customZooms';
 
@@ -205,7 +205,7 @@ export async function savePack(pack: InstalledPack): Promise<void> {
 /** Remove a package (fx/lut/transition/zoom) from the runtime registry; don't touch the persistence layer. Applied content can still be rendered based on state snapshots.*/
 export async function unregisterPack(pack: InstalledPack): Promise<void> {
   const [fx, tr] = await Promise.all([
-    import('../../composition/gl/fx/effects'),
+    import('../gl/fx/effects'),
     import('../gl/customTransitions'),
   ]);
   for (const item of pack.items) {
@@ -304,7 +304,7 @@ export function transitionDefOf(pack: PluginPack, item: PluginTransitionItem): C
 export async function registerPack(pack: InstalledPack): Promise<void> {
   if (!pack.enabled) return;
   const [fx, tr] = await Promise.all([
-    import('../../composition/gl/fx/effects'),
+    import('../gl/fx/effects'),
     import('../gl/customTransitions'),
   ]);
   for (const item of pack.items) {

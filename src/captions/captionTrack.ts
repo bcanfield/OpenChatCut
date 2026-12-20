@@ -1,6 +1,6 @@
-import { captionsOnTrack, trackKind, type TimelineState, type TrackId } from '../../composition/editor/types';
-import type { CaptionsData } from '../../composition/captions/types';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
+import { captionsOnTrack, trackKind, type TimelineState, type TrackId } from '../editor/types';
+import type { CaptionsData } from './types';
+import { hasOperationalTranscript } from '../transcript/types';
 
 /** Existing captions, or a default caption source derived from the selected track. */
 export function captionsForTrack(state: TimelineState, trackId: TrackId): CaptionsData | null {

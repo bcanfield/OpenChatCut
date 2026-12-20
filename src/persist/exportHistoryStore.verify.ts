@@ -4,7 +4,7 @@
 // immutability + opacity clamp + default-fill (pure, no IDB).
 import assert from 'node:assert';
 import { reduce } from '../editor/reduce';
-import { DEFAULT_WATERMARK, type TimelineState } from '../../composition/editor/types';
+import { DEFAULT_WATERMARK, type TimelineState } from '../editor/types';
 
 // ── tiny in-memory IndexedDB shim (get/put for the kv store) ──
 const mem = new Map<string, unknown>();

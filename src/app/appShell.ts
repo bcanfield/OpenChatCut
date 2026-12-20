@@ -7,7 +7,7 @@ import { fetchCopilotModels, fetchCopilotStatus } from '../agent/copilot/client'
 import { fetchClaudeCodeModels, fetchClaudeCodeStatus } from '../agent/claude-code/client';
 import { applyAgentModelStatus, applyClaudeCodeAgentStatus, applyCodexAgentStatus, applyCopilotAgentStatus, selectAgentModel, getActiveAgentModelChoice, getAgentModelSnapshot } from '../agent/model-selection';
 import { loadAgentModelPref } from '../persist/sessionPrefs';
-import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineState } from '../editor/types';
 import {
   createProject,
   docFromTimeline,

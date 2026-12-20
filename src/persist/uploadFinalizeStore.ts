@@ -1,4 +1,4 @@
-import type { MediaAssetKind } from '../../composition/editor/types';
+import type { MediaAssetKind } from '../editor/types';
 import { isProjectStoreRecord } from '../../shared/project-store-validation';
 import { kvDel, kvGet, kvSet } from './sharedKv';
 

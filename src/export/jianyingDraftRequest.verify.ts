@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.js';
 import type { AgentContext } from '../agent/context';
 import { jianyingExportBody } from '../agent/tools/jianying-export-tool';
-import type { CaptionsData } from '../../composition/captions/types';
-import { isSequenceGraphError } from '../../composition/editor/sequenceGraph';
+import type { CaptionsData } from '../captions/types';
+import { isSequenceGraphError } from '../editor/sequenceGraph';
 import { timelinePlacements } from '../editor/sequenceFlatten';
-import type { ProjectDoc, Timeline, TimelineItem } from '../../composition/editor/types';
+import type { ProjectDoc, Timeline, TimelineItem } from '../editor/types';
 import { jianyingDraftTarget, jianyingStoreHint } from './jianyingDraftPreference';
 import { jianyingDraftPayload, type JianyingDraftClip } from './jianyingDraftRequest';
 

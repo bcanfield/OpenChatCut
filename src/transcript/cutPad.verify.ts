@@ -2,8 +2,8 @@
 // Verify the breathing opening of the deletion cut: only mute the opening cut by deletion/rearrangement, and the beginning and end of the segment itself will be muted
 // The gap controlled by the compression rules will not be borrowed; the amount borrowed shall be based on the actual silence on site. If you cannot borrow, borrow less.
 import assert from 'node:assert/strict';
-import { keptSegments } from '../../composition/transcript/edit';
-import type { TranscriptWord } from '../../composition/transcript/types';
+import { keptSegments } from './edit';
+import type { TranscriptWord } from './types';
 
 const fps = 100; // 10ms one frame, so that milliseconds can be read directly into frames
 // 100ms per word, 200ms between words mute: w0 [0,100] w1 [300,400] w2 [600,700] w3 [900,1000]

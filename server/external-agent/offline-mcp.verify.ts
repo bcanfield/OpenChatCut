@@ -8,7 +8,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { ToolListChangedNotificationSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
-import type { ProjectDoc } from '../../composition/editor/types.ts';
+import type { ProjectDoc } from '../../src/editor/types.ts';
 
 function projectDoc(width = 1920, height = 1080, fit?: 'cover' | 'contain'): ProjectDoc {
   return {

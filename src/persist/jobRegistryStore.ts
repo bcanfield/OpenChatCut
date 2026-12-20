@@ -15,7 +15,7 @@ export type {
 // so refresh/restart recovery and explicit reruns do not have to reconstruct args.
 
 import { normalizeStatus } from '../agent/progress/job-model';
-import type { MediaAsset, TimelineState } from '../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../editor/types';
 import {
   trackGenerationProgress,
   type GenerationJobReport,

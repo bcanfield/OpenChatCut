@@ -4,7 +4,7 @@
 // never invoked), so nothing hits the network.
 //   npx tsx src/agent/shader-tools.check.ts
 import assert from 'node:assert';
-import { fxUniforms } from '../../../composition/gl/fx/uniforms';
+import { fxUniforms } from '../../gl/fx/uniforms';
 import { makeDraft } from '../../editor/store';
 import { docFromTimeline } from '../../persist/projectStore';
 import { registerCustomTransition, __resetCustomTransitions } from '../../gl/customTransitions';

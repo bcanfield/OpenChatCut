@@ -1,8 +1,8 @@
 // Client-side persistent multicam sync for runAiMulticamSync / multicam_sync.
 // Prefer exact embedded/capture clocks per angle, then decode and correlate audio
 // only for followers without clock evidence. No backend.
-import type { MulticamSyncEvidence, MulticamSyncMethod, TimelineItem, TimelineState } from '../../composition/editor/types';
-import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
+import type { MulticamSyncEvidence, MulticamSyncMethod, TimelineItem, TimelineState } from '../editor/types';
+import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../editor/sourceLimit';
 import { findLag, prepareSignal, TARGET_RATE, type AlignResult } from './align';
 import { persistMulticamGroup, type SyncedAnglePlacement } from './groups';
 import { clockSyncPlacement } from './timecodeSync';

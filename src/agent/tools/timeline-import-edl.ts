@@ -9,7 +9,7 @@
 // Source timecodes are positions on each file's own clock (see
 // timeline-import-media.ts). Drop-frame comes from a ';' label or the
 // "FCM: DROP FRAME" statement that governs the events after it (CMX 3600 spec).
-import type { MediaAsset, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../../editor/types';
 import { fromFrames, rateFromNumber, rational, toFrames, toNumber, type Rational } from './timeline-import-rational';
 import {
   isTimelineAsset, resolveAsset, resolveSourceIn, sourceNoteLog, type SourceNoteLog,

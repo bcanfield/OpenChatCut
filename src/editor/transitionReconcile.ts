@@ -1,4 +1,4 @@
-import { isAudioTransition, type TimelineItem, type TransitionItem } from '../../composition/editor/types';
+import { isAudioTransition, type TimelineItem, type TransitionItem } from './types';
 
 const SEAM_TOLERANCE_FRAMES = 2;
 

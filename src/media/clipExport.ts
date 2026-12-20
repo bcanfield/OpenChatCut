@@ -1,4 +1,4 @@
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../editor/types';
 import { t } from '../i18n/locale';
 import { sanitizeFileName } from './fileName';
 

@@ -1,5 +1,5 @@
 import { makeDraft, replayActions } from '../editor/store';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import { saveAutomaticVersion } from '../persist/versionStore';
 import type { AgentContext } from './context';
 import { buildOperation, partitionProposalActions, projectDocsDiffer } from './proposal';

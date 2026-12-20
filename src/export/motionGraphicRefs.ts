@@ -1,4 +1,4 @@
-import type { TimelineItem } from '../../composition/editor/types';
+import type { TimelineItem } from '../editor/types';
 
 function stableJson(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'undefined';

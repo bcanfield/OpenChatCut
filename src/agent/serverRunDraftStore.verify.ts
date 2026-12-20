@@ -100,7 +100,7 @@ await saveServerRunDraftBase(projectId, recorder.runId, {
     mediaFolders: [],
     timelines: [{ id: 'tl-1', name: 'Timeline', order: 0, fps: 30, width: 1920, height: 1080, items: [], selectedId: null }],
     activeTimelineId: 'tl-1',
-  } as unknown as import('../../composition/editor/types').ProjectDoc,
+  } as unknown as import('../editor/types').ProjectDoc,
 });
 for (const landed of [false, true]) {
   await saveServerRunDraftTool(projectId, recorder.runId, {

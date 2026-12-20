@@ -1,4 +1,4 @@
-import type { ProjectDoc, Timeline } from '../../composition/editor/types';
+import type { ProjectDoc, Timeline } from '../editor/types';
 import { t } from '../i18n/locale';
 import { createExportFailure, ExportFailureError } from './exportFailure';
 import { collectExportMediaPlan, immutableExportSnapshot } from './exportMediaPlan';

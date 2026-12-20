@@ -9,7 +9,7 @@ import {
   validateGenericUpdate,
 } from './edit-item-generic';
 import type { OpResult } from './edit-item-shared';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 
 type Draft = { effects: string[] };
 

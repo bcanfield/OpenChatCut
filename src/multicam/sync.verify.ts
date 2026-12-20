@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { multicamOffsetFrames, multicamPlacementFrame } from './sync';
-import type { TimelineItem } from '../../composition/editor/types';
+import type { TimelineItem } from '../editor/types';
 
 const reference: TimelineItem = {
   id: 'master',

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { TrackKind } from '../../../composition/editor/types';
+import type { TrackKind } from '../../editor/types';
 import type { EditorCommands } from '../../editor/store';
 import { useT } from '../../i18n/locale';
 import { Icon, type IconName } from '../icons';

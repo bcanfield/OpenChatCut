@@ -2,7 +2,7 @@ import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import assert from 'node:assert/strict';
 import { inspectorMixedValue, planInspectorBatch } from './inspectorBatch';
 import { historyReduce, reduce } from './reduce';
-import type { ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineItem, TimelineState } from './types';
 
 const item = (id: string, track: string, scale: number, volume?: number): TimelineItem => ({
   id,

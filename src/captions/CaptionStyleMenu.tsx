@@ -3,15 +3,15 @@
 // Actions and presets/names/busy states are all here. The name is input inline, without window.prompt (Electron does not support it).
 // Exception for the error line: it is also written by the "Turn on captions" button outside the menu (there is no text script for this track), so it is passed in by Timeline.
 import { useEffect, useState } from 'react';
-import { CAPTION_STYLES } from '../../composition/captions/styles';
+import { CAPTION_STYLES } from './styles';
 import { buildTranslation } from './translate';
-import type { CaptionsData, CaptionTemplate } from '../../composition/captions/types';
+import type { CaptionsData, CaptionTemplate } from './types';
 import { deleteCaptionPreset, listCaptionPresets, saveCaptionPreset, type CaptionPreset } from './presetStore';
-import { captionsOnTrack, type TimelineState, type TrackId } from '../../composition/editor/types';
+import { captionsOnTrack, type TimelineState, type TrackId } from '../editor/types';
 import type { EditorCommands } from '../editor/store';
 import { useT } from '../i18n/locale';
 import { captionsForTrack } from './captionTrack';
-import { newManualCaptions } from '../../composition/captions/manualCaptions';
+import { newManualCaptions } from './manualCaptions';
 import { captionTemplatePatch } from './captionTemplatePatch';
 import { MenuDrillHeader } from '../components/timeline/MenuDrillHeader';
 

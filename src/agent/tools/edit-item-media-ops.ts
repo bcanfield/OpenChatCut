@@ -1,4 +1,4 @@
-import type { MediaAsset, TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from '../../editor/types';
 import { rejectUnknownFields } from './edit-item-fields';
 
 type OpResult = Record<string, unknown>;

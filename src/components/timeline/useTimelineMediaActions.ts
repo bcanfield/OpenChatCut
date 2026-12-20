@@ -1,7 +1,7 @@
 import { useRef, useState, type MutableRefObject } from 'react';
 import type { EditorCommands } from '../../editor/store';
-import { timelineItemAssetId } from '../../../composition/editor/mediaAssetUsage';
-import { trackKind, type TimelineItem, type TimelineState, type TrackId } from '../../../composition/editor/types';
+import { timelineItemAssetId } from '../../editor/mediaAssetUsage';
+import { trackKind, type TimelineItem, type TimelineState, type TrackId } from '../../editor/types';
 import { exportClipMov, bakeClipToVideo } from '../../media/clipExport';
 import { importMedia } from '../../media/upload';
 import { kindOf } from '../../media/mediaProbe';

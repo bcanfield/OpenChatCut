@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import type { CaptionsData, CaptionPacing, CaptionTemplate } from '../../composition/captions/types';
-import type { TimelineItem, TrackId } from '../../composition/editor/types';
-import type { TranscriptVariant } from '../../composition/transcript/types';
+import type { CaptionsData, CaptionPacing, CaptionTemplate } from './types';
+import type { TimelineItem, TrackId } from '../editor/types';
+import type { TranscriptVariant } from '../transcript/types';
 import { CaptionCueEditor } from './CaptionCueEditor';
-import { CAPTION_STYLES, captionStyleFor } from '../../composition/captions/styles';
+import { CAPTION_STYLES, captionStyleFor } from './styles';
 import { isTranslationStale } from './translate';
 import { theme } from '../theme';
 import { useT } from '../i18n/locale';

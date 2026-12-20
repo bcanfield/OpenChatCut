@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { changedMusicAnalysisAssets } from './useAutoMusicAnalysis';
 
 function asset(

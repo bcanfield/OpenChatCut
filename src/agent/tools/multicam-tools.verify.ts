@@ -6,7 +6,7 @@ import {
   activeTimeline,
   type ProjectDoc,
   type TimelineState,
-} from '../../../composition/editor/types.ts';
+} from '../../editor/types.ts';
 import type { EditorCommands } from '../../editor/store.ts';
 import { execMulticamTool } from './multicam-tools.ts';
 

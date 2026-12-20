@@ -1,66 +1,140 @@
-// Two boundaries, enforced in both directions, so the phone UI and the desktop
-// UI share the rendering engine but no UI code:
-//   - mobile/ imports only mobile/, composition/ (the preview/render engine),
+// The phone UI (mobile/) and the desktop UI (src/) share the rendering engine
+// but no UI code. The engine is not a directory: it is computed as the import
+// closure of the export renderer's entry (remotion/index.ts), so it stays
+// exactly where upstream keeps it and upstream merges stay conflict-free.
+//   - mobile/ imports only mobile/, files in the engine closure,
 //     shared/mobile-api.ts (the HTTP contract) and npm packages.
-//   - composition/ imports only composition/, shared/ and npm packages: never
-//     the desktop UI (src/), the phone UI (mobile/), server/ or desktop/.
-//   - Nothing outside mobile/ imports from it.
-// Runs in `npm run lint` and `npm test`. node scripts/mobile-boundary.verify.mjs
+//   - Nothing outside mobile/ imports from mobile/.
+// Scans JS/TS (static, dynamic, export-from, require, import.meta.glob) and
+// CSS @import. Runs in `npm run lint` and `npm test`.
+//   node scripts/mobile-boundary.verify.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+export const ENGINE_ENTRY = 'remotion/index.ts';
 const CONTRACT = 'shared/mobile-api.ts';
-const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
-const IMPORT = /\b(?:import|export)\s+(?:type\s+)?(?:[^'"`;]*?\sfrom\s*)?['"]([^'"]+)['"]|\b(?:import|require)\(\s*['"]([^'"]+)['"]\s*\)/g;
+const SOURCE = /\.(?:[cm]?[jt]sx?|css)$/;
+const SCRIPT_IMPORT = /\b(?:import|export)\s+(?:type\s+)?(?:[^'"`;]*?\sfrom\s*)?['"]([^'"]+)['"]|\b(?:import|require)\(\s*['"]([^'"]+)['"]\s*[,)]|\bimport\.meta\.glob\(\s*\[?\s*['"]([^'"]+)['"]/g;
+const CSS_IMPORT = /@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g;
+const EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '/index.ts', '/index.tsx'];
 
-const under = (dir) => (path) => path === dir || path.startsWith(`${dir}/`);
-const inMobile = under('mobile');
-const inComposition = under('composition');
-const inShared = under('shared');
+const inMobile = (path) => path === 'mobile' || path.startsWith('mobile/');
+
+function specifiers(file, text) {
+  const pattern = file.endsWith('.css') ? CSS_IMPORT : SCRIPT_IMPORT;
+  return [...text.matchAll(pattern)].map((match) => ({
+    specifier: (match[1] ?? match[2] ?? match[3]).replace(/\?.*$/, ''),
+    glob: match[3] !== undefined,
+  }));
+}
+
+/** The repo file a relative specifier names, or null. `.js` may name its `.ts` source. */
+function resolve(files, from, specifier) {
+  const base = normalize(join(dirname(from), specifier));
+  const hit = EXTENSIONS.map((ext) => base + ext).find((path) => files.has(path));
+  if (hit) return hit;
+  const stem = base.replace(/\.m?jsx?$/, '');
+  return stem === base ? null : ['.ts', '.tsx', '.mts'].map((ext) => stem + ext).find((path) => files.has(path)) ?? null;
+}
+
+/** Every repo file reachable by relative imports from the entry (type-only imports included). */
+export function engineClosure(files, entry = ENGINE_ENTRY) {
+  const seen = new Set();
+  const stack = [entry];
+  while (stack.length) {
+    const file = stack.pop();
+    if (seen.has(file) || !files.has(file)) continue;
+    seen.add(file);
+    for (const { specifier } of specifiers(file, files.get(file))) {
+      if (!specifier.startsWith('.')) continue;
+      const target = resolve(files, file, specifier);
+      if (target) stack.push(target);
+    }
+  }
+  return seen;
+}
 
 /** files: Map of repo-relative path → source text. Returns human-readable violations. */
-export function boundaryViolations(files) {
+export function boundaryViolations(files, entry = ENGINE_ENTRY) {
+  const engine = engineClosure(files, entry);
   const found = [];
   for (const [file, text] of files) {
-    for (const match of text.matchAll(IMPORT)) {
-      const specifier = match[1] ?? match[2];
-      const target = specifier.startsWith('.') ? normalize(join(dirname(file), specifier)) : null;
+    for (const { specifier, glob } of specifiers(file, text)) {
+      const relative = specifier.startsWith('.');
       const bareMobile = /^(?:openchatcut-mobile|mobile)(?:\/|$)/.test(specifier);
-      if (inMobile(file)) {
-        if (target === null || inMobile(target) || inComposition(target) || target === CONTRACT) continue;
-        found.push(`${file}: imports ${specifier} (mobile/ may import only mobile/, composition/ and ${CONTRACT})`);
-      } else if (inComposition(file)) {
-        if (bareMobile || (target !== null && !inComposition(target) && !inShared(target))) {
-          found.push(`${file}: imports ${specifier} (composition/ may import only composition/ and shared/)`);
+      if (!inMobile(file)) {
+        const target = relative ? normalize(join(dirname(file), specifier)) : null;
+        if (bareMobile || (target !== null && inMobile(target))) {
+          found.push(`${file}: imports ${specifier}: nothing outside mobile/ may import the phone app`);
         }
-      } else if ((target !== null && inMobile(target)) || bareMobile) {
-        found.push(`${file}: imports ${specifier} (nothing outside mobile/ may import the phone app)`);
+        continue;
       }
+      if (specifier.startsWith('/')) {
+        found.push(`${file}: imports ${specifier}: use a relative path, so the check can see where it leads`);
+        continue;
+      }
+      if (!relative) continue; // an npm package
+      const base = normalize(join(dirname(file), specifier));
+      if (glob) {
+        if (!inMobile(base)) found.push(`${file}: globs ${specifier}: mobile/ may only glob inside mobile/`);
+        continue;
+      }
+      const target = resolve(files, file, specifier);
+      if (target === null) {
+        if (!inMobile(base)) found.push(`${file}: imports ${specifier}, which resolves to no file, so it can't be checked`);
+        continue;
+      }
+      if (inMobile(target) || target === CONTRACT || engine.has(target)) continue;
+      found.push(`${file}: imports ${target}, which is not in the render engine (the import closure of ${entry}) `
+        + `and is not ${CONTRACT}; mobile/ shares no UI code with the desktop. Rebuild it in mobile/, or serve it from a server route`);
     }
   }
   return found;
 }
 
-// The rule itself, on fixtures.
-assert.deepEqual(boundaryViolations(new Map([
-  ['mobile/app/a.tsx', "import { x } from './b.ts';\nimport React from 'react';\nimport type { MobileProject } from '../../shared/mobile-api.ts';"],
-  ['mobile/app/p.tsx', "import { TimelineComposition } from '../../composition/editor/TimelineComposition.tsx';"],
-  ['composition/editor/c.ts', "import { v } from '../../shared/project-version.ts';\nimport { y } from '../gl/z';\nimport { Player } from '@remotion/player';"],
-  ['src/ok.ts', "import { y } from '../shared/mobile-api.ts';\nimport { z } from '../composition/editor/types';\nconst m = 'mobile/x';"],
-])), []);
-assert.deepEqual(boundaryViolations(new Map([
+// The rule, on fixtures: an engine of three files reached from the entry.
+const fixture = (extra) => new Map([
+  ['remotion/index.ts', "import { Root } from './Root';"],
+  ['remotion/Root.tsx', "import { TimelineComposition } from '../src/editor/TimelineComposition';"],
+  ['src/editor/TimelineComposition.tsx', "import type { ProjectDoc } from './types.js';\nimport 'remotion';"],
+  ['src/editor/types.ts', 'export type ProjectDoc = {};'],
+  ['src/components/TopBar.tsx', "import { x } from '../editor/types';"],
+  ['src/i18n/locale.ts', 'export const t = 1;'],
+  ['shared/mobile-api.ts', "import type { ProjectDoc } from '../src/editor/types.ts';"],
+  ['shared/project-version.ts', 'export const v = 1;'],
+  ['mobile/app/App.tsx', "import { a } from './api.ts';"],
+  ['mobile/app/api.ts', "import type { MobileProject } from '../../shared/mobile-api.ts';"],
+  ...extra,
+]);
+assert.deepEqual(engineClosure(fixture([])), new Set(['remotion/index.ts', 'remotion/Root.tsx', 'src/editor/TimelineComposition.tsx', 'src/editor/types.ts']));
+assert.deepEqual(boundaryViolations(fixture([
+  ['mobile/app/Preview.tsx', "import { TimelineComposition } from '../../src/editor/TimelineComposition.tsx';\nimport { Player } from '@remotion/player';"],
+  ['mobile/app/theme.css', "@import './tokens.css';"],
+  ['mobile/app/tokens.css', ':root {}'],
+  ['src/ok.ts', "import { y } from '../shared/mobile-api.ts';\nconst m = 'mobile/x';"],
+])), [], 'mobile/ may use the engine, the contract and itself');
+const mobileOut = boundaryViolations(fixture([
   ['mobile/app/a.tsx', "import { t } from '../../src/i18n/locale';"],
-  ['mobile/app/c.ts', "const m = await import('../../server/x.ts');"],
-  ['mobile/app/d.ts', "export * from '../../shared/project-version.ts';"],
-  ['composition/editor/e.ts', "import { t } from '../../src/i18n/locale';"],
-  ['composition/gl/f.ts', "import { App } from '../../mobile/app/App.tsx';"],
-  ['composition/g.ts', "import { x } from '../server/plugins/x.ts';"],
+  ['mobile/app/b.ts', "export * from '../../shared/project-version.ts';"],
+  ['mobile/app/c.ts', "const m = await import('../../src/components/TopBar.tsx');"],
+  ['mobile/app/d.ts', "const all = import.meta.glob('../../src/**/*.tsx');"],
+  ['mobile/app/e.css', "@import '../../src/index.css';"],
+  ['mobile/app/f.ts', "import { x } from '/src/editor/types.ts';"],
+  ['mobile/app/g.ts', "import { x } from '../../src/editor/missing';"],
+]));
+assert.equal(mobileOut.length, 7, mobileOut.join('\n'));
+assert.match(mobileOut[0], /src\/i18n\/locale\.ts, which is not in the render engine \(the import closure of remotion\/index\.ts\)/);
+const intoMobile = boundaryViolations(fixture([
   ['src/app/h.tsx', "import { App } from '../../mobile/app/App.tsx';"],
   ['server/i.ts', "import 'openchatcut-mobile/app/api.ts';"],
-])).length, 8);
+  ['remotion/j.ts', "const p = import('../mobile/app/api.ts');"],
+  ['src/k.css', "@import '../mobile/app/theme.css';"],
+]));
+assert.equal(intoMobile.length, 4, intoMobile.join('\n'));
+assert.ok(intoMobile.every((line) => line.includes('nothing outside mobile/ may import the phone app')));
 
 // The real tree: tracked and new, unignored files.
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -75,8 +149,9 @@ for (const path of paths) {
     // Deleted in the working tree but still in the index.
   }
 }
-assert.ok([...files.keys()].some(inMobile), 'expected to find the phone app in mobile/');
-assert.ok([...files.keys()].some(inComposition), 'expected to find the render engine in composition/');
+assert.ok(files.has(ENGINE_ENTRY), `expected the render entry ${ENGINE_ENTRY}`);
+const engine = engineClosure(files);
+assert.ok(engine.has('src/editor/TimelineComposition.tsx'), 'the engine closure must reach TimelineComposition');
 const violations = boundaryViolations(files);
-assert.deepEqual(violations, [], `mobile/ or composition/ boundary broken:\n  ${violations.join('\n  ')}`);
-console.log(`mobile-boundary.verify: ${files.size} files, no imports cross the mobile/ or composition/ boundaries`);
+assert.deepEqual(violations, [], `mobile/ boundary broken:\n  ${violations.join('\n  ')}`);
+console.log(`mobile-boundary.verify: ${files.size} files, engine closure ${engine.size} files, no imports cross the mobile/ boundary`);

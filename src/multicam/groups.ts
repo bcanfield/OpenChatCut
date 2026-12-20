@@ -1,7 +1,7 @@
 import type {
   MulticamAngle, MulticamAngleDecision, MulticamGroup, MulticamMicRole,
   MulticamSyncEvidence, MulticamSyncMethod, TimelineItem, TimelineState,
-} from '../../composition/editor/types';
+} from '../editor/types';
 
 export interface SyncedAnglePlacement {
   itemId: string;

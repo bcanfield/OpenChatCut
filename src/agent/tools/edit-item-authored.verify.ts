@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { MediaAsset, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../../editor/types';
 import {
   AUTHORED_ADD_KINDS,
   GENERIC_ADD_KINDS,

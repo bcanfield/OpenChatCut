@@ -4,10 +4,10 @@
 // word. Also covers wordTimelineFrame (word-click seek projection).
 // npx tsx src/captions/wordAlignment.verify.ts
 import assert from 'node:assert/strict';
-import type { TimelineItem } from '../../composition/editor/types';
-import type { TranscriptWord } from '../../composition/transcript/types';
-import { keptWordIndices, retimeWords, wordTimelineFrame } from '../../composition/transcript/edit';
-import { resolveCaptionWordIndices, resolveCaptionWordRefs, resolveCaptionWords } from '../../composition/captions/resolve';
+import type { TimelineItem } from '../editor/types';
+import type { TranscriptWord } from '../transcript/types';
+import { keptWordIndices, retimeWords, wordTimelineFrame } from '../transcript/edit';
+import { resolveCaptionWordIndices, resolveCaptionWordRefs, resolveCaptionWords } from './resolve';
 
 const fps = 30;
 // 4 words, 1s each, back to back: A[0-1s] B[1-2s] C[2-3s] D[3-4s]

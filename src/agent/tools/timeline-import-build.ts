@@ -1,7 +1,7 @@
 // Builds a parsed interchange timeline in an editor draft: one track per planned
 // lane, every clip at its exact frames, then a check that nothing moved.
 import type { DraftEngine } from '../../editor/store';
-import type { ProjectDoc, TimelineItem, TrackId } from '../../../composition/editor/types';
+import type { ProjectDoc, TimelineItem, TrackId } from '../../editor/types';
 import { planTracks, type PlannedTrack } from './timeline-import-layout';
 import { describeSource, type ImportReport, type ParsedClip, type ParsedTimeline } from './timeline-import-types';
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { historyReduce } from '../../editor/reduce';
 import { buildCommands } from '../../editor/storeCommandBuilder';
 import { makeDraft } from '../../editor/store';
-import type { ProjectDoc, TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { ProjectDoc, TimelineItem, TimelineState } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../../agent/context';
 import { execCoreDataTool } from '../../agent/tools/core-data-tools';

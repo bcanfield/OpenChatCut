@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { canRateStretchItem, rateStretchItem } from './rateStretch';
-import type { TimelineState } from '../../composition/editor/types';
+import type { TimelineState } from './types';
 
 const state: TimelineState = {
   fps: 30,

@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
-import { isSequenceGraphError } from '../../composition/editor/sequenceGraph.ts';
+import { isSequenceGraphError } from '../../src/editor/sequenceGraph.ts';
 import {
   type ExportFailure,
 } from '../../src/export/exportFailure.ts';

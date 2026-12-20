@@ -1,5 +1,5 @@
 import type { AgentContext } from '../context';
-import { activeTimeline, type Timeline } from '../../../composition/editor/types';
+import { activeTimeline, type Timeline } from '../../editor/types';
 
 /** Resolve an optional timeline id/prefix without changing the active timeline.
  * The active timeline uses the live editor state so pending edits are included;

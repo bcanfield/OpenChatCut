@@ -4,7 +4,7 @@ import {
   validateTimelineItemSourceResult,
   type TimelineItemSourceStale,
 } from '../../editor/mediaSourceRevision';
-import type { MediaAsset, TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from '../../editor/types';
 
 export type IsolateVoiceSource = (
   src: string,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { MediaAsset, Timeline, TimelineItem } from '../../../composition/editor/types';
+import type { MediaAsset, Timeline, TimelineItem } from '../../editor/types';
 import type { Tpl } from '../../types';
 import { timelineToFcpxml } from '../../export/fcpxml';
 import {

@@ -3,7 +3,7 @@
 // the next save makes the discard permanent.
 // npx tsx src/persist/multicamPreservation.verify.ts
 import assert from 'node:assert/strict';
-import type { Timeline, TimelineItem } from '../../composition/editor/types';
+import type { Timeline, TimelineItem } from '../editor/types';
 import { normalizeTimelineGroups } from './migrations/normalize';
 
 const item = (id: string): TimelineItem => ({

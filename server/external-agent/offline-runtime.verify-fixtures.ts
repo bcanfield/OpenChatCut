@@ -4,7 +4,7 @@ import {
   revisionOf,
   type ExternalDraftCheckpoint,
 } from '../../src/agent/external-edit-session.ts';
-import type { ProjectDoc } from '../../composition/editor/types.ts';
+import type { ProjectDoc } from '../../src/editor/types.ts';
 import type { OfflineEditPersistence } from './offline-runtime.ts';
 import type {
   OfflineCheckpointSaveInput,

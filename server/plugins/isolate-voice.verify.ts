@@ -3,7 +3,7 @@ import {
   VOICE_ISOLATION_ENGINE_VERSION,
   voiceIsolationArtifactName,
 } from './isolate-voice.ts';
-import { voiceIsolationMix } from '../../composition/audio/voiceMix.ts';
+import { voiceIsolationMix } from '../../src/audio/voiceMix.ts';
 
 const source = 'interview.master.mp4';
 const revision = 'source-v1-a1b2c3d4';

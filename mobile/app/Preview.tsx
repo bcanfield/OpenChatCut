@@ -1,10 +1,10 @@
-// The phone preview: @remotion/player mounting composition/'s TimelineComposition
+// The phone preview: @remotion/player mounting the engine's TimelineComposition
 // with the same props the export renderer gets (remotion/Root.tsx), so a frame
 // here is the frame the export renders. Master media only: no preview proxies yet.
 import { Player } from '@remotion/player';
 import { useMemo } from 'react';
-import { TimelineComposition } from '../../composition/editor/TimelineComposition.tsx';
-import { resolveTimelineRenderPlan } from '../../composition/editor/sequenceGraph.ts';
+import { TimelineComposition } from '../../src/editor/TimelineComposition.tsx';
+import { resolveTimelineRenderPlan } from '../../src/editor/sequenceGraph.ts';
 import type { MobileProjectDetail } from './api.ts';
 
 export function Preview({ detail }: { detail: MobileProjectDetail }) {

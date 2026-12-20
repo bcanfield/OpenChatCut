@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
 import { makeDraft } from '../editor/store.ts';
-import type { ProjectDoc } from '../../composition/editor/types.ts';
+import type { ProjectDoc } from '../editor/types.ts';
 import { ToolActivation } from './tool-activation.ts';
 import { TOOL_SCHEMAS } from './tools.ts';
 import { ServerRunToolExecutor } from './serverRunToolExecutor.ts';

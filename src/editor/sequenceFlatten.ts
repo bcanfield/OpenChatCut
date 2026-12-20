@@ -5,9 +5,9 @@
 // child from srcInFrame onward at playbackRate (sourceFrameAt), and only for the
 // item's own window. Its freeze on the child's last frame when the item outlasts
 // the child has no leaf to map, so a flattened timeline leaves a gap there.
-import type { ProjectDoc, Timeline, TrackId } from '../../composition/editor/types.js';
-import { isSequenceItem, resolveTimelineRenderPlan, type SequenceGraphLimits } from '../../composition/editor/sequenceGraph.js';
-import { sourceWindowForTimelineRange, timelineFramesToSourceFrames } from '../../composition/editor/sourceLimit.js';
+import type { ProjectDoc, Timeline, TrackId } from './types.js';
+import { isSequenceItem, resolveTimelineRenderPlan, type SequenceGraphLimits } from './sequenceGraph.js';
+import { sourceWindowForTimelineRange, timelineFramesToSourceFrames } from './sourceLimit.js';
 
 /** One timeline instance and where its frames land on the root timeline. */
 export interface TimelinePlacement {

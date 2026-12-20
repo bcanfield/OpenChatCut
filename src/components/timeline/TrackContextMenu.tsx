@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { TrackDeletePlan } from './trackDelete';
-import type { TrackKind } from '../../../composition/editor/types';
+import type { TrackKind } from '../../editor/types';
 import { Icon, type IconName } from '../icons';
 import { useT } from '../../i18n/locale';
 

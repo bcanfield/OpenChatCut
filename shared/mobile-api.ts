@@ -1,6 +1,6 @@
 // The HTTP contract between the server and the phone UI in mobile/. Types only.
 // Change a shape here and both sides fail to typecheck until they agree.
-import type { ProjectDoc } from '../composition/editor/types.ts';
+import type { ProjectDoc } from '../src/editor/types.ts';
 import type { ReviewStatus } from './review-status.ts';
 
 export type { ReviewStatus };
@@ -28,7 +28,7 @@ export interface MobileProject {
 }
 
 /** GET /api/mobile/v1/projects/:id → the project's document, migrated to the current
- *  version, ready for composition/'s TimelineComposition (the same engine the desktop
+ *  version, ready for TimelineComposition (the same engine the desktop
  *  preview and the export render). */
 export interface MobileProjectDetail {
   project: MobileProject;

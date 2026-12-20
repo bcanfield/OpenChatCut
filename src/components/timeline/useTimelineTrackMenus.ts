@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { EditorCommands } from '../../editor/store';
-import { captionsOnTrack, trackKind, type TimelineState, type TrackId } from '../../../composition/editor/types';
+import { captionsOnTrack, trackKind, type TimelineState, type TrackId } from '../../editor/types';
 import type { CaptionCueMove } from '../../captions/useCaptionCueGestures';
 import {
   appendManualCueToFirstLane,
@@ -10,7 +10,7 @@ import {
   promoteCaptionEntries,
   removeManualCue,
   updateManualCue,
-} from '../../../composition/captions/manualCaptions';
+} from '../../captions/manualCaptions';
 import { t as translate } from '../../i18n/locale';
 
 interface TrackMenuLocation {

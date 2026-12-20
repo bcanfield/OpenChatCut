@@ -3,7 +3,7 @@
 import { migrateProjectDoc } from './projectStore';
 import { kvGet as idbGet, kvSet as idbSet } from './sharedKv';
 import { partitionRecords, withPreservedRecords } from './recordPartition';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 
 const versionsKey = (projectId: string) => `versions:${projectId}`;
 export const MAX_AUTOMATIC_VERSIONS = 30;

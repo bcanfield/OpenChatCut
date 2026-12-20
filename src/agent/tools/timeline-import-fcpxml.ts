@@ -1,7 +1,7 @@
 // FCPXML → timeline clips. The walker places every media reference in sequence
 // time; this module resolves each one against the media pool, measures its
 // in-point from the file's own start, and converts to timeline frames.
-import type { MediaAsset, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../../editor/types';
 import {
   ONE, ZERO, add, cmp, div, floorToInt, fromFrames, mul, parseTime, rateFromNumber, sub, toFrames, toNumber,
   type Rational,

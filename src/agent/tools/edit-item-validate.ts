@@ -5,9 +5,9 @@ import type {
   TimelineItem,
   TransitionItem,
   TransitionType,
-} from '../../../composition/editor/types';
-import { defaultTrackId, isAudioTransition, resolveTrackId } from '../../../composition/editor/types';
-import { ALL_FX } from '../../../composition/gl/fx/effects';
+} from '../../editor/types';
+import { defaultTrackId, isAudioTransition, resolveTrackId } from '../../editor/types';
+import { ALL_FX } from '../../gl/fx/effects';
 import { SOUND_EFFECTS, soundEffectSrc } from '../../audio/soundLibrary';
 import { getCustomTransition, customTransitionUniforms } from '../../gl/customTransitions';
 import { getCustomZoom, zoomFromCustomDef } from '../../editor/customZooms';

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { ExternalProposalController } from '../../agent/useExternalAgentBridge';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 import { useT } from '../../i18n/locale';
 import { theme } from '../../theme';
 import { ProposalCard } from './ProposalCard';

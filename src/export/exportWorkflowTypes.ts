@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { CaptionsData } from '../../composition/captions/types';
-import type { ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { CaptionsData } from '../captions/types';
+import type { ProjectDoc, TimelineItem, TimelineState } from '../editor/types';
 import type { ExportQaReport } from './quality';
 import type { ExportResolution } from './mediaSettings';
 import type { ExportFailure } from './exportFailure';

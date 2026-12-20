@@ -11,7 +11,7 @@
 import { getStoredEntry } from '../server/plugins/project-store.ts';
 import { createExternalProject, listExternalProjects } from '../server/external-agent/projects.ts';
 import { runProjectMigrations } from '../src/persist/migrations/index.ts';
-import type { ProjectDoc } from '../composition/editor/types.ts';
+import type { ProjectDoc } from '../src/editor/types.ts';
 import { CliError } from './errors.ts';
 
 export interface ProjectHandle {

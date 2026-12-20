@@ -1,6 +1,6 @@
 export { TRACK_TOOL_SCHEMAS, TRACK_TOOL_NAMES } from './schemas/track-tools';
 import type { AgentContext } from '../context';
-import { captionsOnTrack, resolveTrackId, timelineTrackIds, trackAlias, trackKind, type TimelineState, type TrackId, type TrackKind, type TrackRole, type TrackUpdate } from '../../../composition/editor/types';
+import { captionsOnTrack, resolveTrackId, timelineTrackIds, trackAlias, trackKind, type TimelineState, type TrackId, type TrackKind, type TrackRole, type TrackUpdate } from '../../editor/types';
 
 type Args = Record<string, unknown>;
 

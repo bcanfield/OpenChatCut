@@ -1,5 +1,5 @@
 import { type FocusEvent, useState } from 'react';
-import type { TimelineItem } from '../../../composition/editor/types';
+import type { TimelineItem } from '../../editor/types';
 import { useT } from '../../i18n/locale';
 import { theme, themeAlpha } from '../../theme';
 import { Icon } from '../icons';

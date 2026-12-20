@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { EditorCommands } from '../../editor/store';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 import type { Drag } from './timelineUtil';
 import { commitTimelineDragGesture } from './useTimelinePointer';
 

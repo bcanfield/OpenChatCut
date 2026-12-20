@@ -1,4 +1,4 @@
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { safeSourceFilename } from '../../media/sourceFilename';
 import { externalUploadMediaType } from '../../media/uploadMediaType';
 import type { AgentContext } from '../context';

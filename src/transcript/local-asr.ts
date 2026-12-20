@@ -2,7 +2,7 @@
 // Reuses the shared audio-extract pipeline (/api/extract-audio → 16 kHz mono);
 // the worker picks backend + model tier per device profile (WebGPU on
 // Metal/D3D12/Vulkan, wasm fallback). No uploads, no API key, offline-capable.
-import type { TranscriptResult } from '../../composition/transcript/types';
+import type { TranscriptResult } from './types';
 import type { AsrConfig, AsrResult, AsrDevice, LocalAsrWorkerResponse } from './local-asr-types';
 import { chooseAsrConfig, detectDeviceProfile, markAsrWebgpuBroken } from './deviceProfile';
 import {

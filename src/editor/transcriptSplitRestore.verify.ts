@@ -5,9 +5,9 @@
 // npx tsx src/editor/transcriptSplitRestore.verify.ts
 import assert from 'node:assert/strict';
 import { reduce } from './reduce';
-import { keptSegments } from '../../composition/transcript/edit';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
-import type { TranscriptWord } from '../../composition/transcript/types';
+import { keptSegments } from '../transcript/edit';
+import type { TimelineItem, TimelineState } from './types';
+import type { TranscriptWord } from '../transcript/types';
 
 const fps = 30;
 // 10 words, one per second, 900 ms long: wN starts at source frame N*30.

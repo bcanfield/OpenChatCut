@@ -1,7 +1,7 @@
 // Client-side ASR coordinator. Live status remains in memory for
 // track_progress; durable checkpoints retain provider identity and source
 // revision. AssemblyAI additionally resumes upload and provider job ids.
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 import {
   sourceRevisionOf,
   type MediaSourceDescriptor,
@@ -10,7 +10,7 @@ import {
   hasOperationalTranscript,
   type TranscriptWord,
   type TranscriptionProviderId,
-} from '../../composition/transcript/types';
+} from './types';
 import {
   preferredTranscriptionDiarization,
   preferredTranscriptionLanguage,

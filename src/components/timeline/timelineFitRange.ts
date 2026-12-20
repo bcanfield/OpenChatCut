@@ -1,4 +1,4 @@
-import { captionTrackEntries, type TimelineState } from '../../../composition/editor/types';
+import { captionTrackEntries, type TimelineState } from '../../editor/types';
 import { captionPages } from '../../captions/exportCaptions';
 
 /** Full horizontal content range for fit-to-view, including caption-only cues. */

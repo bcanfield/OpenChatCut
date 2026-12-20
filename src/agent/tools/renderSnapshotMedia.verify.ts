@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { ProjectDoc, Timeline } from '../../../composition/editor/types';
+import type { ProjectDoc, Timeline } from '../../editor/types';
 import { collectExportMediaPlan } from '../../export/exportMediaPlan';
 import { prepareBrowserRenderSnapshots } from './renderSnapshotMedia';
 

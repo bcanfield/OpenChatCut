@@ -7,7 +7,7 @@
 // 模板库经 templateStore 的 IndexedDB helper 持久化,故安装内存 IndexedDB shim
 // (同 src/persist/version-store.check.ts),在任何触及 store 的模块被 import 之前安装。
 import assert from 'node:assert';
-import type { MediaAsset, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../../editor/types';
 import type { AgentContext } from '../context';
 
 // ── tiny in-memory IndexedDB shim (enough for the kv store's get/put/delete) ──

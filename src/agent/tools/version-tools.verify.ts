@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { makeDraft } from '../../editor/store';
-import type { ProjectDoc, TimelineItem } from '../../../composition/editor/types';
+import type { ProjectDoc, TimelineItem } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import { listVersions, saveVersion } from '../../persist/versionStore';
 import type { AgentContext } from '../context';

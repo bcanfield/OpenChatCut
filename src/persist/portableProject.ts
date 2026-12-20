@@ -1,4 +1,4 @@
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 
 function visitObjects(value: unknown, visit: (record: Record<string, unknown>) => boolean): boolean {
   if (!value || typeof value !== 'object') return false;

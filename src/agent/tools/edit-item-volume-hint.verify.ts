@@ -7,7 +7,7 @@ import {
   stripEffectLocators,
 } from './edit-item-fields';
 import { GENERIC_ITEM_KINDS, validateGenericUpdate } from './edit-item-generic';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 
 const state = {
   items: [

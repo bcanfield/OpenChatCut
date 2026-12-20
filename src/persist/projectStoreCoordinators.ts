@@ -1,4 +1,4 @@
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 
 export interface ProjectMeta {
   id: string;

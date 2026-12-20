@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { EditorCommands } from '../editor/store';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../editor/types';
 import { Icon } from '../components/icons';
 import { useT } from '../i18n/locale';
 import { useEscapeKey } from '../hooks/useEscapeKey';

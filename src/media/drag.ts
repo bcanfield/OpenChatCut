@@ -1,6 +1,6 @@
 import type { DragEvent } from 'react';
-import type { MediaAsset, TrackKind } from '../../composition/editor/types';
-import { isTimelineMediaAssetKind } from '../../composition/editor/mediaTypes';
+import type { MediaAsset, TrackKind } from '../editor/types';
+import { isTimelineMediaAssetKind } from '../editor/mediaTypes';
 import { setEditorDrag } from '../editor/editorDrag';
 
 const MEDIA_DRAG_MIME = 'application/x-openchatcut-media-asset';

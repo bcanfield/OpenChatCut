@@ -22,10 +22,10 @@ import type {
   TransitionType,
   Watermark,
   ZoomEffect,
-} from '../../composition/editor/types';
-import type { CaptionsData } from '../../composition/captions/types';
-import type { SerializableFxDef } from '../../composition/gl/fx/uniforms';
-import type { TranscriptWord, TranscriptVariant } from '../../composition/transcript/types';
+} from './types';
+import type { CaptionsData } from '../captions/types';
+import type { SerializableFxDef } from '../gl/fx/uniforms';
+import type { TranscriptWord, TranscriptVariant } from '../transcript/types';
 
 // ── command actions (these map 1:1 to the future agent tools) ─────────────
 export type Action =

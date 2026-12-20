@@ -3,7 +3,7 @@
 // Deliberately only reuse split (which handles word segmentation, key frame segmentation, and fade-in and fade-out semantics) and remove,
 // No new reducer action; single batch = one step undo.
 import type { Action } from './reduce';
-import type { TimelineItem } from '../../composition/editor/types';
+import type { TimelineItem } from './types';
 
 type Span = Pick<TimelineItem, 'id' | 'startFrame' | 'durationInFrames'>;
 

@@ -1,7 +1,7 @@
 import type { AgentContext } from '../context';
 import type { AgentToolSchema } from '../tool-schema';
-import type { TimelineState } from '../../../composition/editor/types';
-import type { CaptionAnchor, CaptionLayoutPolicy } from '../../../composition/captions/types';
+import type { TimelineState } from '../../editor/types';
+import type { CaptionAnchor, CaptionLayoutPolicy } from '../../captions/types';
 import {
   analyzeAssetGeometry,
   type VisualGeometryAsset,
@@ -19,7 +19,7 @@ import {
   type CaptionGeometryTarget,
   type CaptionSet,
 } from '../../geometry/caption-qa';
-import type { CaptionPlacementSource } from '../../../composition/captions/lanes';
+import type { CaptionPlacementSource } from '../../captions/lanes';
 
 type Args = Record<string, unknown>;
 

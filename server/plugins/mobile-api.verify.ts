@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
-import { decodeThumb, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry } from './mobile-api.ts';
+import { decodeThumb, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type SummaryCache } from './mobile-api.ts';
 
 const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -28,7 +28,11 @@ const entries: Record<string, unknown> = {
   'review-status:new': { status: 'approved', updatedAt: 5 },
   'review-status:old': { status: 'lgtm', updatedAt: 5 },
 };
-const readEntry: ReadEntry = async (key) => (key in entries ? { found: true, value: entries[key] } : { found: false });
+const reads: string[] = [];
+const readEntry: ReadEntry = async (key) => {
+  reads.push(key);
+  return key in entries ? { found: true, value: entries[key] } : { found: false };
+};
 
 // The list: newest first, deleted and malformed index rows dropped, summary from the ACTIVE sequence.
 const { projects } = await listMobileProjects(readEntry);
@@ -76,6 +80,23 @@ const decoded = decodeThumb(entries['thumb:new']);
 assert.equal(decoded?.type, 'image/png');
 assert.equal(decoded?.bytes.subarray(1, 4).toString('latin1'), 'PNG');
 assert.equal(decodeThumb({ key: 1, dataUrl: 'data:text/html;base64,PGI+' }), null);
+assert.equal(decodeThumb({ key: 1, dataUrl: 'data:image/svg+xml;base64,PHN2Zz4=' }), null, 'no SVG posters');
+
+// Listing reads a document only when its project changed since the last list.
+const cache: SummaryCache = new Map();
+await listMobileProjects(readEntry, cache);
+reads.length = 0;
+await listMobileProjects(readEntry, cache);
+assert.ok(!reads.some((key) => key.startsWith('project:')), 'unchanged projects are not re-read');
+(entries.projects as Array<{ id: string; updatedAt: number }>).find((p) => p.id === 'new')!.updatedAt = 201;
+reads.length = 0;
+assert.equal((await listMobileProjects(readEntry, cache)).projects[0]?.updatedAt, 201);
+assert.deepEqual(reads.filter((key) => key.startsWith('project:')), ['project:new'], 'a changed project is re-read');
+
+// Opening one project reads that project, not every project.
+reads.length = 0;
+await getMobileProject(readEntry, 'doc');
+assert.deepEqual(reads.filter((key) => key.startsWith('project:')), ['project:doc']);
 
 // The HTTP handler, with a minimal response double.
 async function request(method: string, url: string) {
@@ -100,6 +121,7 @@ assert.equal((await request('GET', '/projects/nope')).statusCode, 404);
 const thumb = await request('GET', '/projects/new/thumb?v=77');
 assert.equal(thumb.statusCode, 200);
 assert.equal(thumb.headers['content-type'], 'image/png');
+assert.equal(thumb.headers['x-content-type-options'], 'nosniff');
 assert.ok(Buffer.isBuffer(thumb.body));
 
 assert.equal((await request('GET', '/projects/old/thumb')).statusCode, 404);

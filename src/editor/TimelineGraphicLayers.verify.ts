@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { TextLayer } from '../../composition/editor/TimelineGraphicLayers';
+import { TextLayer } from './TimelineGraphicLayers';
 import { TextControl } from '../components/inspector/InspectorMediaControls';
 import { textBackdropBorder, textBackdropColor, textBackdropRgba } from '../components/inspector/textBackdrop';
-import { captionTypographyStyle } from '../../composition/captions/renderStyles';
-import { captionStyleFor } from '../../composition/captions/styles';
-import type { TimelineItem } from '../../composition/editor/types';
+import { captionTypographyStyle } from '../captions/renderStyles';
+import { captionStyleFor } from '../captions/styles';
+import type { TimelineItem } from './types';
 
 const title: TimelineItem = {
   id: 'title', kind: 'text', name: 'Title', track: 'V2',

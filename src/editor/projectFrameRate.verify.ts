@@ -11,7 +11,7 @@ import { durationLabel } from '../media/mediaPoolFormat';
 import { docFromTimeline } from '../persist/projectStore';
 import { projectReduce } from './reduce';
 import { makeDraft, replayActions } from './store';
-import { activeTimeline, type MediaAsset, type ProjectDoc } from '../../composition/editor/types';
+import { activeTimeline, type MediaAsset, type ProjectDoc } from './types';
 
 const clip: MediaAsset = {
   id: 'clip', name: 'clip.mp4', kind: 'video', src: '/media/uploads/clip.mp4',

@@ -1,21 +1,21 @@
 import { clampItemsMoveDelta, moveItemsByDelta } from '../editor/multiSelect';
-import { moveLockedItemIds } from '../../composition/editor/linkGroups';
+import { moveLockedItemIds } from '../editor/linkGroups';
 import {
   captionsOnTrack,
   defaultTrackId,
   type TimelineState,
   type TrackId,
-} from '../../composition/editor/types';
-import type { CaptionsData, CaptionSourceEntry } from '../../composition/captions/types';
-import { isManualCaptionEntry } from '../../composition/captions/manualCaptions';
+} from '../editor/types';
+import type { CaptionsData, CaptionSourceEntry } from './types';
+import { isManualCaptionEntry } from './manualCaptions';
 import {
   captionSelectionKey,
   resolveOrderedCaptionSelections,
   type CaptionSelectionRef,
 } from './captionSelection';
-import { resolveCaptionWordIndices, resolveEntryWords } from '../../composition/captions/resolve';
+import { resolveCaptionWordIndices, resolveEntryWords } from './resolve';
 import { captionWordOverride, setCaptionWordOverride } from './wordOverrides';
-import { orderedCaptionSourceEntries } from '../../composition/captions/sourceOrder';
+import { orderedCaptionSourceEntries } from './sourceOrder';
 
 interface ManualCueLocation {
   trackId: TrackId;

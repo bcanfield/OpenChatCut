@@ -1,5 +1,5 @@
-import type { CaptionStyleOverride } from '../../composition/captions/styles';
-import type { CaptionsData, CaptionTemplate } from '../../composition/captions/types';
+import type { CaptionStyleOverride } from './styles';
+import type { CaptionsData, CaptionTemplate } from './types';
 
 /**
  * Applying a template replaces the current appearance while preserving cue

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { registerCustomTransition, getCustomTransition, customTransitionUniforms, __resetCustomTransitions } from './customTransitions';
 import { reduce } from '../editor/reduce';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../editor/types';
 
 // ── registry: register → get → default uniforms → reset ──────────────────────
 __resetCustomTransitions();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { makeDraft } from '../../editor/store';
-import type { MediaAsset, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../../editor/types';
 import { timelineToFcpxml } from '../../export/fcpxml';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';

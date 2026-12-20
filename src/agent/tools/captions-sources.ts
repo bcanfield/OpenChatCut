@@ -1,12 +1,12 @@
 import type { AgentContext } from '../context';
-import type { CaptionsData, CaptionSourceEntry } from '../../../composition/captions/types';
-import { resolveCaptionWords } from '../../../composition/captions/resolve';
+import type { CaptionsData, CaptionSourceEntry } from '../../captions/types';
+import { resolveCaptionWords } from '../../captions/resolve';
 import { ensureEntries, matchEntries } from './captions-lanes';
 import { buildTranslation } from '../../captions/translate';
-import { findVariantByLang } from '../../../composition/transcript/variants';
-import { resolveTrackId, trackAlias, type TimelineItem, type TimelineState } from '../../../composition/editor/types';
-import { moveCaptionSourceEntry, normalizeCaptionSourceEntries, orderedCaptionSourceEntries } from '../../../composition/captions/sourceOrder';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
+import { findVariantByLang } from '../../transcript/variants';
+import { resolveTrackId, trackAlias, type TimelineItem, type TimelineState } from '../../editor/types';
+import { moveCaptionSourceEntry, normalizeCaptionSourceEntries, orderedCaptionSourceEntries } from '../../captions/sourceOrder';
+import { hasOperationalTranscript } from '../../transcript/types';
 
 // edit_captions multi-source + language cluster (actions: source_list /
 // source_set / source_add / source_remove / language_mode / bilingual). The

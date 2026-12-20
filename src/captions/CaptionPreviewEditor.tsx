@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { PlayerRef } from '@remotion/player';
-import type { TimelineState, TrackId } from '../../composition/editor/types';
-import type { CaptionsData } from '../../composition/captions/types';
+import type { TimelineState, TrackId } from '../editor/types';
+import type { CaptionsData } from './types';
 import { captionSelectionKey, captionSelectionRef, type CaptionSelectionRef } from './captionSelection';
-import { CAPTION_STYLES } from '../../composition/captions/styles';
-import { captionPreviewTextColor, captionPreviewTextColorPatch, captionTextStyle, containerStyle } from '../../composition/captions/renderStyles';
+import { CAPTION_STYLES } from './styles';
+import { captionPreviewTextColor, captionPreviewTextColorPatch, captionTextStyle, containerStyle } from './renderStyles';
 import { buildCues, fmtCueMs } from './captionCues';
 import {
   captionPreviewLayoutPatch,

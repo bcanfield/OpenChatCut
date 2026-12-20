@@ -1,5 +1,5 @@
 // TH dictionary (field fragmentation, key = Chinese original text). Data files are exempt from the upper limit of row count.
-// Source: composition/editor/types.ts UI label of top-level constant.
+// Source: src/editor/types.ts UI label of top-level constant.
 export default {
   // ZOOM_SHAPE_LABELS
   '冲击': 'พันช์',

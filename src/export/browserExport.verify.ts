@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { clearExportHistory, listExportHistory } from '../persist/exportHistoryStore';
 import { docFromTimeline } from '../persist/projectStore';
-import type { TimelineState } from '../../composition/editor/types';
+import type { TimelineState } from '../editor/types';
 
 import {
   browserScaledExportDimensions,

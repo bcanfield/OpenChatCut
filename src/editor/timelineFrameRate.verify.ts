@@ -12,7 +12,7 @@ import {
   TIMELINE_FPS_OPTIONS,
   withProjectFrameRate,
 } from './timelineFrameRate';
-import type { MediaAsset, ProjectDoc, Timeline, TimelineItem } from '../../composition/editor/types';
+import type { MediaAsset, ProjectDoc, Timeline, TimelineItem } from './types';
 
 const timeline = (id: string, patch: Partial<Timeline> = {}): Timeline => ({
   id,

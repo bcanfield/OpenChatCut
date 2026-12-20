@@ -1,7 +1,7 @@
-import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, activeTranslation, paginate } from '../../composition/captions/types';
-import { resolveCaptionWords, resolveCaptionWordIndices, resolveCaptionWordRefs, applyWordOverrides } from '../../composition/captions/resolve';
-import { effectivePreset } from '../../composition/captions/renderStyles';
-import { captionsOnTrack, defaultTrackId, resolveTrackId, type TimelineState } from '../../composition/editor/types';
+import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, activeTranslation, paginate } from '../captions/types';
+import { resolveCaptionWords, resolveCaptionWordIndices, resolveCaptionWordRefs, applyWordOverrides } from '../captions/resolve';
+import { effectivePreset } from '../captions/renderStyles';
+import { captionsOnTrack, defaultTrackId, resolveTrackId, type TimelineState } from '../editor/types';
 
 export interface SubmitSubtitleExportArgs {
   subtitleFormat?: 'srt' | 'txt';

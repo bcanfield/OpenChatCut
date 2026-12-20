@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { AgentContext } from '../context.ts';
 import { historyReduce, type AtomicAction, type History } from '../../editor/reduce.ts';
 import type { EditorCommands } from '../../editor/store.ts';
-import { activeEditorState, activeTimeline, type ProjectDoc } from '../../../composition/editor/types.ts';
+import { activeEditorState, activeTimeline, type ProjectDoc } from '../../editor/types.ts';
 import { buildSilenceGapCaps, parseCleanOnly, parseSilenceRule } from '../../transcript/clean.ts';
 import { execTranscriptTool, TRANSCRIPT_TOOL_SCHEMAS } from './transcript-tools.ts';
 

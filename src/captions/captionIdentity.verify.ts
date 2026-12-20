@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { activeTimeline, captionsOnTrack, defaultTrackId } from '../../composition/editor/types';
+import { activeTimeline, captionsOnTrack, defaultTrackId } from '../editor/types';
 import { runProjectMigrations } from '../persist/migrations';
-import { newTranscriptGeneration } from '../../composition/transcript/identity';
-import { resolveEntryWordRefs } from '../../composition/captions/resolve';
+import { newTranscriptGeneration } from '../transcript/identity';
+import { resolveEntryWordRefs } from './resolve';
 import { matchEntries } from '../agent/tools/captions-lanes';
 
 const legacyV4 = {

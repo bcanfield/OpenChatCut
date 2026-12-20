@@ -1,6 +1,6 @@
 // Binding/session validation for the external bridge runtime, split out of
 // external-bridge-runtime.ts to respect the 500-line source ceiling.
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import {
   ExternalEditSessionOutcomeError, revisionOf, type ExternalEditSession,
 } from './external-edit-session';

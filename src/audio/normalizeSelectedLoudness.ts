@@ -1,7 +1,7 @@
 import { planInspectorBatch } from '../editor/inspectorBatch';
 import { captureTimelineItemSource, validateTimelineItemSourceBatch } from '../editor/mediaSourceRevision';
 import type { EditorCommands } from '../editor/store';
-import type { ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineItem, TimelineState } from '../editor/types';
 import { analyzeLoudnessBatch, gainForTarget } from './loudness';
 
 /** Publish one undoable batch only after every original source is still current. */

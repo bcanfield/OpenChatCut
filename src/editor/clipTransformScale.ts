@@ -1,4 +1,4 @@
-import type { ClipTransform, KeyframeProp, TimelineItem } from '../../composition/editor/types';
+import type { ClipTransform, KeyframeProp, TimelineItem } from './types';
 
 /** Resolved non-uniform axes (1 = 100%). Legacy `scale` is the uniform fallback. */
 export function resolveClipScaleAxes(

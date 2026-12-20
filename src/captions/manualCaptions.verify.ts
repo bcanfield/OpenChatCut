@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { captionPages, captionsToSrt } from './exportCaptions';
-import { buildLaneGroups } from '../../composition/captions/lanes';
+import { buildLaneGroups } from './lanes';
 import {
   appendDroppedManualCaption, appendManualCue, appendManualCueToFirstLane, appendManualLane, isManualCaptionEntry,
   newManualCaptions, placeManualCueTiming, removeManualCue, resizeManualCue, updateManualCue,
-} from '../../composition/captions/manualCaptions';
+} from './manualCaptions';
 
 let captions = newManualCaptions();
 const laneId = captions.sourceEntries![0]!.id;

@@ -6,7 +6,7 @@
 // IndexedDB shim below (same pattern as src/persist/chat-persist.check.ts),
 // installed BEFORE anything that touches the store is imported.
 import assert from 'node:assert';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 import type { AgentContext } from '../context';
 import type { History } from '../../editor/reducerHistory';
 

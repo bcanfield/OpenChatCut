@@ -1,7 +1,7 @@
 // Runnable verify for deterministic timeline.md round trips:
 // `npx tsx src/script/script.check.ts`.
 import assert from 'node:assert';
-import type { TimelineItem, TimelineState, ProjectDoc, Timeline } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState, ProjectDoc, Timeline } from '../editor/types';
 import { makeDraft } from '../editor/store';
 import { serializeTimeline } from './serialize';
 import { applyScript } from './apply';

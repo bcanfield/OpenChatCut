@@ -6,7 +6,7 @@
  * one frame); safe zones need samples everywhere the subject may appear.
  */
 
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 import {
   detectSceneBoundaries,
   sceneAwareSamplePlan,

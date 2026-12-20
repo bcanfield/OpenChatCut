@@ -1,9 +1,9 @@
 // Generic transform keyframes (PRD §4.5): sampling / easing / split consistency /
 // retime scaling + reducer integration. Run: npx tsx src/editor/keyframes.check.ts
 import assert from 'node:assert/strict';
-import { easeProgress, sampleKeyframes, scaleKeyframes, splitKeyframes, upsertKeyframe } from '../../composition/editor/keyframes';
+import { easeProgress, sampleKeyframes, scaleKeyframes, splitKeyframes, upsertKeyframe } from './keyframes';
 import { reduce } from './reduce';
-import type { Keyframe, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { Keyframe, TimelineItem, TimelineState } from './types';
 
 const approx = (a: number, b: number, eps = 1e-6, msg?: string) =>
   assert.ok(Math.abs(a - b) <= eps * Math.max(1, Math.abs(b)), msg ?? `expected ${a} ≈ ${b}`);

@@ -1,6 +1,6 @@
 import type { AtomicAction } from '../editor/reduce';
-import type { TimelineItem } from '../../composition/editor/types';
-import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
+import type { TimelineItem } from '../editor/types';
+import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../editor/sourceLimit';
 import type { SceneChange } from './detect';
 
 export interface MappedScene extends SceneChange {

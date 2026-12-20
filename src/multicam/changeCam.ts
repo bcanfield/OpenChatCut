@@ -1,9 +1,9 @@
 import { coveredFrames, planCamSwitch } from '../editor/camSwitch';
 import { reduce, type Action } from '../editor/reduce';
-import { unlinkItems } from '../../composition/editor/linkGroups';
-import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
-import { splitItemKeyframes } from '../../composition/editor/keyframes';
-import type { MulticamAngle, MulticamGroup, TimelineItem, TimelineState } from '../../composition/editor/types';
+import { unlinkItems } from '../editor/linkGroups';
+import { sourceWindowForTimelineRange } from '../editor/sourceLimit';
+import { splitItemKeyframes } from '../editor/keyframes';
+import type { MulticamAngle, MulticamGroup, TimelineItem, TimelineState } from '../editor/types';
 import { multicamItemsForAngle, multicamItemsForGroup, replaceAngleDecision } from './groups';
 
 export interface PersistentCamSwitchResult {

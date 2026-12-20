@@ -2,8 +2,8 @@
 // 跑法:npx tsx src/captions/exportCaptions.check.ts(已入 npm test 链)。
 import assert from 'node:assert/strict';
 import { captionsToSrt, captionsToTxt, srtTimestamp } from './exportCaptions';
-import type { CaptionsData } from '../../composition/captions/types';
-import type { TimelineItem } from '../../composition/editor/types';
+import type { CaptionsData } from './types';
+import type { TimelineItem } from '../editor/types';
 
 // ── srtTimestamp ────────────────────────────────────────────────────────
 assert.equal(srtTimestamp(0), '00:00:00,000');

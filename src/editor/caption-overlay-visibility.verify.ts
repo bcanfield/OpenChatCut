@@ -5,8 +5,8 @@
 // 「开」——用户只看到 MG 消失,没有任何线索指向字幕。
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { captionOverlayVisible } from '../../composition/editor/timelineTypes';
-import type { TimelineState } from '../../composition/editor/timelineTypes';
+import { captionOverlayVisible } from './timelineTypes';
+import type { TimelineState } from './timelineTypes';
 
 const base = (over: Partial<TimelineState> = {}): TimelineState => ({
   id: 'tl', name: 't', fps: 30, width: 1920, height: 1080, items: [], tracks: {}, ...over,
@@ -36,7 +36,7 @@ assert.equal(captionOverlayVisible(base({ tracks: captionTrack(true) })), true, 
 assert.equal(captionOverlayVisible(base({ tracks: captionTrack(false) })), false, '既无字幕也无文字/MG 片段');
 
 // ── 两个调用点都必须走这个 helper,不能再各自内联 ───────────────────────────
-for (const file of ['../../composition/editor/TimelineComposition.tsx', '../components/timeline/useTimelineController.ts']) {
+for (const file of ['./TimelineComposition.tsx', '../components/timeline/useTimelineController.ts']) {
   const source = readFileSync(new URL(file, import.meta.url), 'utf8');
   assert.match(source, /captionOverlayVisible\(state\)/, `${file} 必须调用共享 helper`);
   assert.doesNotMatch(

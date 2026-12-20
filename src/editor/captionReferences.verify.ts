@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import type { Timeline, TimelineState } from '../../composition/editor/types';
+import type { Timeline, TimelineState } from './types';
 import { collectExportMediaPlan } from '../export/exportMediaPlan';
-import { removeItemsWithGroups } from '../../composition/editor/linkGroups';
-import { removeAssetFromTimeline } from '../../composition/editor/mediaAssetUsage';
+import { removeItemsWithGroups } from './linkGroups';
+import { removeAssetFromTimeline } from './mediaAssetUsage';
 import { applyOverwriteLaneAction } from './reducerOverwrite';
 import { reduce } from './reducerTimeline';
-import { resolveCaptionWords } from '../../composition/captions/resolve';
+import { resolveCaptionWords } from '../captions/resolve';
 
 const staleEntries = Array.from({ length: 3 }, (_, index) => ({
   id: `stale-lane-${index}`,

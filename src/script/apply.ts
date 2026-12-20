@@ -6,11 +6,11 @@
 // authored in the file — the track is repacked from body order (apply
 // re-derives all frames). Any error aborts before any command is dispatched
 // (plan first, dispatch after = atomic).
-import type { TimelineItem, TimelineState, TrackId } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState, TrackId } from '../editor/types';
 import type { EditorCommands } from '../editor/store';
 import { itemById, serializeTimeline, type Row, type SegRow, type SilenceRow } from './serialize';
 import { parseScript, type ParsedRun, type ParsedSegRow, type ParsedSilenceRow } from './parse';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
+import { hasOperationalTranscript } from '../transcript/types';
 
 type Cmds = Pick<EditorCommands, 'deleteWords' | 'toggleWord' | 'removeItem' | 'moveItem' | 'setGapCap' | 'reorderTrackItems'>;
 

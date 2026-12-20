@@ -4,7 +4,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../components/icons';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { useT } from '../../i18n/locale';
 import { isSemanticMedia } from './mediaFrames';
 import { resolveSemanticPanelRect } from './semanticPanelPosition';

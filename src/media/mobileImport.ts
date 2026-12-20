@@ -1,5 +1,5 @@
 import { heicTo } from 'heic-to/csp';
-import type { MediaAsset, MediaAssetKind } from '../../composition/editor/types';
+import type { MediaAsset, MediaAssetKind } from '../editor/types';
 import { t } from '../i18n/locale';
 import { kindOfDescriptor, probeMediaSource } from './mediaProbe';
 import type { MobileUploadRecord } from './mobileUploadApi';

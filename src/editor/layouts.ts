@@ -4,7 +4,7 @@
 // ① The visible layer is always the entire canvas size (MediaFill width/height 100%);
 // ② ClipWrapper's clip-path inset first cuts the layer, translate/rotate/scale and then moves it as a whole.
 // And translate% is based on the size of the untransformed layer (=canvas), and scale is around the center of the layer.
-import type { FlexCrop, ClipTransform } from '../../composition/editor/types';
+import type { FlexCrop, ClipTransform } from './types';
 
 /** Canvas fractional rectangle: x/y is the upper left corner, w/h is the size, both 0..1. */
 export interface SlotRect {

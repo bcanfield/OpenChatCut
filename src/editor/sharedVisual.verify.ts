@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { shareableVisualItem } from '../../composition/editor/transitionAudio';
-import type { TimelineItem } from '../../composition/editor/types';
+import { shareableVisualItem } from './transitionAudio';
+import type { TimelineItem } from './types';
 
 const base: TimelineItem = {
   id: 'i1',

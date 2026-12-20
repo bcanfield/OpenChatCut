@@ -8,18 +8,18 @@ import { Icon } from '../icons';
 import {
   TRANSITION_LABELS, isItemSelected, timelineTrackIds, trackKind,
   type TimelineItem, type TimelineState, type TrackId, type TransitionItem, type TransitionType,
-} from '../../../composition/editor/types';
-import { upsertKeyframe } from '../../../composition/editor/keyframes';
+} from '../../editor/types';
+import { upsertKeyframe } from '../../editor/keyframes';
 import { getKeyframePropertyDefinition } from '../../editor/keyframeRegistry';
 import { canRateStretchItem, rateStretchGeometry } from '../../editor/rateStretch';
-import { sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
+import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
 import { planSlip } from '../../editor/slip';
 import type { EditorCommands } from '../../editor/store';
 import { hasLibraryDrag, parseLibraryDrag, type LibraryDragPayload } from '../../library/drag';
-import { ALL_FX, FX_EFFECTS, LUT_EFFECTS } from '../../../composition/gl/fx/effects';
-import { ZOOM_SHAPE_LABELS } from '../../../composition/editor/types';
+import { ALL_FX, FX_EFFECTS, LUT_EFFECTS } from '../../gl/fx/effects';
+import { ZOOM_SHAPE_LABELS } from '../../editor/types';
 import { useT } from '../../i18n/locale';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
+import { hasOperationalTranscript } from '../../transcript/types';
 import {
   CLIP_COLOR, fmt, intersectFrameRange, visibleTimelineItems, waveformPath,
   type EditMode, type TimelineFrameWindow, type TimelineIndexes,

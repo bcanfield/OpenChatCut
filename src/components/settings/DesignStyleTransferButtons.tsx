@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
-import type { DesignStyle } from '../../../composition/editor/types';
+import type { DesignStyle } from '../../editor/types';
 import { useT } from '../../i18n/locale';
 import { sanitizeFileName } from '../../media/fileName';
 import {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 import { matchRelinkFile } from './mediaRelinkMatch';
 
 const file = (name: string, type = ''): File => new File([new Uint8Array([1])], name, { type });

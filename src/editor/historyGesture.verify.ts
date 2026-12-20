@@ -4,7 +4,7 @@
 //  — Drag twice and the user’s real editing history is squeezed out.
 import assert from 'node:assert/strict';
 import { historyReduce, type History } from './reduce';
-import type { ProjectDoc, TimelineItem } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineItem } from './types';
 
 const item = (volume: number): TimelineItem => ({
   id: 'a', track: 'A1', startFrame: 0, durationInFrames: 60,

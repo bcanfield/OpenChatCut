@@ -1,5 +1,5 @@
-import type { RationalFrameRate, SourceClockMetadata, TimelineItem } from '../../composition/editor/types.js';
-import { sourceFrameAt } from '../../composition/editor/sourceLimit.js';
+import type { RationalFrameRate, SourceClockMetadata, TimelineItem } from './types.js';
+import { sourceFrameAt } from './sourceLimit.js';
 
 export type TimelineFrameRate = RationalFrameRate | number;
 

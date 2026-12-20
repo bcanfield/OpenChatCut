@@ -1,6 +1,6 @@
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 import assert from 'node:assert/strict';
-import type { ProjectDoc, Timeline, TimelineItem } from '../../../composition/editor/types';
+import type { ProjectDoc, Timeline, TimelineItem } from '../../editor/types';
 import type { ProjectTemplate } from '../../persist/templateStore';
 import { TEMPLATE_TOOL_SCHEMAS, applyPlacement, copyTemplateAssets } from './template-tools';
 

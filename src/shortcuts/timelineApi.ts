@@ -1,4 +1,4 @@
-import type { TimelineItem } from '../../composition/editor/types';
+import type { TimelineItem } from '../editor/types';
 import type { FxClip } from '../components/timeline/ClipContextMenu';
 import type { EditMode } from '../components/timeline/timelineUtil';
 

@@ -7,13 +7,13 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { colorOf, fontOf, type DesignStyle } from '../../../composition/editor/types';
+import { colorOf, fontOf, type DesignStyle } from '../../editor/types';
 import { DESIGN_STYLE_PRESETS } from '../../editor/design-presets';
 import {
   FONT_CATALOG,
   searchFontCatalog,
   type FontCatalogEntry,
-} from '../../../composition/fonts/googleFontCatalog';
+} from '../../fonts/googleFontCatalog';
 import type { Locale } from '../../i18n/locale';
 import { useT } from '../../i18n/locale';
 import type { OwnedStyle } from '../../persist/ownedStyleStore';

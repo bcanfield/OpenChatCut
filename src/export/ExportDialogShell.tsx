@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../components/icons';
-import type { TimelineState } from '../../composition/editor/types';
+import type { TimelineState } from '../editor/types';
 import { useT } from '../i18n/locale';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { EXPORT_TABS } from './useExportDialogModel';

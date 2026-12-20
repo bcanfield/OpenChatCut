@@ -1,6 +1,6 @@
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
 import { revisionOf } from '../../src/agent/external-edit-session.ts';
-import type { ProjectDoc } from '../../composition/editor/types.ts';
+import type { ProjectDoc } from '../../src/editor/types.ts';
 import {
   withSerializedProjectStore,
   type LockedProjectStore,

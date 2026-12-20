@@ -1,7 +1,7 @@
-// Placeholder for screen 2 (main editor): the real preview, then a link to the
-// desktop editor. The screen-2 PR builds the transport and timeline around it.
+// Placeholder for screen 2 (main editor): the real preview. The screen-2 PR
+// builds the transport and timeline around it.
 import { useEffect, useState } from 'react';
-import { desktopEditorUrl, fetchProject, type MobileProjectDetail } from '../api.ts';
+import { fetchProject, type MobileProjectDetail } from '../api.ts';
 import { formatDuration } from '../format.ts';
 import { BackIcon } from '../icons.tsx';
 import { Preview } from '../Preview.tsx';
@@ -35,7 +35,6 @@ export function ProjectScreen({ id }: { id: string }) {
             {[formatDuration(project.durationSec), project.width && `${project.width}×${project.height}`, project.fps && `${project.fps} fps`]
               .filter(Boolean).join(' · ')}
           </p>
-          <a className="project-open" href={desktopEditorUrl(project.id)}>Open in the desktop editor</a>
         </div>
       )}
     </div>

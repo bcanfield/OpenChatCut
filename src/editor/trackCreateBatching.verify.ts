@@ -7,7 +7,7 @@ import { buildCommands } from './storeCommandBuilder';
 import { projectReduce } from './reduce';
 import type { AnyAction, ProjectDispatch } from './reduce';
 import { isHistoryControlAction } from './reduce';
-import type { MediaAsset, ProjectDoc } from '../../composition/editor/types';
+import type { MediaAsset, ProjectDoc } from './types';
 
 const isProjectAction = (action: Parameters<ProjectDispatch>[0]): action is AnyAction => (
   !isHistoryControlAction(action)

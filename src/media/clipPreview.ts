@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { sourceFramesToTimelineFrames, timelineFramesToSourceFrames } from '../../composition/editor/sourceLimit';
+import { sourceFramesToTimelineFrames, timelineFramesToSourceFrames } from '../editor/sourceLimit';
 import { withBackgroundSlot } from './backgroundSlot';
 
 // Timeline clip previews: waveform peaks and video thumbnail strips. The server generates and caches

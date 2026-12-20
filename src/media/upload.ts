@@ -1,4 +1,4 @@
-import type { MediaAsset, MediaAssetKind } from '../../composition/editor/types';
+import type { MediaAsset, MediaAssetKind } from '../editor/types';
 import { t } from '../i18n/locale';
 import { putMediaBlob } from '../persist/mediaBlobStore';
 import { extractAudioForAsr } from '../transcript/provider';

@@ -2,7 +2,7 @@
 // view_asset_frames can use editor-local bytes before remoteUrl exists; this is
 // Browser fallback: <video> seek + canvas → tile via /api is unavailable for
 // blob URLs, so we assemble a simple grid with Canvas 2D in the page.
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 
 const MAX_SAMPLES = 16;
 

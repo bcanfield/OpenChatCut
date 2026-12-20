@@ -1,5 +1,5 @@
 import type { AgentContext } from '../context';
-import type { ClipEffect, TimelineItem, TransitionItem, TransitionType, ZoomEffect } from '../../../composition/editor/types';
+import type { ClipEffect, TimelineItem, TransitionItem, TransitionType, ZoomEffect } from '../../editor/types';
 import { applyGeneric } from './edit-item-generic';
 import { transitionAssetId } from './library-catalog';
 import { describeClip, findItem, type OpResult } from './edit-item-shared';

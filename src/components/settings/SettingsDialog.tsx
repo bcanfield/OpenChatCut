@@ -11,7 +11,7 @@ import {
   TRANSCRIPTION_LANGUAGE_KEY,
   setPreferredTranscriptionProvider,
 } from '../../transcript/provider';
-import { isTranscriptionProviderId } from '../../../composition/transcript/types';
+import { isTranscriptionProviderId } from '../../transcript/types';
 import { isAsrModelTier } from '../../../shared/asr-models';
 import { setAutoTranscribeIngest } from '../../transcript/provider';
 import { FieldRow, ON, VendorPane, WARN, type FieldCtx } from './settingsVendorPane';

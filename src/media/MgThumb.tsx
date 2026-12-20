@@ -4,8 +4,8 @@
 // Only words are in the middle frame), hover to play, move back to the middle frame. If compilation fails, it will fall back to the star placeholder (consistent with the old look and feel).
 import { useEffect, useRef, useState } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
-import { prepareTemplate, type MgComponent } from '../../composition/template-host';
-import type { MediaAsset } from '../../composition/editor/types';
+import { prepareTemplate, type MgComponent } from '../template-host';
+import type { MediaAsset } from '../editor/types';
 import { Icon } from '../components/icons';
 import { motionGraphicPreviewFrame } from './mgPreview';
 

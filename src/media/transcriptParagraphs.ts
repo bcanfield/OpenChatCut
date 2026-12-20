@@ -1,4 +1,4 @@
-import type { TranscriptWord } from '../../composition/transcript/types';
+import type { TranscriptWord } from '../transcript/types';
 
 /** Format word-level milliseconds as m:ss. */
 export function transcriptTimestamp(milliseconds: number): string {

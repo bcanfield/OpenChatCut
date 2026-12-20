@@ -2,9 +2,9 @@
 // placement. Pure splitClipTranscript + reduce 'split' end-to-end. npx tsx src/editor/split.check.ts
 import assert from 'node:assert/strict';
 import { reduce } from './reduce';
-import { splitClipTranscript } from '../../composition/transcript/edit';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
-import type { TranscriptWord } from '../../composition/transcript/types';
+import { splitClipTranscript } from '../transcript/edit';
+import type { TimelineItem, TimelineState } from './types';
+import type { TranscriptWord } from '../transcript/types';
 
 const fps = 30;
 // 4 words @30fps: a[f0-27] b[f30-57] c[f60-87] d[f90-117]
@@ -126,8 +126,8 @@ const stateOf = (it: TimelineItem): TimelineState => ({ fps, width: 1920, height
 
   // Trimming a piece trims its window of the animation, like video. (The timeline's left handle now moves
   // srcInFrame for a split piece; before, the piece just started later and the animation paused.)
-  const { isWindowedMotionGraphic } = await import('../../composition/editor/motionGraphicTime');
-  const { remainingSourceFrames } = await import('../../composition/editor/sourceLimit');
+  const { isWindowedMotionGraphic } = await import('./motionGraphicTime');
+  const { remainingSourceFrames } = await import('./sourceLimit');
   const third = pieces[2]!;
   assert.equal(isWindowedMotionGraphic(third), true, 'a split piece trims like video');
   assert.equal(isWindowedMotionGraphic(mg({})), false, 'an unsplit MG keeps its old free trimming');

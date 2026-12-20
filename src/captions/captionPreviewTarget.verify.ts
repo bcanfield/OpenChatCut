@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendManualCue, newManualCaptions } from '../../composition/captions/manualCaptions';
+import { appendManualCue, newManualCaptions } from './manualCaptions';
 import { mapCaptionStyle } from './styleMap';
 import { captionTemplatePatch } from './captionTemplatePatch';
 import { captionPreviewOutsideClickAction } from './captionPreviewToolbar';
@@ -11,7 +11,7 @@ import {
   effectivePreset,
   shadowBlurSize,
   wordStyle,
-} from '../../composition/captions/renderStyles';
+} from './renderStyles';
 import {
   captionPreviewLayoutPatch,
   captionPreviewNudgePatch,
@@ -19,7 +19,7 @@ import {
   captionPreviewTextPatch,
   findCaptionPreviewTarget,
 } from './captionPreviewTarget';
-import type { CaptionsData } from '../../composition/captions/types';
+import type { CaptionsData } from './types';
 
 let captions = newManualCaptions();
 const laneId = captions.sourceEntries![0]!.id;

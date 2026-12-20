@@ -7,9 +7,9 @@ import {
   captionPreviewStyleResetPatch,
   captionPreviewTextPatch,
 } from '../../captions/captionPreviewTarget';
-import { captionPreviewTextColor, shadowBlurSize } from '../../../composition/captions/renderStyles';
+import { captionPreviewTextColor, shadowBlurSize } from '../../captions/renderStyles';
 import type { SelectedCaptionInspector } from '../../captions/captionSelection';
-import type { CaptionLayout, CaptionsData } from '../../../composition/captions/types';
+import type { CaptionLayout, CaptionsData } from '../../captions/types';
 import { useT } from '../../i18n/locale';
 import { useHistoryGesture } from './historyGesture';
 

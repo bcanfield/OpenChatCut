@@ -8,9 +8,9 @@ import {
   sourceFramesToTimelineFrames,
   sourceWindowForTimelineRange,
   timelineFramesToSourceFrames,
-} from '../../composition/editor/sourceLimit';
+} from './sourceLimit';
 import { reduce } from './reduce';
-import type { MediaAsset, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from './types';
 
 const assets: MediaAsset[] = [
   { id: 'as-v', name: 'a.mp4', kind: 'video', src: '/m/a.mp4', durationInFrames: 300 },

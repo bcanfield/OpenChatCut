@@ -1,7 +1,7 @@
 export { MEDIA_POOL_TOOL_SCHEMAS, MEDIA_POOL_TOOL_NAMES } from './schemas/media-pool-tools';
 import type { AgentContext } from '../context';
 import { createMediaSourceRevision } from '../../editor/mediaSourceRevision';
-import type { MediaAsset, MediaFolder, ProjectDoc } from '../../../composition/editor/types';
+import type { MediaAsset, MediaFolder, ProjectDoc } from '../../editor/types';
 
 type Args = Record<string, unknown>;
 

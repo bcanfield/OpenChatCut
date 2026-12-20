@@ -1,7 +1,7 @@
 import { pauseBrowserServerRun, restoreContinuationMessages } from './serverRunPause';
 import { acknowledgeContinuation } from './serverRunContinue';
 import { useEffect, useRef } from 'react';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import {
   recoveredServerRunTerminal,
   serverRunNeedsResume,

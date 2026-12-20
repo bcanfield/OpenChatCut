@@ -1,4 +1,4 @@
-import type { MediaAsset, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from '../editor/types';
 import { t } from '../i18n/locale';
 import { exportClipMov } from './clipExport';
 import { sanitizeFileName } from './fileName';

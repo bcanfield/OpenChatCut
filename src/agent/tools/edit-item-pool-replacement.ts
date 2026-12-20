@@ -1,9 +1,9 @@
-import type { MediaAsset, ProjectDoc, TimelineItem, TimelineState } from '../../../composition/editor/types';
-import { isFileMediaKind } from '../../../composition/editor/types';
+import type { MediaAsset, ProjectDoc, TimelineItem, TimelineState } from '../../editor/types';
+import { isFileMediaKind } from '../../editor/types';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
-import { sourceFramesToTimelineFrames, timelineFramesToSourceFrames } from '../../../composition/editor/sourceLimit';
-import { copyTranscriptIdentity } from '../../../composition/transcript/identity';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
+import { sourceFramesToTimelineFrames, timelineFramesToSourceFrames } from '../../editor/sourceLimit';
+import { copyTranscriptIdentity } from '../../transcript/identity';
+import { hasOperationalTranscript } from '../../transcript/types';
 import { rejectUnknownFields } from './edit-item-fields';
 import type { OpResult } from './edit-item-generic-result';
 

@@ -25,7 +25,7 @@ import {
 
 import type { AgentSend, AgentSendOptions } from './useAgentRun';
 import type { AnyAction } from '../editor/store';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import type { DisplayMessage, LiveTool } from './agent-session';
 import type { CodexReasoningOverride } from './model-selection';
 import type { AgentContextUsage } from './context-compaction';

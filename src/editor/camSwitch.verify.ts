@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { coveredFrames, planCamSwitch } from './camSwitch';
 import { reduce, type Action, type AtomicAction } from './reduce';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from './types';
 import { execChangeCam } from '../agent/tools/multicam-tools';
 
 let seq = 0;

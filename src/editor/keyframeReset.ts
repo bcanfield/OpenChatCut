@@ -1,6 +1,6 @@
 import type { Action } from './reduce';
 import { getKeyframePropertyDefinition } from './keyframeRegistry';
-import type { ClipTransform, KeyframeProp } from '../../composition/editor/types';
+import type { ClipTransform, KeyframeProp } from './types';
 
 export interface KeyframeResetBatch {
   actions: Action[];

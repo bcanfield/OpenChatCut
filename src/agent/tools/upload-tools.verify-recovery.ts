@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { makeDraft } from '../../editor/store';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { loadUploadFinalizeJournal } from '../../persist/uploadFinalizeStore';
 import type { AgentContext } from '../context';
 import { execUploadTool } from './upload-tools';

@@ -1,8 +1,8 @@
 import { buildCues, type CueRow } from './captionCues';
 import type { CaptionPreviewTarget } from './captionPreviewTarget';
-import { isManualCaptionEntry } from '../../composition/captions/manualCaptions';
-import { effectivePreset } from '../../composition/captions/renderStyles';
-import { orderedCaptionSourceEntries } from '../../composition/captions/sourceOrder';
+import { isManualCaptionEntry } from './manualCaptions';
+import { effectivePreset } from './renderStyles';
+import { orderedCaptionSourceEntries } from './sourceOrder';
 import {
   captionsOnTrack,
   timelineTrackIds,
@@ -10,8 +10,8 @@ import {
   type TimelineItem,
   type TimelineState,
   type TrackId,
-} from '../../composition/editor/types';
-import type { CaptionsData } from '../../composition/captions/types';
+} from '../editor/types';
+import type { CaptionsData } from './types';
 
 export type CaptionSelectionRef =
   | { trackId: TrackId; kind: 'single'; pageId: string }

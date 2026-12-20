@@ -3,7 +3,7 @@ import { MUSIC_MODEL_PACK_FINGERPRINTS } from '../../audio/intelligence/analysis
 import { musicAnalysisRef, saveMusicAnalysis } from '../../audio/intelligence/store';
 import type { MusicAnalysis } from '../../audio/intelligence/types';
 import type { AtomicAction } from '../../editor/reduce';
-import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../../editor/types';
 import type { AgentContext } from '../context';
 import { ASK_MODE_TOOL_SCHEMAS } from '../ask-mode-tools';
 import { policyForTool } from '../execution-policy';

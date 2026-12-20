@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { DirectoryImportedFile, DirectoryImportEvent } from '../../shared/directory-import';
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 import {
   DirectoryImportRuntime,
   bindDirectoryImportRuntime,

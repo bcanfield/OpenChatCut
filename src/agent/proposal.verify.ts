@@ -6,7 +6,7 @@ import {
   parseProposal,
   parseStoredProposalRecord,
 } from '../persist/proposalStore';
-import type { ProjectDoc, Timeline } from '../../composition/editor/types';
+import type { ProjectDoc, Timeline } from '../editor/types';
 import { canRollbackAgentChange, rollbackAgentChange, type AgentChangeSession } from './changeLog';
 import { buildOperation, buildProposal, compactOperations, type Proposal } from './proposal';
 import {

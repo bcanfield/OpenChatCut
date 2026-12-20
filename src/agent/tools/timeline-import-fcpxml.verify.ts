@@ -7,7 +7,7 @@
 // OpenTimelineIO otio-fcpx-xml-adapter sample files.
 import assert from 'node:assert/strict';
 import { makeDraft } from '../../editor/store';
-import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineItem } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 import { execTimelineImportTool, parseTimelineImport } from './timeline-import-tools';

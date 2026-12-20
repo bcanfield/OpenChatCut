@@ -1,14 +1,14 @@
 import type { AgentContext } from '../context';
-import type { CaptionsData, CaptionTemplate, CaptionPacing, CaptionAnchor, CaptionLayout, CaptionMotionPreset } from '../../../composition/captions/types';
-import { CAPTION_STYLES, CAPTION_STYLE_BY_ID } from '../../../composition/captions/styles';
+import type { CaptionsData, CaptionTemplate, CaptionPacing, CaptionAnchor, CaptionLayout, CaptionMotionPreset } from '../../captions/types';
+import { CAPTION_STYLES, CAPTION_STYLE_BY_ID } from '../../captions/styles';
 import { mapCaptionStyle } from '../../captions/styleMap';
 import { sourceList, sourceSet, sourceAdd, sourceRemove, languageMode, bilingual, firstTranscribedOnTrack } from './captions-sources';
 import { execLayoutPolicy, execPositions, execSourceUpdate } from './captions-lanes';
 import { listCaptionPresets, saveCaptionPreset, deleteCaptionPreset, resolveCaptionPreset, type CaptionPreset } from '../../captions/presetStore';
-import { captionsOnTrack, defaultTrackId, resolveTrackId, timelineTrackIds, trackAlias, type TimelineState } from '../../../composition/editor/types';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
+import { captionsOnTrack, defaultTrackId, resolveTrackId, timelineTrackIds, trackAlias, type TimelineState } from '../../editor/types';
+import { hasOperationalTranscript } from '../../transcript/types';
 import { applyDisplayTextEntries } from './captions-word-overrides';
-import { isCaptionMotionPreset } from '../../../composition/captions/captionMotion';
+import { isCaptionMotionPreset } from '../../captions/captionMotion';
 
 // edit_captions uses one tool with a multi-action dispatcher. Most action data
 // arrives as a JSON string in `json`. Backed by OpenChatCut's captions overlay

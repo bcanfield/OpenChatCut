@@ -1,4 +1,4 @@
-import type { TranscriptWord } from '../../composition/transcript/types';
+import type { TranscriptWord } from '../transcript/types';
 import { kindOfDescriptor, type MediaKind } from './mediaProbe';
 
 export type ExternalFileTarget =

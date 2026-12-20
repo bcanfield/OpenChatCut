@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { AgentContext } from '../context';
-import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import { makeDraft } from '../../editor/store';
 import { applyGeneric, validateGenericUpdate } from './edit-item-generic';

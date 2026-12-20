@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 
 export interface TranscriptViewerState {
   /** Pool assets carrying a non-empty transcript, in display order. */

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { validatePack, validateItem } from './validate';
 import { fxDefOf, lutDefOf, transitionDefOf } from './store';
 import { PLUGIN_FORMAT, PLUGIN_LIMITS, pluginAssetId, type PluginPack } from './types';
-import { sampleEnvelope, zoomAt } from '../../composition/editor/zoom';
+import { sampleEnvelope, zoomAt } from '../editor/zoom';
 import { reduce } from '../editor/reduce';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../editor/types';
 
 const FX_FRAG = 'uniform sampler2D u_input;\nvoid main(){ /* … */ }';
 const TR_FRAG = 'uniform sampler2D u_outgoing;\nuniform sampler2D u_incoming;\nuniform float u_progress;\nvoid main(){}';

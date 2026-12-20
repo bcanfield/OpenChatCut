@@ -4,10 +4,10 @@
 // npx tsx src/editor/transcriptEditTiming.verify.ts
 import assert from 'node:assert/strict';
 import { reduce } from './reduce';
-import { mediaWindowWords } from '../../composition/transcript/edit';
-import { sourceSpanForSpeed } from '../../composition/editor/sourceLimit';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
-import type { TranscriptWord } from '../../composition/transcript/types';
+import { mediaWindowWords } from '../transcript/edit';
+import { sourceSpanForSpeed } from './sourceLimit';
+import type { TimelineItem, TimelineState } from './types';
+import type { TranscriptWord } from '../transcript/types';
 
 const fps = 30;
 // 10 words, one per second, 900 ms long: wN starts at source frame N*30.

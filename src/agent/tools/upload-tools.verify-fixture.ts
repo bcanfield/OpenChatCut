@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { makeDraft, type DraftEngine } from '../../editor/store';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 

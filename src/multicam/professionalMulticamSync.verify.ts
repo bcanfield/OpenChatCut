@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import type { MediaAsset, MulticamGroup, TimelineItem, TimelineState } from '../../composition/editor/types';
-import { sourceFrameAt } from '../../composition/editor/sourceLimit';
+import type { MediaAsset, MulticamGroup, TimelineItem, TimelineState } from '../editor/types';
+import { sourceFrameAt } from '../editor/sourceLimit';
 import { runMulticamSync } from './sync';
 import { clockSyncPlacement } from './timecodeSync';
 import { makeId, timeline, video } from './professionalMulticam.fixtures';

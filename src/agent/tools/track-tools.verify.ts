@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
 import { reduce } from '../../editor/reduce';
-import { captionsOnTrack, timelineTrackIds, type TimelineState } from '../../../composition/editor/types';
+import { captionsOnTrack, timelineTrackIds, type TimelineState } from '../../editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 import { execTrackTool } from './track-tools';

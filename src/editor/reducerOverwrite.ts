@@ -1,15 +1,15 @@
-import type { TimelineItem, TimelineState, TrackId } from '../../composition/editor/types';
-import { selectedIdsOf } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState, TrackId } from './types';
+import { selectedIdsOf } from './types';
 import { fitItemToDuration } from './clipFit';
-import { splitItemKeyframes } from '../../composition/editor/keyframes';
-import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
-import { unlinkItems } from '../../composition/editor/linkGroups';
-import { reconcileTimelineCaptionReferences, remapSplitTimelineCaptionReferences } from '../../composition/captions/reconcileSources';
+import { splitItemKeyframes } from './keyframes';
+import { sourceWindowForTimelineRange } from './sourceLimit';
+import { unlinkItems } from './linkGroups';
+import { reconcileTimelineCaptionReferences, remapSplitTimelineCaptionReferences } from '../captions/reconcileSources';
 import { reconcileTransitions } from './transitionReconcile';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
-import { splitClipTranscript } from '../../composition/transcript/edit';
+import { hasOperationalTranscript } from '../transcript/types';
+import { splitClipTranscript } from '../transcript/edit';
 import { splitPlayOrderClip } from '../transcript/playOrderSplit';
-import type { TranscriptVariant, TranscriptWord } from '../../composition/transcript/types';
+import type { TranscriptVariant, TranscriptWord } from '../transcript/types';
 import type { Action } from './reducerActions';
 import { retimePatchForItem, type OverwriteLaneAction } from './reducerTimelineHelpers';
 

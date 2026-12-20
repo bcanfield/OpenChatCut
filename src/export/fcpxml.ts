@@ -9,13 +9,13 @@ import {
   type TimelineItem,
   type TimelineState,
   type TrackId,
-} from '../../composition/editor/types';
-import { itemEditOpts, itemWindow, keptSegments } from '../../composition/transcript/edit';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
-import { sourceWindowForTimelineRange, timelineFramesToSourceFrames } from '../../composition/editor/sourceLimit';
+} from '../editor/types';
+import { itemEditOpts, itemWindow, keptSegments } from '../transcript/edit';
+import { hasOperationalTranscript } from '../transcript/types';
+import { sourceWindowForTimelineRange, timelineFramesToSourceFrames } from '../editor/sourceLimit';
 import { motionGraphicRenderFilename, motionGraphicRenderKey } from './motionGraphicRefs';
 import { safeSourceFilename, stripInvalidXml10Characters } from '../media/sourceFilename';
-import { backgroundFillStrengthOf, isBackgroundFillActive } from '../../composition/editor/backgroundFill';
+import { backgroundFillStrengthOf, isBackgroundFillActive } from '../editor/backgroundFill';
 import type { ExportMediaSourceMap, ExportMediaStart } from '../../shared/export-media-sources';
 import { planAssetMedia, type AssetMedia } from './fcpxmlMedia';
 import { mediaStartTime, mediaTime, rationalTime, retimedClipTimes, timecodeFormatAttr } from './fcpxmlTime';

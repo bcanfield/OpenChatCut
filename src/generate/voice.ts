@@ -1,4 +1,4 @@
-import type { MediaAsset, TimelineState } from '../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../editor/types';
 import type { MinimaxLanguageBoost } from '../../shared/media-provider-params';
 
 export type VoiceProvider =

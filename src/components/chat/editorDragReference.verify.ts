@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolveAgentReferences, type AgentContext } from '../../agent/context';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import {
   editorDragReference,
   editorDragReferences,

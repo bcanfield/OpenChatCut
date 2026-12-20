@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { theme, themeAlpha } from '../theme';
 import { Icon } from './icons';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import { listVersions, saveVersion, deleteVersion, type ProjectVersion } from '../persist/versionStore';
 import { t, useT } from '../i18n/locale';
 

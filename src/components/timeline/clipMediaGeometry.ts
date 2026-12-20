@@ -1,4 +1,4 @@
-import { sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
+import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
 import { intersectFrameRange, type TimelineFrameWindow } from './timelineUtil';
 
 export interface ClipMediaGeometry {

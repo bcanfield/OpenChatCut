@@ -1,7 +1,7 @@
 export { loadProjectThumb, saveProjectThumb } from './projectThumbStore';
 export { flushChatWrites } from './chat-persist';
 import { flushChatWrites, resetChatWriteQueues, serializeChatWrite } from './chat-persist';
-import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineState } from '../editor/types';
 import type { LlmProvider } from '../../shared/llm-providers';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import {

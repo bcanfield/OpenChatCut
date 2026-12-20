@@ -1,8 +1,8 @@
 import type { AgentContext } from '../context';
 import type { AgentToolSchema } from '../tool-schema';
-import { defaultTrackId, resolveTrackId, trackAlias } from '../../../composition/editor/types';
-import type { MediaAsset } from '../../../composition/editor/types';
-import { prepareTemplate } from '../../../composition/template-host';
+import { defaultTrackId, resolveTrackId, trackAlias } from '../../editor/types';
+import type { MediaAsset } from '../../editor/types';
+import { prepareTemplate } from '../../template-host';
 import { generateAgentText } from '../client';
 import { designStyleHint } from '../systemPrompt';
 import { execCoreDataTool } from './core-data-tools';

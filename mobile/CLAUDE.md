@@ -1,13 +1,14 @@
 # mobile/: the phone UI
 
-A separate app for using OpenChatCut on a phone (watch a draft, comment, make small tweaks, approve). It shares no UI code with the desktop UI in `src/`. Both render through `composition/`, the engine the export renderer also uses.
+A separate app for using OpenChatCut on a phone (watch a draft, comment, make small tweaks, approve). It shares no UI code with the desktop UI in `src/`. Both render with the same engine as the export, which stays in `src/` where upstream keeps it.
 
 ## Boundary
 
-- `mobile/` imports only its own files, `composition/` (the rendering engine; see `composition/CLAUDE.md`), `shared/mobile-api.ts` (the HTTP contract) and npm packages.
-- `composition/` imports only itself and `shared/`, never `src/` or `mobile/`.
+- The engine isn't a directory. `scripts/mobile-boundary.verify.mjs` computes it as the import closure of the export renderer's entry, `remotion/index.ts`: `TimelineComposition` and everything it renders with, about 150 files in `src/`.
+- `mobile/` imports only its own files, files in that closure, `shared/mobile-api.ts` (the HTTP contract) and npm packages. Use relative paths.
 - Nothing outside `mobile/` imports from it. The dev server loads it by path (`server/mobile-app-dev.ts`).
-- `scripts/mobile-boundary.verify.mjs` enforces all three and runs in `npm run lint` and `npm test`. Don't loosen it. If you need UI logic from `src/`, rebuild it here. If you need non-UI logic, add a server route that does the work, or, if it belongs to rendering, move it into `composition/`.
+- The check scans JS/TS imports, `import.meta.glob` and CSS `@import`. It runs in `npm run lint` and `npm test`, and its error names the file that is outside the engine.
+- Don't loosen the check, and don't move upstream files to make an import pass. If you need UI logic from `src/`, rebuild it here. If you need non-UI logic, add a server route that does the work.
 
 ## Contract
 
@@ -21,7 +22,7 @@ A separate app for using OpenChatCut on a phone (watch a draft, comment, make sm
 - Requests are same-origin, so the server's loopback and Origin checks pass with no token. Don't add CORS or ship a token to the page.
 - **Edits** (owner's call, 2026-12-19): every phone edit goes through the MCP tools agents use (`/api/external-mcp/mcp`; offline sessions edit with no desktop tab open). There is no mobile-only write path: don't add write routes to `mobile-api.ts` or write the store. The first screen that edits adds a small MCP client in `mobile/app/`. Same-origin pages get the MCP token from the editor bootstrap (`server/plugins/external-agent.ts`).
 - **Review verdict**: `review-status:<projectId>` (`shared/review-status.ts`) holds `approved` or `needs-changes`, beside the comments in `review:<projectId>`. It's set with MCP `manage_review_comments` `action=set_status`. Every `manage_review_comments` result includes it, so the agent's pull reads it from its `list` call.
-- **Preview**: `app/Preview.tsx` mounts `@remotion/player` with `composition/`'s `TimelineComposition` and the same props `remotion/Root.tsx` renders with, so the phone shows the export's frames. It plays master media. The desktop's preview proxies (`src/media/previewMedia.ts`) aren't wired here yet.
+- **Preview**: `app/Preview.tsx` mounts `@remotion/player` with `TimelineComposition` and the same props `remotion/Root.tsx` renders with, so the phone shows the export's frames. It plays master media. The desktop's preview proxies (`src/media/previewMedia.ts`) aren't wired here yet.
 
 ## Run it
 
@@ -61,7 +62,7 @@ One screen per PR, on a branch `clonk/mobile-<screen>` off `clonk/main`. Each PR
 | 3 | Clip selected: edge trim | Not started | Trim, split and nudge through MCP edit tools. The edge frame from the player. |
 | 4 | Tool sheet: volume | Not started | Volume, fade and duck through MCP. |
 | 5 | Captions list | Not started | Caption cues read. Text edits (text is baked into PNGs today). |
-| 6 | Transition picker | Not started | Transition types (`composition/`) and a set-transition MCP edit. |
+| 6 | Transition picker | Not started | Transition types (engine) and a set-transition MCP edit. |
 | 7 | Review mode | Not started | Comments and the verdict through MCP `manage_review_comments`. The verdict is per project for now, not per version. |
 | 8 | Agent bottom sheet | Not started | Agent runs (`server/agent-runs`) and proposal apply or reject. |
 | 9 | Export sheet | Not started | Export submit and status (`server/plugins/export-job-routes.ts`). |

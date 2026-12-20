@@ -1,4 +1,4 @@
-import type { TranscriptWord } from '../../composition/transcript/types';
+import type { TranscriptWord } from './types';
 
 export type SilenceRule =
   | { mode: 'compress'; maxMs: number }

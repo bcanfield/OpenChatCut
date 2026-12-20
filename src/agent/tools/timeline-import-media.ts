@@ -5,7 +5,7 @@
 // timecode (a camera file may start at 01:00:00:00 or at time of day), while an
 // OpenChatCut clip's srcInFrame counts from the file's first frame. Converting
 // needs the file's timecode origin, which this module resolves.
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import {
   ZERO, add, cmp, formatSeconds, fromFrames, isZero, rational, sub, type Rational,
 } from './timeline-import-rational';

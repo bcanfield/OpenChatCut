@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type PropsWithChildren } from 'react';
-import type { ClipTransform, Keyframe, KeyframeEasing, KeyframeProp, TimelineItem } from '../../../composition/editor/types';
-import { clipPeakVolume, sampleKeyframes } from '../../../composition/editor/keyframes';
+import type { ClipTransform, Keyframe, KeyframeEasing, KeyframeProp, TimelineItem } from '../../editor/types';
+import { clipPeakVolume, sampleKeyframes } from '../../editor/keyframes';
 import { KEYFRAME_PROPS, getKeyframePropertyDefinition } from '../../editor/keyframeRegistry';
 import { useT } from '../../i18n/locale';
 import { Icon } from '../icons';
@@ -11,7 +11,7 @@ import {
   flexCropPxToFraction,
   normalizedFlexCrop,
   type FlexCropEdge,
-} from '../../../composition/editor/flexCrop';
+} from '../../editor/flexCrop';
 import { ScalarControl } from './ScalarControl';
 import { snapScalar } from './scalarMath';
 

@@ -1,4 +1,4 @@
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 
 export type ProjectDocumentKind = 'text' | 'docx' | 'pdf';
 

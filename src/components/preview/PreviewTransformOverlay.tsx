@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react';
 import type { PlayerRef } from '@remotion/player';
-import type { FlexCrop, ClipTransform, KeyframeProp, TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { FlexCrop, ClipTransform, KeyframeProp, TimelineItem, TimelineState } from '../../editor/types';
 import { t } from '../../i18n/locale';
 import {
   cyclePreviewCandidate,
@@ -28,7 +28,7 @@ import {
   type PreviewScaleEdge,
   type PreviewSize,
 } from './previewTransform';
-import { canPreviewTextEdit, previewTextEditFields } from '../../../composition/components/preview/previewTextEdit';
+import { canPreviewTextEdit, previewTextEditFields } from './previewTextEdit';
 import { PreviewTextEditBar } from './PreviewTextEditBar';
 
 export interface PreviewTransformOverlayProps {

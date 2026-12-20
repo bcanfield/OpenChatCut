@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import './InspectorVisualControls.css';
 import { theme } from '../../theme';
-import type { ClipEffect, ClipEffectValue, ClipFilters, TimelineItem } from '../../../composition/editor/types';
-import { ALL_FX as FX_EFFECTS, LUT_EFFECTS } from '../../../composition/gl/fx/effects';
-import type { SelectedPreviewStatus } from '../../../composition/gl/previewAdapter';
+import type { ClipEffect, ClipEffectValue, ClipFilters, TimelineItem } from '../../editor/types';
+import { ALL_FX as FX_EFFECTS, LUT_EFFECTS } from '../../gl/fx/effects';
+import type { SelectedPreviewStatus } from '../../gl/previewAdapter';
 import { useT } from '../../i18n/locale';
 import { ColorParamInput, SliderRow } from './InspectorKeyframeControls';
 import type { AutoGradeControlProps } from './InspectorTypes';

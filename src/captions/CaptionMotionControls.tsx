@@ -1,5 +1,5 @@
-import type { CaptionMotionPreset } from '../../composition/captions/types';
-import { CAPTION_MOTION_OPTIONS } from '../../composition/captions/captionMotion';
+import type { CaptionMotionPreset } from './types';
+import { CAPTION_MOTION_OPTIONS } from './captionMotion';
 import { useT } from '../i18n/locale';
 
 interface CaptionMotionControlsProps {

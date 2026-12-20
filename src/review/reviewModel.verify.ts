@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../editor/types';
 import {
   appendReviewReply,
   createReviewComment,

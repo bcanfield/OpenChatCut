@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { loadProjectFonts } from '../composition/fonts/googleFonts.ts';
+import { loadProjectFonts } from '../src/fonts/googleFonts.ts';
 import { App } from './app/App.tsx';
 // Stylesheets load here, not in the screens, so screens render under the
 // node verifies (which cannot import .css). One file per screen.

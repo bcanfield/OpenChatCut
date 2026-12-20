@@ -3,10 +3,10 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { analyzeAutoGrade, type AutoGradeResponse } from '../color/autoGrade';
 import type { t as translate } from '../i18n/locale';
 import { showAppToast } from '../ui/appToast';
-import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
+import { sourceWindowForTimelineRange } from './sourceLimit';
 import type { EditorCommands } from './store';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
-import { selectedIdsOf } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from './types';
+import { selectedIdsOf } from './types';
 
 type Translate = typeof translate;
 

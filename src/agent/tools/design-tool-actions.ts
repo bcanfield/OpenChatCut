@@ -5,7 +5,7 @@ import {
   type DesignColor,
   type DesignFont,
   type DesignStyle,
-} from '../../../composition/editor/types';
+} from '../../editor/types';
 import { DESIGN_STYLE_PRESETS, findPreset } from '../../editor/design-presets';
 import {
   deleteOwnedStyle,

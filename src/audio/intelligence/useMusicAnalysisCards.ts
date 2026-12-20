@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { areModelPacksInstalled } from '../../../shared/model-packs';
 import { musicAnalysisStatus, subscribeMusicAnalysis } from './jobs';
 import { loadMusicAnalysisForAsset } from './store';

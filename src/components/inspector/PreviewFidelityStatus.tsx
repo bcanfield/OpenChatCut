@@ -1,5 +1,5 @@
 import { theme } from '../../theme';
-import type { SelectedPreviewStatus } from '../../../composition/gl/previewAdapter';
+import type { SelectedPreviewStatus } from '../../gl/previewAdapter';
 import { t, useT } from '../../i18n/locale';
 
 function fallbackReasonText(status: SelectedPreviewStatus): string {

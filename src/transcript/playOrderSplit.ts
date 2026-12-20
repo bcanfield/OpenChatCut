@@ -1,6 +1,6 @@
-import { msToFrame, type TranscriptVariant, type TranscriptWord } from '../../composition/transcript/types';
-import { keptSegments, type KeptSegment } from '../../composition/transcript/edit';
-import { wordSegmentLookup } from '../../composition/transcript/wordSegments';
+import { msToFrame, type TranscriptVariant, type TranscriptWord } from './types';
+import { keptSegments, type KeptSegment } from './edit';
+import { wordSegmentLookup } from './wordSegments';
 
 // Splitting a clip whose speech blocks have been re-ordered (transcriptPlayOrder).
 //

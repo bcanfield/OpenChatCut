@@ -1,6 +1,6 @@
 import { applyLibraryToClip, applyLibraryToTrack } from '../components/timeline/libraryDropActions';
 import { makeDraft } from '../editor/store';
-import type { MediaAsset, TimelineState } from '../../composition/editor/types';
+import type { MediaAsset, TimelineState } from '../editor/types';
 import type { LibraryDragPayload } from '../library/drag';
 import { pluginResourceItems } from '../library/pluginResources';
 import { pluginTemplates } from '../library/pluginTemplateCatalog';

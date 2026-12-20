@@ -1,5 +1,5 @@
-import { sequenceReferenceError } from '../../composition/editor/sequenceGraph';
-import { timelineDuration, type ProjectDoc } from '../../composition/editor/types';
+import { sequenceReferenceError } from '../editor/sequenceGraph';
+import { timelineDuration, type ProjectDoc } from '../editor/types';
 
 export interface SequenceLibraryOption {
   id: string;

@@ -8,7 +8,7 @@ import {
 } from './layouts';
 import { LAYOUT_TOOL_NAMES, execLayoutTool } from '../agent/tools/layout-tools';
 import type { AgentContext } from '../agent/context';
-import type { TimelineState } from '../../composition/editor/types';
+import type { TimelineState } from './types';
 
 const near = (a: number, b: number, eps = 1e-6): boolean => Math.abs(a - b) < eps;
 const rectNear = (a: SlotRect, b: SlotRect): boolean =>

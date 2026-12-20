@@ -5,14 +5,3 @@
 .project-body { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 0 12px; }
 .project-preview { width: 100%; height: 42dvh; background: var(--black); }
 .project-meta, .project-note { margin: 0; color: var(--text-2); font-size: 13.5px; text-align: center; }
-.project-open {
-  min-height: var(--target);
-  display: grid;
-  place-items: center;
-  padding: 0 18px;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-  text-decoration: none;
-}

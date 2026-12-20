@@ -11,7 +11,7 @@ import {
   type ExternalDraftCheckpoint,
 } from '../../src/agent/external-edit-session.ts';
 import type { Operation } from '../../src/agent/proposal.ts';
-import type { ProjectDoc } from '../../composition/editor/types.ts';
+import type { ProjectDoc } from '../../src/editor/types.ts';
 import {
   projectEditOwnershipKey,
   projectEditOwnershipMatches,

@@ -1,7 +1,7 @@
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 import assert from 'node:assert/strict';
 import type { AgentContext } from '../context.ts';
-import { activeEditorState, activeTimeline, type MediaAsset, type ProjectDoc } from '../../../composition/editor/types.ts';
+import { activeEditorState, activeTimeline, type MediaAsset, type ProjectDoc } from '../../editor/types.ts';
 import { historyReduce, type History } from '../../editor/reduce.ts';
 import type { EditorCommands } from '../../editor/store.ts';
 import { execIsolateVoiceTool, ISOLATE_VOICE_TOOL_SCHEMAS } from './isolate-voice-tools.ts';

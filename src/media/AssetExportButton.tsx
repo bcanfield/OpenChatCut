@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { MediaAsset } from '../../composition/editor/types';
+import type { MediaAsset } from '../editor/types';
 import { useT } from '../i18n/locale';
 import { exportMediaAsset } from './assetExport';
 

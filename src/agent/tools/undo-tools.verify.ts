@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execUndoTool, UNDO_TOOL_NAMES, UNDO_TOOL_SCHEMAS } from './undo-tools';
 import { historyReduce } from '../../editor/reduce';
 import type { AnyAction } from '../../editor/store';
-import type { ProjectDoc, Timeline, TimelineItem } from '../../../composition/editor/types';
+import type { ProjectDoc, Timeline, TimelineItem } from '../../editor/types';
 
 const item = (id: string, startFrame: number): TimelineItem =>
   ({ id, track: 'A1', startFrame, durationInFrames: 30, kind: 'audio', name: id, src: `/m/${id}.wav` } as TimelineItem);

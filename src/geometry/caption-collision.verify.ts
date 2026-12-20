@@ -10,9 +10,9 @@ import {
 import { captionGeometryTargets, layoutsOf, visibleGeometryForCaptionTarget } from './caption-qa';
 import type { VisualGeometryAsset } from './visual-geometry';
 import type { GeomRect } from './geometry-math';
-import type { CaptionsData } from '../../composition/captions/types';
-import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
-import { resolveEffectiveCaptionLanes } from '../../composition/captions/lanes';
+import type { CaptionsData } from '../captions/types';
+import type { ProjectDoc, TimelineState } from '../editor/types';
+import { resolveEffectiveCaptionLanes } from '../captions/lanes';
 
 const geometryWith = (face: GeomRect | null): VisualGeometryAsset => ({
   assetId: 'a',

@@ -1,7 +1,7 @@
 export { PROJECT_TOOL_SCHEMAS, PROJECT_TOOL_NAMES } from './schemas/project-tools';
 import type { AgentContext } from '../context';
-import type { ProjectDoc, TimelineState } from '../../../composition/editor/types';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
+import type { ProjectDoc, TimelineState } from '../../editor/types';
+import { hasOperationalTranscript } from '../../transcript/types';
 import {
   docFromTimeline,
   listProjects,

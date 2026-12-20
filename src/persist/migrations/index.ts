@@ -1,7 +1,7 @@
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version.js';
-import type { ProjectDoc } from '../../../composition/editor/types.js';
+import type { ProjectDoc } from '../../editor/types.js';
 import { fitTimelineItems } from '../../editor/clipFit.js';
-import { sequenceGraphError } from '../../../composition/editor/sequenceGraph.js';
+import { sequenceGraphError } from '../../editor/sequenceGraph.js';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision.js';
 import {
   dedupeAssets,

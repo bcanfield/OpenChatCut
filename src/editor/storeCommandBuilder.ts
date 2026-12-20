@@ -1,22 +1,22 @@
-import { copyTranscriptIdentity } from '../../composition/transcript/identity';
+import { copyTranscriptIdentity } from '../transcript/identity';
 import type { AtomicAction, ProjectDispatch } from './reduce';
 import { maxOrder, projectReduce } from './reduce';
 import { sourceRevisionOf } from './mediaSourceRevision';
-import { isTimelineMediaAssetKind } from '../../composition/editor/mediaTypes';
+import { isTimelineMediaAssetKind } from './mediaTypes';
 import { planOverwrite } from './overwrite';
 import {
   resolveTimelineRenderPlan,
   sequenceReferenceError,
-} from '../../composition/editor/sequenceGraph';
+} from './sequenceGraph';
 import { planSlip } from './slip';
-import { sourceFramesToTimelineFrames } from '../../composition/editor/sourceLimit';
+import { sourceFramesToTimelineFrames } from './sourceLimit';
 import type { EditorCommands } from './storeCommands';
 import {
   activeEditorState,
   activeTimeline,
   defaultTrackId,
   resolveTrackId,
-} from '../../composition/editor/types';
+} from './types';
 import type {
   Marker,
   MediaAsset,
@@ -26,7 +26,7 @@ import type {
   TimelineItem,
   TrackId,
   TrackKind,
-} from '../../composition/editor/types';
+} from './types';
 
 // Ids must stay unique across sessions: items are persisted to IndexedDB, so a
 // process-local counter (which resets to 0 on every reload) would regenerate ids

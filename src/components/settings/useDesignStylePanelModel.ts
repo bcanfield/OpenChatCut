@@ -5,7 +5,7 @@ import {
   colorOf,
   fontOf,
   type DesignStyle,
-} from '../../../composition/editor/types';
+} from '../../editor/types';
 import {
   deleteOwnedStyle,
   loadOwnedStyles,

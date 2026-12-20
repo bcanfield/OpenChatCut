@@ -4,14 +4,14 @@ import {
   DEFAULT_WATERMARK,
   resolveTrackId,
   type AspectFit,
-} from '../../../composition/editor/types';
+} from '../../editor/types';
 import {
   projectLinkGroups,
   projectTimelineItem,
   projectTimelineTracks,
   projectTransition,
 } from './timeline-item-projection';
-import { trimStartTiming } from '../../../composition/editor/sourceLimit';
+import { trimStartTiming } from '../../editor/sourceLimit';
 
 type Args = Record<string, unknown>;
 

@@ -1,6 +1,6 @@
 export { WATERMARK_TOOL_SCHEMAS, WATERMARK_TOOL_NAMES } from './schemas/watermark-tools';
 import type { AgentContext } from '../context';
-import type { Watermark, WatermarkPosition } from '../../../composition/editor/types';
+import type { Watermark, WatermarkPosition } from '../../editor/types';
 
 // ═════════════════════════════════════ ══════════════════════════════════════
 // Text watermark tool (updateWatermark)

@@ -7,13 +7,13 @@ import { usePluginPacks } from '../library/pluginResources';
 import { useOfflineMedia } from '../media/useOfflineMedia';
 import { loadCreativeMode, saveCreativeMode } from '../persist/projectStore';
 import { loadChatAutoApply } from '../persist/sessionPrefs';
-import type { SelectedPreviewStatus } from '../../composition/gl/previewAdapter';
+import type { SelectedPreviewStatus } from '../gl/previewAdapter';
 import { showAppToast } from '../ui/appToast';
 import { TEMPLATES } from './initial';
 import { planInspectorBatch } from './inspectorBatch';
 import type { EditorCommands } from './store';
-import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
-import { selectedIdsOf } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineState } from './types';
+import { selectedIdsOf } from './types';
 
 interface EditorAgentEnvironmentOptions {
   state: TimelineState;

@@ -1,8 +1,8 @@
 import type { RenderMediaOnWebProgress } from '@remotion/web-renderer';
 import type { ComponentType } from 'react';
-import type { TimelineCompositionProps } from '../../composition/editor/TimelineComposition';
-import { timelineDuration, type ProjectDoc, type TimelineState } from '../../composition/editor/types';
-import { resolveTimelineRenderPlan } from '../../composition/editor/sequenceGraph';
+import type { TimelineCompositionProps } from '../editor/TimelineComposition';
+import { timelineDuration, type ProjectDoc, type TimelineState } from '../editor/types';
+import { resolveTimelineRenderPlan } from '../editor/sequenceGraph';
 import { webScaledExportDimensions, type ExportResolution } from './mediaSettings';
 import {
   browserEncoderBitrate,
@@ -14,7 +14,7 @@ import {
 } from './browserEncoderProbe';
 // The local renderer's per-frame budget, shared so both engines agree.
 import { DEFAULT_RENDER_TIMEOUT_MS } from '../../remotion/render-timeout.mjs';
-import { withSoftwareVideoDecode } from '../../composition/media/softwareVideoDecode';
+import { withSoftwareVideoDecode } from '../media/softwareVideoDecode';
 
 /**
  * Route notices, not errors: each is shown while the local renderer takes
@@ -318,7 +318,7 @@ async function executeBrowserRender(
   };
   armStall();
   try {
-    const { TimelineComposition } = await (options.loadComposition ?? (() => import('../../composition/editor/TimelineComposition')))();
+    const { TimelineComposition } = await (options.loadComposition ?? (() => import('../editor/TimelineComposition')))();
     throwIfAborted(signal);
     const result = await withSoftwareVideoDecode(() => config.renderer.renderMediaOnWeb({
       composition: {

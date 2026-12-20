@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
-import type { MediaAsset, ProjectDoc } from '../../composition/editor/types';
+import type { MediaAsset, ProjectDoc } from './types';
 import { findCanonicalMediaAsset } from './mediaContentIdentity';
 import { projectReduce } from './reduce';
 import {

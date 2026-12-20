@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { TimelineState, MediaAsset } from '../../../composition/editor/types';
+import type { TimelineState, MediaAsset } from '../../editor/types';
 import { makeDraft } from '../../editor/store';
 import { docFromTimeline } from '../../persist/projectStore';
 import { validateGenericAdd } from './edit-item-generic';

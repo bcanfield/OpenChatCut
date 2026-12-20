@@ -1,6 +1,6 @@
 // ProjectDoc → rows for human output. Kept out of the command modules so each
 // command stays a thin mapping from flags to store calls.
-import type { ProjectDoc, Timeline, TimelineItem } from '../composition/editor/types.ts';
+import type { ProjectDoc, Timeline, TimelineItem } from '../src/editor/types.ts';
 import { CliError } from './errors.ts';
 import { formatDuration } from './output.ts';
 

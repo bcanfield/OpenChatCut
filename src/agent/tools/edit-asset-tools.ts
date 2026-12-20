@@ -1,8 +1,8 @@
 export { EDIT_ASSET_TOOL_SCHEMAS, EDIT_ASSET_TOOL_NAMES } from './schemas/edit-asset-tools';
 import type { AgentContext } from '../context';
-import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineItem } from '../../editor/types';
 import { isSourceClockMetadata } from '../../editor/timecode';
-import { prepareTemplate } from '../../../composition/template-host';
+import { prepareTemplate } from '../../template-host';
 
 // edit_asset: Change/delete "library assets" (assets in the media pool, non-timeline clips).
 // - update: rename / change props / change the source code of the code class asset (MG) - changing the code must first go through the MG sandbox.

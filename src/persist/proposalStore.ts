@@ -2,7 +2,7 @@
 // server-backed KV. Survives refresh/browser changes. Persisted data is untrusted.
 
 import type { AnyAction } from '../editor/store';
-import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineState } from '../editor/types';
 import type { Operation, Proposal, ProposalOption } from '../agent/proposal';
 import { migrateProjectDoc } from './projectStore';
 import {

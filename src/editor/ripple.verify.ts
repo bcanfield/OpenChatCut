@@ -2,7 +2,7 @@
 //   npx tsx src/editor/ripple.check.ts
 import assert from 'node:assert';
 import { reduce } from './reduce';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from './types';
 
 const clip = (id: string, startFrame: number, durationInFrames: number, track: TimelineItem['track'] = 'V1'): TimelineItem =>
   ({ id, track, startFrame, durationInFrames, kind: 'text', name: id });

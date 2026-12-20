@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { MusicAnalysisCardState } from '../audio/intelligence/useMusicAnalysisCards';
 import { Icon } from '../components/icons';
-import type { MediaAsset, MediaFolder } from '../../composition/editor/types';
+import type { MediaAsset, MediaFolder } from '../editor/types';
 import { useFixedVirtualGrid } from '../hooks/useFixedVirtualGrid';
 import { useT } from '../i18n/locale';
 import { MediaAssetCard, MediaFolderCard, MediaParentFolderCard } from './MediaPoolCard';

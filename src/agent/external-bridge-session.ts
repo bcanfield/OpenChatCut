@@ -6,7 +6,7 @@ import {
   type ExternalEditSession,
 } from './external-edit-session';
 import type { StoredExternalProposal } from '../persist/externalProposalStore';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 
 export const EXTERNAL_ACTIVE_STATUSES = new Set<ExternalEditSession['status']>([
   'drafting',

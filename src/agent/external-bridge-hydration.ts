@@ -1,4 +1,4 @@
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import { replayActions } from '../editor/store';
 import type { StoredExternalProposal } from '../persist/externalProposalStore';
 import type { ExternalBridgePersistence } from './external-proposal-apply';

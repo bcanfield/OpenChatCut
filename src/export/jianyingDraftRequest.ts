@@ -9,14 +9,14 @@
 // cannot nest, so sequence items are flattened into the clips and captions they
 // show (sequenceFlatten).
 import { captionPages } from '../captions/exportCaptions';
-import { joinCaptionWords } from '../../composition/captions/types';
+import { joinCaptionWords } from '../captions/types';
 import {
   activeTimeline, captionOverlayVisible, captionTrackEntries, timelineTrackIds, trackAlias,
   type AspectFit, type ProjectDoc, type TimelineItem, type TrackId,
-} from '../../composition/editor/types';
-import { previewTextEditFields } from '../../composition/components/preview/previewTextEdit';
+} from '../editor/types';
+import { previewTextEditFields } from '../components/preview/previewTextEdit';
 import { placeRange, timelinePlacements, type TimelinePlacement } from '../editor/sequenceFlatten';
-import { sourceFrameAt, timelineFramesToSourceFrames } from '../../composition/editor/sourceLimit';
+import { sourceFrameAt, timelineFramesToSourceFrames } from '../editor/sourceLimit';
 import { transcriptSegments } from './fcpxml';
 
 export type JianyingDraftClipKind = 'video' | 'image' | 'gif' | 'audio' | 'graphic';

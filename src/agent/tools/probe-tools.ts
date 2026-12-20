@@ -5,7 +5,7 @@ export { PROBE_TOOL_SCHEMAS, PROBE_TOOL_NAMES } from './schemas/probe-tools';
 // before finalize_uploaded_asset so it can pass measured hasAudioTrack/fps/duration
 // metadata; transcription remains a separate explicit transcribe_track call.
 import type { AgentContext } from '../context';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 
 type Args = Record<string, unknown>;
 

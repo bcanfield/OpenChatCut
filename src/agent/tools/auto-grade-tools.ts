@@ -1,8 +1,8 @@
 export { AUTO_GRADE_TOOL_SCHEMAS, AUTO_GRADE_TOOL_NAMES } from './schemas/auto-grade-tools';
 import type { AgentContext } from '../context';
-import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { TimelineItem, TimelineState } from '../../editor/types';
 import { analyzeAutoGrade, type AutoGradeResponse } from '../../color/autoGrade';
-import { sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
+import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
 
 type Args = Record<string, unknown>;
 

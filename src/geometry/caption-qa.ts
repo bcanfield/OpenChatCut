@@ -4,20 +4,20 @@
  * transcript can therefore be checked against an unrelated talking-head clip.
  */
 
-import type { MediaAsset, ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
-import { timelineTrackIds, trackKind } from '../../composition/editor/types';
-import type { CaptionLayout, CaptionsData } from '../../composition/captions/types';
-import { activePage, paginate } from '../../composition/captions/types';
+import type { MediaAsset, ProjectDoc, TimelineItem, TimelineState } from '../editor/types';
+import { timelineTrackIds, trackKind } from '../editor/types';
+import type { CaptionLayout, CaptionsData } from '../captions/types';
+import { activePage, paginate } from '../captions/types';
 import {
   buildLaneGroups,
   resolveEffectiveCaptionLanes,
   type CaptionPlacementSource,
-} from '../../composition/captions/lanes';
-import { applyWordOverrides, resolveCaptionWordIndices, resolveCaptionWords, resolveEntryWords } from '../../composition/captions/resolve';
-import { orderedCaptionSourceEntries } from '../../composition/captions/sourceOrder';
-import { isManualCaptionEntry } from '../../composition/captions/manualCaptions';
-import { effectivePreset } from '../../composition/captions/renderStyles';
-import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
+} from '../captions/lanes';
+import { applyWordOverrides, resolveCaptionWordIndices, resolveCaptionWords, resolveEntryWords } from '../captions/resolve';
+import { orderedCaptionSourceEntries } from '../captions/sourceOrder';
+import { isManualCaptionEntry } from '../captions/manualCaptions';
+import { effectivePreset } from '../captions/renderStyles';
+import { sourceWindowForTimelineRange } from '../editor/sourceLimit';
 import { projectGeometryThroughItem } from './placement';
 import type { ExportQaIssue } from '../export/quality';
 import {

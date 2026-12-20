@@ -1,6 +1,6 @@
 import { loadServerRunDraft, type ServerRunDraft } from './serverRunDraftStore';
 import { revisionOf } from './external-edit-session';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import { policyForTool } from './execution-policy';
 import {
   isFrozenVerdict,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { TimelineItem, TimelineState, TransitionItem } from '../../../composition/editor/types';
+import type { TimelineItem, TimelineState, TransitionItem } from '../../editor/types';
 import { clipMediaGeometry } from './clipMediaGeometry';
 import {
   MAX_RULER_TICKS,

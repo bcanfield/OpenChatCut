@@ -1,7 +1,7 @@
 export { SHADER_TOOL_SCHEMAS, SHADER_TOOL_NAMES } from './schemas/shader-tools';
 import type { AgentContext } from '../context';
-import type { FxDef, FxProperty } from '../../../composition/gl/fx/uniforms';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { FxDef, FxProperty } from '../../gl/fx/uniforms';
+import type { MediaAsset } from '../../editor/types';
 import { generateAgentText } from '../client';
 import {
   FORBIDDEN_GLSL_DIRECTIVES as FORBIDDEN,
@@ -25,7 +25,7 @@ export { validateTransitionShaderSource } from '../../gl/customTransitions';
 // The contract matches runtime.ts renderFx: one input fragment shader receives sampler2D u_input (unit 0),
 // float u_width/u_height, vec2 u_resolution, float u_aspect, float u_time, and u_<key> for each
 // adjustable property. varying=v_texCoord and output=fragColor under GLSL ES 3.00.
-// See composition/gl/fx/crt.frag and composition/gl/runtime.ts.
+// See src/gl/fx/crt.frag and src/gl/runtime.ts.
 // ═══════════════════════════════════════════════════════════════════════════
 
 type Args = Record<string, unknown>;
@@ -247,7 +247,7 @@ export interface ShaderRefs { imageAssets: MediaAsset[]; codeRef: ShaderCodeRef 
 async function lookupFxRef(id: string): Promise<ShaderCodeRef | null> {
   if (typeof document === 'undefined') return null;
   try {
-    const m = await import('../../../composition/gl/fx/effects');
+    const m = await import('../../gl/fx/effects');
     const def = m.ALL_FX[id] ?? m.CUSTOM_FX[id];
     return def ? { id: def.id, kind: 'effect', label: def.name, frag: def.frag } : null;
   } catch {
@@ -397,7 +397,7 @@ export async function execShaderTool(name: string, args: Args, ctx: AgentContext
   try {
     // Registration writes to the GL runtime's in-memory registry, which only exists
     // where GL runs; the import stays lazy so this module remains node-safe.
-    const { registerCustomFx } = await import('../../../composition/gl/fx/effects');
+    const { registerCustomFx } = await import('../../gl/fx/effects');
     registerCustomFx(def);
   } catch (e) {
     return { error: `shader registration failed: ${e instanceof Error ? e.message : String(e)}`, glsl };

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 import { trackDeletePlan } from './trackDelete';
 
 const base = {

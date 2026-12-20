@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react';
-import type { CaptionsData } from '../../composition/captions/types';
+import type { CaptionsData } from '../captions/types';
 import type { IconName } from '../components/icons';
 import {
   captionTrackEntries,
@@ -7,7 +7,7 @@ import {
   type TimelineItem,
   type TimelineState,
   type TrackId,
-} from '../../composition/editor/types';
+} from '../editor/types';
 import { useT } from '../i18n/locale';
 import { sanitizeFileName } from '../media/fileName';
 import {

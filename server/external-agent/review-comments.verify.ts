@@ -56,6 +56,7 @@ await rejected({ action: 'reply', commentId: 'comment-two', text: '   ' }, /repl
 await rejected({ action: 'resolve' }, /commentId is required/);
 await rejected({ action: 'delete', commentId: 'comment-two' }, /action must be/);
 await rejected({ action: 'set_status', status: 'lgtm' }, /status must be/);
+await rejected({ action: 'set_status' }, /status must be/);
 assert.equal((entries.get('review:proj') as ReviewComment[]).length, 2, 'failed calls change nothing');
 
 // The verdict: set, carried on every result (the pull's list included), cleared.

@@ -2,7 +2,7 @@
 // The main Timeline component and the removed component components (Toolbar/Ruler/TrackLane/useTimelinePointer) are taken from here.
 // Ensure that geometry and copy have only one true source. All copied verbatim from the top of Timeline.tsx.
 import { theme } from '../../theme';
-import type { TimelineItem, TimelineState, TrackId, TransitionItem } from '../../../composition/editor/types';
+import type { TimelineItem, TimelineState, TrackId, TransitionItem } from '../../editor/types';
 import {
   TIMELINE_DEFAULT_TRACK_HEIGHT,
   TIMELINE_RULER_HEIGHT,

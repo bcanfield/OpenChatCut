@@ -3,8 +3,8 @@ export { LAYOUT_TOOL_SCHEMAS, LAYOUT_TOOL_NAMES } from './schemas/layout-tools';
 // The tool calculates the scale/x/y/crop of each slot for the Agent (cover is not stretched), one batch = one step undo,
 // Eliminate the cycle of "manually adjusting transform → view_timeline_frames screenshot alignment".
 import type { AgentContext } from '../context';
-import type { TimelineItem } from '../../../composition/editor/types';
-import { timelineTrackIds, trackKind } from '../../../composition/editor/types';
+import type { TimelineItem } from '../../editor/types';
+import { timelineTrackIds, trackKind } from '../../editor/types';
 import {
   LAYOUT_IDS, layoutSlots, placeInSlot,
   type LayoutId, type LayoutMode, type PipCorner,

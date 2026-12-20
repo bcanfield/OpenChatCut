@@ -3,7 +3,7 @@
 // Runs in Node: window.openChatCutDesktop mocks the project-store transport;
 // the memory map covers the no-IndexedDB path.
 import assert from 'node:assert/strict';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
 import { saveMusicAnalysis, loadMusicAnalysisForAsset } from './store';
 import { MUSIC_MODEL_PACK_FINGERPRINTS } from './types';

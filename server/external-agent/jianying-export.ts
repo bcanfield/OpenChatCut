@@ -12,7 +12,7 @@ import { ffprobeBin } from '../media-binaries.ts';
 import { uploadReadDirs } from '../media-dir.ts';
 import { resolveMediaReference } from '../media-references.ts';
 import { resolveProductAsset } from '../product-assets.ts';
-import type { AspectFit, TimelineItem, TimelineState } from '../../composition/editor/types.ts';
+import type { AspectFit, TimelineItem, TimelineState } from '../../src/editor/types.ts';
 import { capcutLaunch } from './capcut-command.ts';
 
 /** dev / worktree upload root; isolated profiles read only their own store but

@@ -1,5 +1,5 @@
 import { createMediaSourceRevision } from '../../editor/mediaSourceRevision';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { safeSourceFilename } from '../../media/sourceFilename';
 import {
   saveUploadFinalizeJournal,

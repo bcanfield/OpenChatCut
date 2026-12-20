@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import { saveAutomaticVersion } from './versionStore';
 
 export const AUTO_VERSION_IDLE_MS = 30_000;

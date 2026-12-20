@@ -4,8 +4,8 @@
 // 输出(越界/重叠)的校验。LLM 用 stub 喂 canned JSON,绝不联网。
 import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
-import type { TimelineState } from '../../../composition/editor/types';
-import type { TranscriptWord } from '../../../composition/transcript/types';
+import type { TimelineState } from '../../editor/types';
+import type { TranscriptWord } from '../../transcript/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 import { execHighlightTool, validateHighlights, setHighlightSelector } from './highlight-tool';

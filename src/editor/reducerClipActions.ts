@@ -1,18 +1,18 @@
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
-import { trackEnd } from '../../composition/editor/types';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
+import type { TimelineItem, TimelineState } from './types';
+import { trackEnd } from './types';
+import { hasOperationalTranscript } from '../transcript/types';
 import { capFade } from './clipFit';
-import { scaleItemKeyframes, trimItemKeyframesStart, upsertKeyframe } from '../../composition/editor/keyframes';
-import { sourceFramesToTimelineFrames, sourceSpanForSpeed } from '../../composition/editor/sourceLimit';
-import { trimZoomStart } from '../../composition/editor/zoom';
+import { scaleItemKeyframes, trimItemKeyframesStart, upsertKeyframe } from './keyframes';
+import { sourceFramesToTimelineFrames, sourceSpanForSpeed } from './sourceLimit';
+import { trimZoomStart } from './zoom';
 import { coerceKeyframeValue, supportsKeyframeProperty } from './keyframeRegistry';
 import { planSlip } from './slip';
 import { createMediaSourceRevision } from './mediaSourceRevision';
-import { isTimelineMediaAssetKind } from '../../composition/editor/mediaTypes';
-import { setBackgroundFillState } from '../../composition/editor/backgroundFill';
+import { isTimelineMediaAssetKind } from './mediaTypes';
+import { setBackgroundFillState } from './backgroundFill';
 import { normalizeSha256Hash } from '../../shared/content-hash.js';
-import { applyRippleShifts, linkedItemIds, moveItemWithGroups, retimeItemWithGroups } from '../../composition/editor/linkGroups';
-import { clampMoveDeltaToTrackGaps } from '../../composition/editor/trackCollision';
+import { applyRippleShifts, linkedItemIds, moveItemWithGroups, retimeItemWithGroups } from './linkGroups';
+import { clampMoveDeltaToTrackGaps } from './trackCollision';
 import type { Action } from './reducerActions';
 import { contiguousFollowers, EMPTY_CURVE, isRelinkableMediaKind, lockedItem, relinkTiming, retimePatchForItem, type RelinkableTimelineItem } from './reducerTimelineHelpers';
 

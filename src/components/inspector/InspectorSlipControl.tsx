@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { SlipPlan, SlipResult } from '../../editor/slip';
-import type { TimelineItem } from '../../../composition/editor/types';
+import type { TimelineItem } from '../../editor/types';
 import { useT } from '../../i18n/locale';
 import { Icon } from '../icons';
 

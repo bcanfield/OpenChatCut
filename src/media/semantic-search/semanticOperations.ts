@@ -1,4 +1,4 @@
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
 import { sampleAssetFrames, SemanticMediaDecodeError } from './mediaFrames';
 import { desktopNativeInferenceEnabled } from '../../transcript/desktop-inference-preference';

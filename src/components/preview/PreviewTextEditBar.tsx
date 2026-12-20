@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { TimelineItem } from '../../../composition/editor/types';
+import type { TimelineItem } from '../../editor/types';
 import { Icon } from '../icons';
 import { useT } from '../../i18n/locale';
 import {
@@ -7,7 +7,7 @@ import {
   cyclePreviewAlign,
   cyclePreviewFontWeight,
   previewTextEditFields,
-} from '../../../composition/components/preview/previewTextEdit';
+} from './previewTextEdit';
 import type { PreviewCandidateGeometry } from './previewTransform';
 
 const COLOR_SWATCHES = ['#ffffff', '#0a0a0a', '#FFD84A', '#FF5A5A', '#6EE7F9', '#7CFF9B', '#FF8FD1', '#FFA94D'];

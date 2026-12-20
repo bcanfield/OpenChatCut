@@ -1,6 +1,6 @@
 import { useRef, useState, type RefObject } from 'react';
 import type { PlayerRef } from '@remotion/player';
-import type { TimelineState } from '../../../composition/editor/types';
+import type { TimelineState } from '../../editor/types';
 import { canvasRegionRef, emitSelectionRef, regionFromDrag } from '../../agent/selection-refs';
 import { theme, themeAlpha } from '../../theme';
 import { useT } from '../../i18n/locale';

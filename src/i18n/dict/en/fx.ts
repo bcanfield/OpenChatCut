@@ -1,5 +1,5 @@
 // EN dictionary (field fragmentation, key = Chinese original text). Data files are exempt from the upper limit of row count.
-// Source: composition/gl/fx/effects.ts(name/desc/parameter label of ALL_FX/LUT_EFFECTS; display package t(),
+// Source: src/gl/fx/effects.ts(name/desc/parameter label of ALL_FX/LUT_EFFECTS; display package t(),
 // The data file itself does not move). Common words (brightness/contrast/saturation/color/direction/rotation/zoom/mode/speed) that are already in other fragments will not be collected repeatedly.
 export default {
   // ── FX names ──

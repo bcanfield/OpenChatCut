@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import type { TranscriptWord } from '../../composition/transcript/types';
+import type { TranscriptWord } from '../transcript/types';
 import { useT } from '../i18n/locale';
 import { Icon } from '../components/icons';
 import { transcriptParagraphs, transcriptTimestamp } from './transcriptParagraphs';

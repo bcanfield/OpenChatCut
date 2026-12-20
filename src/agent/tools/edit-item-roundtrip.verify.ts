@@ -6,7 +6,7 @@
 //   node scripts/run-check.mjs src/agent/tools/edit-item-roundtrip.verify.ts
 import assert from 'node:assert/strict';
 import { makeDraft } from '../../editor/store';
-import type { MediaAsset, ProjectDoc, Timeline, TimelineItem, TransitionItem, ZoomEffect } from '../../../composition/editor/types';
+import type { MediaAsset, ProjectDoc, Timeline, TimelineItem, TransitionItem, ZoomEffect } from '../../editor/types';
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 import type { AgentContext } from '../context';
 import { execCoreDataTool } from './core-data-tools';

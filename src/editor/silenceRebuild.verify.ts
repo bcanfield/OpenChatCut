@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { reduce, type Action } from './reduce';
 import { planSilenceRemoval, silenceRemovalBlocker, spansToLocalCuts } from './silenceRebuild';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TimelineItem, TimelineState } from './types';
 
 const FPS = 30;
 

@@ -1,8 +1,8 @@
 import { Composition } from 'remotion';
-import { TimelineComposition } from '../composition/editor/TimelineComposition';
-import { timelineDuration, type TimelineState } from '../composition/editor/types';
-import { resolveTimelineRenderPlan } from '../composition/editor/sequenceGraph';
-import { loadProjectFonts } from '../composition/fonts/googleFonts';
+import { TimelineComposition } from '../src/editor/TimelineComposition';
+import { timelineDuration, type TimelineState } from '../src/editor/types';
+import { resolveTimelineRenderPlan } from '../src/editor/sequenceGraph';
+import { loadProjectFonts } from '../src/fonts/googleFonts';
 
 // Register local faces; TimelineComposition registers used Google faces before render.
 loadProjectFonts();
@@ -25,7 +25,7 @@ export function Root() {
       component={TimelineComposition}
       defaultProps={{ state: EMPTY_STATE, transparent: false }}
       // Metadata comes from the timeline itself — same source of truth as the
-      // Player (see timelineDuration in composition/editor/types.ts). Min 1 frame.
+      // Player (see timelineDuration in src/editor/types.ts). Min 1 frame.
       calculateMetadata={({ props }) => {
         const { state, project, timelineId } = props;
         const durationInFrames = project && timelineId

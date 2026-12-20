@@ -7,12 +7,12 @@ import type { PlayerRef } from '@remotion/player';
 import {
   selectedIdsOf, timelineTrackIds, trackKind,
   type TimelineItem, type TimelineState,
-} from '../../../composition/editor/types';
+} from '../../editor/types';
 import { removeItemsFromState } from '../../editor/multiSelect';
 import type { EditorCommands } from '../../editor/store';
 import type { AtomicAction } from '../../editor/store';
-import { sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
-import { hasOperationalTranscript } from '../../../composition/transcript/types';
+import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
+import { hasOperationalTranscript } from '../../transcript/types';
 import type { FxClip } from './ClipContextMenu';
 import type { TimelineShortcutApi, ItemClipboard } from '../../shortcuts/timelineApi';
 import type { EditMode } from './timelineUtil';

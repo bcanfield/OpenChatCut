@@ -4,7 +4,7 @@ export { UNDO_TOOL_SCHEMAS, UNDO_TOOL_NAMES } from './schemas/undo-tools';
 // Instead apply the target ProjectDoc via applyDoc so propose→approve treats
 // the rollback as a normal, still-undoable edit.
 import type { AgentContext } from '../context';
-import type { ProjectDoc } from '../../../composition/editor/types';
+import type { ProjectDoc } from '../../editor/types';
 
 type HistoryCtx = Pick<AgentContext, 'commands' | 'getDoc' | 'getUndoTarget' | 'getRedoTarget'>;
 

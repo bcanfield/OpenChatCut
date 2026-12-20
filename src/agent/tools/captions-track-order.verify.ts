@@ -2,11 +2,11 @@ import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 import assert from 'node:assert/strict';
 import type { AgentContext } from '../context';
 import { makeDraft } from '../../editor/store';
-import type { CaptionSourceEntry, CaptionsData } from '../../../composition/captions/types';
-import { buildLaneGroups } from '../../../composition/captions/lanes';
-import { normalizeCaptionSourceEntries, orderedCaptionSourceEntries } from '../../../composition/captions/sourceOrder';
+import type { CaptionSourceEntry, CaptionsData } from '../../captions/types';
+import { buildLaneGroups } from '../../captions/lanes';
+import { normalizeCaptionSourceEntries, orderedCaptionSourceEntries } from '../../captions/sourceOrder';
 import { migrateProjectDoc } from '../../persist/projectStore';
-import { captionsOnTrack, timelineTrackIds, trackAlias, trackKind, type ProjectDoc, type Timeline, type TimelineItem } from '../../../composition/editor/types';
+import { captionsOnTrack, timelineTrackIds, trackAlias, trackKind, type ProjectDoc, type Timeline, type TimelineItem } from '../../editor/types';
 import { CAPTIONS_TOOL_SCHEMAS, execCaptionsTool } from './captions-tools';
 
 const word = (text: string) => [{ text, start: 0, end: 800 }];

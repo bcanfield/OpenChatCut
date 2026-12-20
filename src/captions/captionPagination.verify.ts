@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { captionPages } from './exportCaptions';
 import { buildCues } from './captionCues';
-import { buildCaptionPages } from '../../composition/captions/captionPages';
-import { resolveEntryWordRefs } from '../../composition/captions/resolve';
-import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, joinCaptionWords, paginate } from '../../composition/captions/types';
-import type { CaptionsData } from '../../composition/captions/types';
-import { buildCaptionWordRuns } from '../../composition/captions/captionWordRuns';
+import { buildCaptionPages } from './captionPages';
+import { resolveEntryWordRefs } from './resolve';
+import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, joinCaptionWords, paginate } from './types';
+import type { CaptionsData } from './types';
+import { buildCaptionWordRuns } from './captionWordRuns';
 
 const words = (texts: string[]) => texts.map((text, index) => ({
   text,

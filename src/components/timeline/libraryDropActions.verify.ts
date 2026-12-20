@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { MediaAsset, TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from '../../editor/types';
 import {
   applyLibraryDropIsolation,
   type IsolateVoiceSource,

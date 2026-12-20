@@ -1,15 +1,15 @@
 export { FONT_TOOL_SCHEMAS, FONT_TOOL_NAMES } from './schemas/font-tools';
 import type { AgentContext } from '../context';
-import type { TimelineState } from '../../../composition/editor/types';
-import type { CaptionsData } from '../../../composition/captions/types';
+import type { TimelineState } from '../../editor/types';
+import type { CaptionsData } from '../../captions/types';
 import {
   isLoadableFontFamily,
   searchFontCatalog,
-} from '../../../composition/fonts/googleFontCatalog';
-import { collectReferencedFonts } from '../../../composition/fonts/projectFonts';
-import { refreshSystemFonts } from '../../../composition/fonts/systemFonts';
+} from '../../fonts/googleFontCatalog';
+import { collectReferencedFonts } from '../../fonts/projectFonts';
+import { refreshSystemFonts } from '../../fonts/systemFonts';
 
-export { collectReferencedFonts } from '../../../composition/fonts/projectFonts';
+export { collectReferencedFonts } from '../../fonts/projectFonts';
 
 // search_fonts plus helpers for the submit_export confirmFontFallback gate.
 

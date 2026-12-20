@@ -1,5 +1,5 @@
 import type { AgentReference } from '../../agent/context';
-import type { MediaAsset } from '../../../composition/editor/types';
+import type { MediaAsset } from '../../editor/types';
 import { mediaAssetIds, type EditorDragPayload } from '../../editor/editorDrag';
 
 export function editorDragReference(payload: EditorDragPayload): AgentReference {

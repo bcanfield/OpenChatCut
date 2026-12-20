@@ -13,10 +13,10 @@ import { useSyncExternalStore } from 'react';
 import {
   trackAlias, trackKind,
   type Timeline, type TimelineItem, type TimelineState, type TrackId,
-} from '../../composition/editor/types';
+} from '../editor/types';
 import { makeWordFrameMapper } from './tools/transcript-find';
 import { isCjkText, speakerLabel } from '../transcript/segment';
-import { hasOperationalTranscript } from '../../composition/transcript/types';
+import { hasOperationalTranscript } from '../transcript/types';
 
 /** Media-pool / template mention kinds (the pre-existing @ reference). */
 export type AssetRefKind = 'video' | 'image' | 'audio' | 'motion-graphic' | 'gif' | 'svg' | 'document' | 'file' | 'template';

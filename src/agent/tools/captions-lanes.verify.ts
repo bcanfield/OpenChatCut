@@ -2,9 +2,9 @@
 // ① lanes.ts 引擎(auto-stack/single-lane/manual-slots/positions 分组语义)
 // ② ensureEntries 提升 ③ matchEntries 选择器 ④ 三个 action 的写入与校验
 import assert from 'node:assert/strict';
-import type { CaptionsData, CaptionSourceEntry } from '../../../composition/captions/types';
-import { buildLaneGroups } from '../../../composition/captions/lanes';
-import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
+import type { CaptionsData, CaptionSourceEntry } from '../../captions/types';
+import { buildLaneGroups } from '../../captions/lanes';
+import type { TimelineItem, TimelineState } from '../../editor/types';
 import type { AgentContext } from '../context';
 import { ensureEntries, matchEntries, execLayoutPolicy, execPositions, execSourceUpdate } from './captions-lanes';
 

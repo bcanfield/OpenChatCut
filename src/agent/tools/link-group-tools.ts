@@ -2,8 +2,8 @@
 // no media, audio or GL dependency, so the offline (tab-less) MCP executor runs it
 // against the session draft like any other draft edit; multicam-tools.ts delegates here.
 import type { AgentContext } from '../context';
-import { setLinkGroup, unlinkItems } from '../../../composition/editor/linkGroups';
-import type { TimelineState } from '../../../composition/editor/types';
+import { setLinkGroup, unlinkItems } from '../../editor/linkGroups';
+import type { TimelineState } from '../../editor/types';
 
 type Args = Record<string, unknown>;
 

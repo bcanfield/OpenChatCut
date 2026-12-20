@@ -1,7 +1,7 @@
 export { EFFECT_TOOL_SCHEMAS, EFFECT_TOOL_NAMES } from './schemas/effect-tools';
 import type { AgentContext } from '../context';
-import type { ClipEffect, ClipEffectValue, TimelineItem } from '../../../composition/editor/types';
-import { ALL_FX, serializableDefsFor } from '../../../composition/gl/fx/effects';
+import type { ClipEffect, ClipEffectValue, TimelineItem } from '../../editor/types';
+import { ALL_FX, serializableDefsFor } from '../../gl/fx/effects';
 const FX_EFFECTS = ALL_FX;
 const FX_IDS = Object.keys(ALL_FX);
 

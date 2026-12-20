@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { replayActions } from '../editor/store';
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import {
   clearProposal,
   markProposalApplying,

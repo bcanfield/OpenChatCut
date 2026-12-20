@@ -19,7 +19,7 @@ import { setAgentAutoApply } from './approval-mode';
 import { buildCodexSystemPrompt } from './codex/runtime';
 import { DEFAULT_AGENT_SETTINGS } from './settings/agentSettings';
 import type { AgentContext } from './context';
-import type { ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineItem, TimelineState } from '../editor/types';
 
 const commonPrefixLength = (a: string, b: string): number => {
   const max = Math.min(a.length, b.length);

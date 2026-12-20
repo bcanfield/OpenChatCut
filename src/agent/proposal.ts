@@ -6,7 +6,7 @@
 // Operation{tool,args,action,target,impact,risk,rationale}); we additionally
 // carry the store actions per operation so approve can replay them atomically.
 import type { AnyAction } from '../editor/store';
-import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
+import type { ProjectDoc, TimelineState } from '../editor/types';
 import { migrateProjectDoc } from '../persist/projectStore';
 
 export interface Operation {

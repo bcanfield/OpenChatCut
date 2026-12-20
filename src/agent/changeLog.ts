@@ -1,4 +1,4 @@
-import type { ProjectDoc } from '../../composition/editor/types';
+import type { ProjectDoc } from '../editor/types';
 import { migrateProjectDoc } from '../persist/projectStore';
 import { revisionOf } from './external-edit-session';
 import type { Operation } from './proposal';

@@ -14,7 +14,7 @@ import {
   type AgentExportMediaPoolPlan,
 } from '../../export/agentExportTracking';
 import type { ExportJobResult, ExportJobSnapshot } from '../../export/exportWorkflowTypes';
-import type { ProjectDoc } from '../../../composition/editor/types';
+import type { ProjectDoc } from '../../editor/types';
 
 // ═════════════════════════════════════ ══════════════════════════════════════
 // Asynchronous rendering job tool

@@ -2,10 +2,10 @@
 // kind. All three are "newer data opened by older code" or "edit invalidates
 // derived data" cases. npx tsx src/captions/captionFallback.verify.ts
 import assert from 'node:assert/strict';
-import type { TimelineItem, TimelineState } from '../../composition/editor/types';
-import type { CaptionsData } from '../../composition/captions/types';
-import { CAPTION_STYLE_BY_ID, captionStyleFor, FALLBACK_CAPTION_TEMPLATE } from '../../composition/captions/styles';
-import { effectivePreset } from '../../composition/captions/renderStyles';
+import type { TimelineItem, TimelineState } from '../editor/types';
+import type { CaptionsData } from './types';
+import { CAPTION_STYLE_BY_ID, captionStyleFor, FALLBACK_CAPTION_TEMPLATE } from './styles';
+import { effectivePreset } from './renderStyles';
 import { captionTimingFingerprint, isTranslationStale } from './translate';
 import { timelineToFcpxml } from '../export/fcpxml';
 

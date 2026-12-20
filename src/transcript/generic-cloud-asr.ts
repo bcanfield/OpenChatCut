@@ -8,7 +8,7 @@ import type {
   TranscriptUtterance,
   TranscriptWord,
   TranscriptionProviderId,
-} from '../../composition/transcript/types';
+} from './types';
 
 export type GenericCloudTranscriptionProvider = Exclude<
   TranscriptionProviderId,
