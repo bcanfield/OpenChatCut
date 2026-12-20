@@ -14,6 +14,10 @@ Our fork of [0xsline/OpenChatCut](https://github.com/0xsline/OpenChatCut) (AGPL-
 - Do feature work in a worktree (`git worktree add ../OpenChatCut-wt/<feature> -b clonk/<feature> clonk/main`, then `npm ci` there), never by switching branches in `~/Code/OpenChatCut`: the running editor serves that working tree live. After a merge, `git pull` on `clonk/main` there, then `occ-dev restart`.
 - Sync from upstream by release tag, not upstream `main` (it moves by thousands of lines a day): `git fetch upstream --tags`, then on a branch `git merge vX.Y.Z`, then run the checks below and `npm ci`. An upstream fix we need sooner is `git cherry-pick -x <sha>` (bb8c0243, the Vite restart-loop fix, is already in).
 
+## Phone UI
+
+- `mobile/` is a separate phone app served at `/m/`, which must not import desktop code and vice versa (lint enforces it). Read `mobile/CLAUDE.md` before touching it.
+
 ## Build and run
 
 - Node is pinned by `.nvmrc` (24.22.1, installed with nvm; the box default stays 24.13.0): `source ~/.nvm/nvm.sh && nvm use`, then `npm ci`.

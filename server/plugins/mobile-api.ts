@@ -1,0 +1,158 @@
+// Read-only HTTP facade for the phone UI (mobile/). It turns the project
+// store's raw entries into the small shapes in shared/mobile-api.ts, so the
+// phone app never depends on the ProjectDoc schema or the store's key layout.
+// Edits are not served here: they go through the same tools agents use.
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Plugin } from 'vite';
+import type { MobileProject, MobileProjectList } from '../../shared/mobile-api.ts';
+import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
+import { getStoredEntry } from './project-store.ts';
+
+export const MOBILE_API_PREFIX = '/api/mobile/v1';
+const PROJECT_ID = /^[a-zA-Z0-9_-]{1,160}$/;
+
+/** The one store read this module needs; injectable for the verify. */
+export type ReadEntry = (key: string) => Promise<{ found: boolean; value?: unknown }>;
+
+interface IndexMeta {
+  id: string;
+  name: string;
+  updatedAt: number;
+  deletedAt?: number;
+  description?: string;
+}
+
+interface Thumb {
+  key: number;
+  dataUrl: string;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+
+const finite = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+function indexMetas(value: unknown): IndexMeta[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is IndexMeta => isRecord(entry)
+    && typeof entry.id === 'string' && PROJECT_ID.test(entry.id)
+    && typeof entry.name === 'string'
+    && typeof entry.updatedAt === 'number');
+}
+
+function asThumb(value: unknown): Thumb | null {
+  return isRecord(value) && typeof value.key === 'number'
+    && typeof value.dataUrl === 'string' && value.dataUrl.startsWith('data:image/')
+    ? { key: value.key, dataUrl: value.dataUrl }
+    : null;
+}
+
+/** Length, fps and size of the document's active sequence; nulls when the shape is unknown. */
+export function sequenceSummary(doc: unknown): Pick<MobileProject, 'durationSec' | 'fps' | 'width' | 'height'> {
+  const none = { durationSec: null, fps: null, width: null, height: null };
+  if (!isRecord(doc) || !Array.isArray(doc.timelines)) return none;
+  const timelines = doc.timelines.filter(isRecord);
+  const active = timelines.find((timeline) => timeline.id === doc.activeTimelineId) ?? timelines[0];
+  if (!active) return none;
+  const fps = finite(active.fps);
+  const items = Array.isArray(active.items) ? active.items.filter(isRecord) : [];
+  const endFrame = items.reduce((end, item) => {
+    const start = finite(item.startFrame);
+    const length = finite(item.durationInFrames);
+    return start === null || length === null ? end : Math.max(end, start + length);
+  }, 0);
+  return {
+    durationSec: fps && fps > 0 ? endFrame / fps : null,
+    fps,
+    width: finite(active.width),
+    height: finite(active.height),
+  };
+}
+
+export async function listMobileProjects(readEntry: ReadEntry): Promise<MobileProjectList> {
+  const index = await readEntry('projects');
+  const metas = indexMetas(index.value)
+    .filter((meta) => !meta.deletedAt)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  const projects = await Promise.all(metas.map(async (meta): Promise<MobileProject> => {
+    const [doc, thumb] = await Promise.all([
+      readEntry(`project:${meta.id}`).catch(() => ({ found: false })),
+      readEntry(`thumb:${meta.id}`).catch(() => ({ found: false })),
+    ]);
+    const poster = 'value' in thumb ? asThumb(thumb.value) : null;
+    return {
+      id: meta.id,
+      name: meta.name,
+      ...(meta.description ? { description: meta.description } : {}),
+      updatedAt: meta.updatedAt,
+      ...sequenceSummary('value' in doc ? doc.value : undefined),
+      thumbUrl: poster ? `${MOBILE_API_PREFIX}/projects/${meta.id}/thumb?v=${poster.key}` : null,
+    };
+  }));
+  return { projects };
+}
+
+/** Decodes the stored poster frame (a data URL the desktop dashboard saves) to image bytes. */
+export function decodeThumb(value: unknown): { type: string; bytes: Buffer } | null {
+  const thumb = asThumb(value);
+  const match = thumb && /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i.exec(thumb.dataUrl);
+  return match ? { type: match[1], bytes: Buffer.from(match[2], 'base64') } : null;
+}
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(body));
+}
+
+/** Handles a request under MOBILE_API_PREFIX (req.url already has the prefix stripped). */
+export async function handleMobileApi(
+  req: IncomingMessage,
+  res: ServerResponse,
+  readEntry: ReadEntry,
+): Promise<void> {
+  if (req.method !== 'GET') {
+    sendJson(res, 405, { error: 'method not allowed' });
+    return;
+  }
+  const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+  if (path === '/projects') {
+    sendJson(res, 200, await listMobileProjects(readEntry));
+    return;
+  }
+  const thumbId = /^\/projects\/([^/]+)\/thumb$/.exec(path)?.[1];
+  if (thumbId && PROJECT_ID.test(thumbId)) {
+    const image = decodeThumb((await readEntry(`thumb:${thumbId}`)).value);
+    if (!image) {
+      sendJson(res, 404, { error: 'no thumbnail' });
+      return;
+    }
+    res.statusCode = 200;
+    res.setHeader('Content-Type', image.type);
+    // The URL carries ?v=<thumb key>, so a new poster frame is a new URL.
+    res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+    res.end(image.bytes);
+    return;
+  }
+  sendJson(res, 404, { error: 'not found' });
+}
+
+export function mobileApiPlugin(readEntry: ReadEntry = getStoredEntry): Plugin {
+  return {
+    name: 'openchatcut-mobile-api',
+    configureServer(server) {
+      server.middlewares.use(MOBILE_API_PREFIX, (req, res) => {
+        if (!projectStoreReadAuthorized(req) && !projectStoreHttpAuthorized(req)) {
+          sendJson(res, 403, { error: 'untrusted request' });
+          return;
+        }
+        handleMobileApi(req, res, readEntry).catch((error: unknown) => {
+          server.config.logger.error(`[mobile-api] ${error instanceof Error ? error.message : String(error)}`);
+          if (!res.headersSent) sendJson(res, 500, { error: 'mobile api failed' });
+        });
+      });
+    },
+  };
+}

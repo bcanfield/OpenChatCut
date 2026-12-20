@@ -8,6 +8,7 @@ import { seedKeystore, getKey, computeCaps } from '../server/keystore.ts';
 import { productAssetsPlugin } from '../server/product-assets.ts';
 import { runtimeProfile } from '../server/runtime-profile.ts';
 import { parseEnvText } from '../server/env-text.ts';
+import { mobileAppDevPlugin } from '../server/mobile-app-dev.ts';
 
 const appPackage = JSON.parse(readFileSync('package.json', 'utf8')) as { version?: unknown };
 if (typeof appPackage.version !== 'string') throw new Error('package.json is missing a valid version');
@@ -129,7 +130,7 @@ export default defineConfig(({ mode }) => {
     // public/ = user runtime only (media/uploads). Product static files live in assets/
     // and are served/copied by productAssetsPlugin (URLs unchanged: /fonts, /thumbnails, …).
     publicDir: 'public',
-    plugins: [serveOrtWasmLoader(), react(), productAssetsPlugin(), excludeUserMediaFromBuild(), ...serverPlugins()],
+    plugins: [serveOrtWasmLoader(), react(), productAssetsPlugin(), excludeUserMediaFromBuild(), ...serverPlugins(), mobileAppDevPlugin()],
     server: {
       // Windows: Node/undici (Claude Code's MCP client) cannot connect to IPv6
       // loopback ::1 (EACCES). Vite's default host 'localhost' resolves to ::1

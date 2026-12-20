@@ -1,0 +1,86 @@
+.projects {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 16px) env(safe-area-inset-left);
+}
+
+.projects-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 4px 4px 4px 18px;
+  background: var(--base);
+}
+
+.projects-title { flex: 1; margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+
+.projects-icon {
+  width: var(--target);
+  height: var(--target);
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+}
+
+.projects-search {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16 px or iOS zooms in on focus */
+}
+
+.projects-list { list-style: none; margin: 0; padding: 4px 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.projects-card {
+  height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--sheet);
+  text-decoration: none;
+}
+.projects-card:active { background: var(--control); }
+
+.projects-thumb {
+  position: relative;
+  width: 45px;
+  height: 80px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--video);
+}
+.projects-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.projects-duration {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  padding: 1px 0;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.projects-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.projects-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.projects-meta, .projects-desc { font-size: 11.5px; color: var(--text-2); }
+.projects-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.projects-note { padding: 24px 18px; color: var(--text-2); }
+.projects-note p { margin: 0 0 12px; }
+.projects-retry { min-height: var(--target); padding: 0 16px; border-radius: 12px; background: var(--control); }
