@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { ReviewComment } from './api.ts';
-import { composerSend, countLabel, MAX_COMMENT, resolveSend, reviewCounts, reviewRows, verdictSend } from './review.ts';
+import { composerSend, countLabel, MAX_COMMENT, replyTarget, resolveSend, reviewCounts, reviewRows, verdictSend } from './review.ts';
 
 // Comments as the desktop panel stores them (src/review/reviewModel.ts createReviewComment).
 const at = (id: string, frame: number, createdAt: number, timelineId = 'tl'): ReviewComment =>
@@ -33,6 +33,11 @@ assert.deepEqual(composerSend(early, 'tl', 300, 'Done: 4 frames earlier'), {
 assert.equal(composerSend(null, 'tl', 0, '   '), null);
 assert.equal(composerSend(early, 'tl', 0, ''), null);
 assert.equal((composerSend(null, 'tl', 0, 'x'.repeat(MAX_COMMENT + 9))!.call.args as { text: string }).text.length, MAX_COMMENT);
+
+// The reply target: the picked comment while it's there; a new comment once it's gone or none is picked.
+assert.equal(replyTarget(rows, 'late'), late);
+assert.equal(replyTarget(rows, 'deleted-meanwhile'), null);
+assert.equal(replyTarget(rows, null), null);
 
 // Resolve toggles.
 assert.deepEqual(resolveSend(early).call.args, { action: 'resolve', commentId: 'early', resolved: true });

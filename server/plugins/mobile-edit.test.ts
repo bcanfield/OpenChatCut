@@ -119,6 +119,8 @@ for (const args of [
   { action: 'add', timelineId: '', frame: 0, text: 'x' },
   { action: 'add', timelineId: 'tl', frame: 0, text: ' ' },
   { action: 'add', timelineId: 'tl', frame: 0, text: 'x', projectId: 'other' },
+  { action: 'add', timelineId: 'tl', frame: 0, text: 'x'.repeat(4001) },
+  { action: 'reply', commentId: 'c', text: 'x'.repeat(4001) },
   { action: 'reply', commentId: '', text: 'x' },
   { action: 'resolve', commentId: 'c' },
   { action: 'set_status', status: 'lgtm' },

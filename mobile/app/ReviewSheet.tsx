@@ -6,7 +6,7 @@
 // frame. What each action sends is review.ts's; the screen runs it.
 import { useState } from 'react';
 import type { ReviewComment, ReviewStatus } from './api.ts';
-import { countLabel, MAX_COMMENT } from './review.ts';
+import { countLabel, MAX_COMMENT, replyTarget } from './review.ts';
 import { CloseIcon, SendIcon } from './icons.tsx';
 import { formatTimecode } from './timeline.ts';
 
@@ -29,8 +29,7 @@ export interface ReviewSheetProps {
 
 export function ReviewSheet({ rows, fps, frame, status, busy, onSeek, onSend, onResolve, onVerdict, onCompose }: ReviewSheetProps) {
   const [replyId, setReplyId] = useState<string | null>(null);
-  // A reply target that's gone (an agent's edit removed it) falls back to a new comment.
-  const replyTo = rows.find((comment) => comment.id === replyId) ?? null;
+  const replyTo = replyTarget(rows, replyId);
   return (
     <section className="rev" aria-label="Review" aria-busy={busy}>
       <div className="rev-verdict" role="group" aria-label="Verdict">

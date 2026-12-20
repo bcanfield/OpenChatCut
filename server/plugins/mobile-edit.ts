@@ -79,6 +79,8 @@ const jsonOf = (value: unknown): unknown => {
 };
 
 const text = (value: unknown): boolean => typeof value === 'string' && value.trim().length > 0;
+/** A comment's or reply's words: the desktop model's limit (src/review/reviewModel.ts MAX_TEXT_LENGTH), checked here so it's refused in English. */
+const words = (value: unknown): boolean => text(value) && (value as string).trim().length <= 4000;
 const num = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
 /** A text clip's style fields the phone's presets set (captions.ts TEXT_STYLES). */
 const STYLE_PROPS: Record<string, 'number' | 'boolean'> = { fontSize: 'number', fontWeight: 'number', bgEnabled: 'boolean' };
@@ -150,8 +152,8 @@ const ARG_CHECKS: Partial<Record<MobileToolCall['tool'], (args: Args) => string 
   // Review: add a comment at a frame, reply, resolve or reopen, set or clear the verdict.
   manage_review_comments: (args) => (
     (only(args, 'action', 'timelineId', 'frame', 'text') && args.action === 'add' && text(args.timelineId)
-      && Number.isInteger(args.frame) && (args.frame as number) >= 0 && text(args.text))
-    || (only(args, 'action', 'commentId', 'text') && args.action === 'reply' && text(args.commentId) && text(args.text))
+      && Number.isInteger(args.frame) && (args.frame as number) >= 0 && words(args.text))
+    || (only(args, 'action', 'commentId', 'text') && args.action === 'reply' && text(args.commentId) && words(args.text))
     || (only(args, 'action', 'commentId', 'resolved') && args.action === 'resolve' && text(args.commentId) && typeof args.resolved === 'boolean')
     || (only(args, 'action', 'status') && args.action === 'set_status' && REVIEW_VERDICTS.has(args.status as string))
   ) ? null : 'manage_review_comments is open to the phone to add, reply to and resolve comments and set the verdict only',

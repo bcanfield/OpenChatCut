@@ -51,6 +51,11 @@ export function composerSend(replyTo: ReviewComment | null, timelineId: string, 
     };
 }
 
+/** The comment the composer replies to: the picked one, or none once it's gone (an agent's edit removed it). */
+export function replyTarget(rows: readonly ReviewComment[], replyId: string | null): ReviewComment | null {
+  return rows.find((comment) => comment.id === replyId) ?? null;
+}
+
 /** Resolves an open comment, or reopens a resolved one. */
 export function resolveSend(comment: ReviewComment): ReviewSend {
   return {

@@ -136,7 +136,7 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
   if (!migrated) return null;
   const [project, review] = await Promise.all([
     toMobileProject(readEntry, meta, async () => sequenceSummary(raw)),
-    readEntry(`review:${id}`).catch(() => ({ found: false })),
+    readEntry(`review:${id}`),
   ]);
   const doc = migrated.doc;
   const timelineId = doc.timelines.some((timeline) => timeline.id === doc.activeTimelineId)
