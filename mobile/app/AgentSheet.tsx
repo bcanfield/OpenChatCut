@@ -16,6 +16,7 @@ export interface AgentSheetProps {
 
 export function AgentSheet({ state, onClose }: AgentSheetProps) {
   const data = state.status === 'ready' ? state.data : null;
+  const loadedAt = state.status === 'ready' ? state.loadedAt : 0;
   return (
     <section className="agent" aria-label="Agent">
       <button type="button" className="agent-grab" aria-label="Close" onClick={onClose}><i /></button>
@@ -40,7 +41,7 @@ export function AgentSheet({ state, onClose }: AgentSheetProps) {
               <li key={run.runId} className="agent-run">
                 <span className="agent-meta">
                   <em className={`agent-status agent-${run.status}`}>{RUN_STATUS[run.status]}</em>
-                  <span>{formatEdited(run.updatedAt, state.status === 'ready' ? state.loadedAt : run.updatedAt)}</span>
+                  <span>{formatEdited(run.updatedAt, loadedAt)}</span>
                 </span>
                 <span className="agent-prompt">{run.prompt}</span>
                 {run.summary && <span className="agent-summary">{run.summary}</span>}

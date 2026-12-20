@@ -219,14 +219,23 @@ entries['external-proposal:doc'] = {
 };
 const agent = await getMobileAgent(readEntry, 'doc');
 assert.deepEqual(agent?.runs.map((run) => run.runId), ['live', 'done', 'old4', 'old3', 'old2'], 'the cleared session\'s runs are gone; 5 at most');
-assert.deepEqual(agent?.runs[1], { runId: 'done', status: 'completed', prompt: 'Prompt done', summary: 'Trimmed the cup shot by 0.5 s.', updatedAt: 10 });
+assert.deepEqual(agent?.runs[1], { runId: 'done', status: 'completed', prompt: 'Prompt done', summary: 'Trimmed the cup shot by 0.5 s.', updatedAt: 10, active: false });
+assert.equal(agent?.runs[0].active, true, 'a running run keeps the sheet refreshing');
 assert.equal(agent?.runs[0].summary, null);
 assert.deepEqual(agent?.pending, { client: 'claude-code-builtin', title: 'Tighten the cup shot', changes: 3, createdAt: 25 });
+// A run still waiting for approval is active; one whose owner's lease lapsed (its tab closed mid-run) isn't.
+entries['agent-session-runtime:doc:g2'] = sidecar('g2', [
+  agentRun('waits', 'waiting_approval', 40),
+  agentRun('orphan', 'running', 41, { ownerInstanceId: 'tab-1', leaseExpiresAt: 1_000 }),
+  agentRun('leased', 'running', 42, { ownerInstanceId: 'tab-2', leaseExpiresAt: 3_000 }),
+]);
+assert.deepEqual((await getMobileAgent(readEntry, 'doc', 2_000))?.runs.map((run) => [run.runId, run.active]),
+  [['leased', true], ['orphan', false], ['waits', true]]);
 entries['external-proposal:doc'] = { ...(entries['external-proposal:doc'] as object), status: 'applied' };
 assert.equal((await getMobileAgent(readEntry, 'doc'))?.pending, null, 'only a proposal waiting for review is pending');
 const agentHttp = await request('GET', '/projects/doc/agent');
 assert.equal(agentHttp.statusCode, 200);
-assert.equal(JSON.parse(String(agentHttp.body)).runs.length, 5);
+assert.equal(JSON.parse(String(agentHttp.body)).runs.length, 3);
 assert.equal((await request('GET', '/projects/nope/agent')).statusCode, 404);
 assert.equal((await request('POST', '/projects/doc/agent', '{}', async () => {})).statusCode, 405, 'the agent route is read-only');
 

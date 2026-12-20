@@ -20,10 +20,10 @@ export function useProject(id: string): { state: ProjectState; reload: () => voi
 const AGENT_POLL_MS = 4000;
 
 /** The project's agent status (screen 8), refetched the same way, and every
- *  few seconds while a run is going, so the sheet follows it. */
+ *  few seconds while a run is going (MobileAgentRun.active), so the sheet follows it. */
 export function useAgent(id: string): AgentState {
   const { state, reload } = useReloadingFetch((signal) => fetchAgent(id, signal), id);
-  const running = state.status === 'ready' && state.data.runs.some((run) => run.status === 'running');
+  const running = state.status === 'ready' && state.data.runs.some((run) => run.active);
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(reload, AGENT_POLL_MS);

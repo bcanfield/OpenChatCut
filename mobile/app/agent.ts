@@ -11,7 +11,7 @@ export const RUN_STATUS: Record<MobileAgentRun['status'], string> = {
   interrupted: 'Interrupted',
 };
 
-/** "claude-code-builtin proposes 3 changes: Tighten the cup shot". */
+/** "occ_sync proposes 3 changes: Tighten the cup shot": the name the edit session began with. */
 export function pendingLine(pending: NonNullable<MobileAgentStatus['pending']>): string {
   const changes = `${pending.changes} change${pending.changes === 1 ? '' : 's'}`;
   return `${pending.client} proposes ${changes}${pending.title ? `: ${pending.title}` : ''}`;

@@ -2,6 +2,7 @@
 // Change a shape here and both sides fail to typecheck until they agree.
 // Reads are GET routes; the one write route runs agent MCP edit tools (MobileToolCall).
 import type { ProjectDoc, TransitionDirection } from '../src/editor/types.ts';
+import type { AgentRunStatus } from '../src/persist/agentRuntimeTypes.ts';
 import type { ReviewComment } from '../src/review/reviewModel.ts';
 import type { ReviewStatus } from './review-status.ts';
 
@@ -54,13 +55,16 @@ export interface MobileProjectDetail {
 export interface MobileAgentStatus {
   /** The built-in agent's latest runs, newest first (at most 5). MCP clients' edit sessions (occ_sync, the phone) aren't listed. */
   runs: MobileAgentRun[];
-  /** An agent edit waiting to be applied or rejected in the desktop editor, or null. */
+  /** An MCP client's edit (the built-in agent's Claude Code backend is one) waiting to be applied or rejected in the
+   *  desktop editor, or null. A proposal of the other backends shows as its run's `waiting_approval`. */
   pending: MobileAgentPending | null;
 }
 
 export interface MobileAgentRun {
   runId: string;
-  status: 'running' | 'waiting_approval' | 'awaiting_user' | 'completed' | 'failed' | 'aborted' | 'interrupted';
+  status: AgentRunStatus;
+  /** Still going (running, or waiting for approval or an answer) and its owner's lease hasn't lapsed: the sheet keeps refreshing. */
+  active: boolean;
   /** The start of the prompt. */
   prompt: string;
   /** The agent's closing message, when it finished with one. */
@@ -70,7 +74,7 @@ export interface MobileAgentRun {
 }
 
 export interface MobileAgentPending {
-  /** Who proposed it: the editing session's client name. */
+  /** Who proposed it: the client name its edit session began with (begin_edit_session's `clientName`). */
   client: string;
   title: string | null;
   /** Tool calls in the proposal. */

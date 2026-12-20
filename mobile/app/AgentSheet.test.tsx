@@ -6,7 +6,7 @@ import { AgentSheet, type AgentSheetProps } from './AgentSheet.tsx';
 
 const now = Date.UTC(2026, 11, 20, 12, 0);
 const run = (runId: string, status: MobileAgentRun['status'], minutesAgo: number, summary: string | null = null): MobileAgentRun =>
-  ({ runId, status, prompt: `Prompt ${runId}`, summary, updatedAt: now - minutesAgo * 60_000 });
+  ({ runId, status, prompt: `Prompt ${runId}`, summary, updatedAt: now - minutesAgo * 60_000, active: status === 'running' });
 const ready = (data: MobileAgentStatus): AgentSheetProps['state'] => ({ status: 'ready', data, loadedAt: now });
 const render = (state: AgentSheetProps['state']) => renderToStaticMarkup(<AgentSheet state={state} onClose={() => {}} />);
 

@@ -14,6 +14,7 @@ import {
 } from '../../shared/agent-session-generation.ts';
 import type { ProjectDoc } from '../../src/editor/types.ts';
 import { normalizeAgentRuntimeSidecar } from '../../src/persist/agentRuntimeCodec.ts';
+import { isActiveAgentRun } from '../../src/persist/agentRuntimeRetention.ts';
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
 import { normalizeReviewComments } from '../../src/review/reviewModel.ts';
 import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-status.ts';
@@ -163,8 +164,10 @@ const AGENT_RUNS_SHOWN = 5;
  *  the desktop's chat reads them; MCP clients' edit sessions are runs there too
  *  (backend `external-*`) and are left out. `pending` is the external edit
  *  session waiting for review, which is how a manual-approval proposal from the
- *  built-in agent's Claude Code backend, or any MCP client, waits for the desktop. */
-export async function getMobileAgent(readEntry: ReadEntry, id: string): Promise<MobileAgentStatus | null> {
+ *  built-in agent's Claude Code backend, or any MCP client, waits for the desktop;
+ *  the other backends' proposals show as their run's `waiting_approval`. A run
+ *  whose owner's lease lapsed (its tab closed mid-run) isn't `active`. */
+export async function getMobileAgent(readEntry: ReadEntry, id: string, now = Date.now()): Promise<MobileAgentStatus | null> {
   if (!(await activeMetas(readEntry)).some((meta) => meta.id === id)) return null;
   const stored = (await readEntry(agentSessionGenerationKey(id))).value;
   const generation = stored === undefined
@@ -184,6 +187,7 @@ export async function getMobileAgent(readEntry: ReadEntry, id: string): Promise<
     .slice(0, AGENT_RUNS_SHOWN)
     .map((run) => ({
       runId: run.runId, status: run.status, prompt: run.userInputPreview, summary: run.finalSummary || null, updatedAt: run.updatedAt,
+      active: isActiveAgentRun(run) && !(run.leaseExpiresAt !== undefined && run.leaseExpiresAt < now),
     }));
   return { runs, pending: pendingProposal(proposal.value) };
 }
