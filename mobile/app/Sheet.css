@@ -1,0 +1,47 @@
+/* The bottom sheets' shared frame and controls (Sheet.tsx). Every sheet takes
+   the timeline zone under the transport, as on the design page's screens 4 to
+   9: the frame and grabber; the Reset · title · ✓ header and scrolling body of
+   the tool sheets (volume, transition); and their slider, switch, segmented
+   control, rows and notes. A sheet's own parts are in its own file. */
+.sheet {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  border-radius: 14px 14px 0 0;
+}
+.sheet-grab { flex: none; height: 18px; display: grid; place-items: center; }
+.sheet-grab i { width: 36px; height: 5px; border-radius: 3px; background: #48484a; }
+.sheet-head { flex: none; display: flex; align-items: center; height: var(--target); padding: 0 4px 0 8px; }
+.sheet-reset { flex: none; height: var(--target); padding: 0 8px; color: var(--text-2); font-size: 15px; }
+.sheet-title { flex: 1; min-width: 0; text-align: center; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-ok { flex: none; width: var(--target); height: var(--target); display: grid; place-items: center; color: var(--accent); }
+.sheet-head button:disabled { opacity: 0.35; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; }
+
+.sheet-slider { display: block; margin-top: 6px; }
+.sheet-slider-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); }
+.sheet-slider-head b { color: var(--text); font-weight: 600; }
+.sheet-track { position: relative; display: block; }
+.sheet-track input { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--accent); }
+.sheet-track input:disabled { opacity: 0.5; }
+/* A mark under the thumb's path (the volume sheet's 0 dB). */
+.sheet-tick { position: absolute; bottom: 4px; width: 2px; height: 6px; margin-left: -1px; background: var(--text-2); pointer-events: none; }
+.sheet-slider-ends { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-2); }
+.sheet-note { margin: 6px 0 0; font-size: 12px; color: var(--text-2); }
+
+.sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--target); font-size: 15px; }
+
+.sheet-switch { flex: none; position: relative; width: 51px; height: 31px; border-radius: 16px; background: var(--control); }
+.sheet-switch i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: left 150ms; }
+.sheet-switch[aria-checked="true"] { background: var(--accent); }
+.sheet-switch[aria-checked="true"] i { left: 22px; }
+.sheet-switch:disabled { opacity: 0.5; }
+
+.sheet-seg { display: flex; padding: 2px; border-radius: 9px; background: var(--control); }
+.sheet-seg button { height: 32px; padding: 0 10px; border-radius: 7px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.sheet-seg button[aria-pressed="true"] { background: #636366; color: var(--text); font-weight: 600; }
+@media (max-width: 359px) {
+  .sheet-seg button { padding: 0 7px; font-size: 12px; }
+}

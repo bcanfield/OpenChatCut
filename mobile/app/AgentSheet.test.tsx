@@ -15,7 +15,7 @@ const html = render(ready({
   runs: [run('live', 'running', 0), run('done', 'completed', 12, 'Trimmed the cup shot by 0.5 s.'), run('bad', 'failed', 90)],
   pending: null,
 }));
-assert.match(html, /<section class="agent" aria-label="Agent">/);
+assert.match(html, /<section class="sheet" aria-label="Agent">/);
 assert.match(html, /apply or reject what it proposes, in the desktop editor/);
 assert.match(html, /<em class="agent-status agent-running">Running<\/em><span>just now<\/span><\/span><span class="agent-prompt">Prompt live<\/span><\/li>/);
 assert.match(html, /<em class="agent-status agent-completed">Done<\/em><span>12 min ago<\/span>.*<span class="agent-summary">Trimmed the cup shot by 0.5 s.<\/span>/);

@@ -10,7 +10,9 @@
 // (screen 7): the review sheet takes the timeline's place, with the verdict and
 // the comments, and comments at the playhead. The root toolbar's Agent opens
 // the agent sheet (screen 8, read-only: the built-in agent's runs and a
-// proposal waiting in the desktop editor). Every edit is an agent MCP tool
+// proposal waiting in the desktop editor). Export in the top bar opens the
+// export sheet (screen 9): a preview export of the saved project, rendered on
+// the Mac, whose progress the button shows. Every edit is an agent MCP tool
 // call, sent through useEdit.
 // While a handle is dragged the preview shows the clip's edge frame (trim.ts
 // edgePreview); while a sheet holds a draft it plays it (volume.ts
@@ -24,6 +26,8 @@ import {
 import { CaptionsSheet, TextEditor } from '../CaptionsSheet.tsx';
 import { AgentSheet } from '../AgentSheet.tsx';
 import { ClipToolbar } from '../ClipToolbar.tsx';
+import { exportButtonLabel } from '../export.ts';
+import { ExportSheet } from '../ExportSheet.tsx';
 import { AgentIcon, CaptionsIcon, PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '../icons.tsx';
 import { Preview } from '../Preview.tsx';
 import { composerSend, resolveSend, reviewRows, verdictSend } from '../review.ts';
@@ -36,6 +40,7 @@ import { TransitionSheet } from '../TransitionSheet.tsx';
 import { findClip, formatTimecode, lanesOf, sequenceOf, type Lane, type Sequence } from '../timeline.ts';
 import { clipActions, dragStep, edgeAt, edgeDelta, edgePreview, formatFrames, type ClipAction, type Drag, type Edge } from '../trim.ts';
 import { useEdit, type Edit } from '../useEdit.ts';
+import { useExport } from '../useExport.ts';
 import { usePlayback, type Playback } from '../usePlayback.ts';
 import { useKeyboardViewport, type KeyboardViewport } from '../useKeyboard.ts';
 import { useAgent, useProject, type ProjectState } from '../useProjects.ts';
@@ -58,11 +63,14 @@ export function EditorScreen({ id }: { id: string }) {
   const [mode, setMode] = useState<Mode>('edit');
   /** The agent sheet (screen 8), while it is open. */
   const [agent, setAgent] = useState(false);
+  /** The export sheet (screen 9), while it is open. */
+  const [exportOpen, setExportOpen] = useState(false);
   const detail = state.status === 'ready' ? state.data : null;
   const sequence = useMemo(() => (detail ? sequenceOf(detail) : null), [detail]);
   const lanes = useMemo(() => (sequence ? lanesOf(sequence) : []), [sequence]);
   const playback = usePlayback(player, sequence?.durationInFrames ?? 1);
   const edit = useEdit(id, detail?.project.updatedAt ?? null, replace);
+  const exporting = useExport(id, detail?.project.updatedAt ?? null, replace);
   const found = useMemo(() => findClip(lanes, selectedId), [lanes, selectedId]);
   // Read by the handlers below, so they stay the same functions while the playhead moves.
   const frameNow = useRef(playback.frame);
@@ -188,6 +196,16 @@ export function EditorScreen({ id }: { id: string }) {
     setCaptions(null);
     setTransition(null);
     setAgent(false);
+    setExportOpen(false);
+  }, []);
+  // The export renders the saved project, so it closes any draft (and selection) the preview would otherwise play.
+  const onExport = useCallback(() => {
+    setSelectedId(null);
+    setVolume(null);
+    setCaptions(null);
+    setTransition(null);
+    setAgent(false);
+    setExportOpen(true);
   }, []);
   const reviewStatus = detail?.project.reviewStatus ?? null;
   const reviewSheet = mode === 'review' && detail && sequence ? (
@@ -212,6 +230,8 @@ export function EditorScreen({ id }: { id: string }) {
       onVolume={() => setVolume(saved)}
       onCaptions={() => setCaptions(openCaptions())}
       onAgent={() => setAgent(true)}
+      onExport={onExport}
+      exportLabel={exportButtonLabel(exporting.state.status === 'ready' ? exporting.state.data.job : null)}
       onText={() => {
         if (!item) return;
         setCaptions(openCaptions(item.id));
@@ -220,7 +240,7 @@ export function EditorScreen({ id }: { id: string }) {
       }}
       keyboard={keyboard}
       mode={mode} onMode={onMode}
-      sheet={reviewSheet ?? (agent ? <AgentPanel id={id} onClose={() => setAgent(false)} /> : cut && cutSaved && cutDraft && sequence && detail ? (
+      sheet={exportOpen && detail ? <ExportSheet project={detail.project} control={exporting} onClose={() => setExportOpen(false)} /> : reviewSheet ?? (agent ? <AgentPanel id={id} onClose={() => setAgent(false)} /> : cut && cutSaved && cutDraft && sequence && detail ? (
         <TransitionSheet cut={cut} fps={sequence.timeline.fps} saved={cutSaved} draft={cutDraft} laneCuts={laneCutsOf(cuts, cut)} assets={detail.doc.assets} busy={busy}
           onChange={(next) => setTransition({ cutId: cut.id, draft: next })}
           onApply={() => onApplyTransition(false)} onApplyAll={() => onApplyTransition(true)} onClose={() => setTransition(null)} />
@@ -274,6 +294,9 @@ export interface EditorViewProps {
   onCaptions?: () => void;
   /** Opens the agent sheet (the root toolbar's Agent). */
   onAgent?: () => void;
+  /** Opens the export sheet (the top bar's Export), whose label shows a running export's progress. */
+  onExport?: () => void;
+  exportLabel?: string;
   /** Opens the captions sheet on the selected clip's words; offered only on a clip with words. */
   onText?: () => void;
   /** The timeline's cuts, and what tapping one does (open the transition sheet); without onCut they have no buttons. */
@@ -284,15 +307,15 @@ export interface EditorViewProps {
   /** Review or edit, and the top bar's switch between them; without onMode there's no switch. */
   mode?: Mode;
   onMode?: (mode: Mode) => void;
-  /** An open sheet (VolumeSheet, CaptionsSheet, TransitionSheet, AgentSheet, or ReviewSheet in review mode): it takes the timeline's and the toolbars' place. */
+  /** An open sheet (VolumeSheet, CaptionsSheet, TransitionSheet, AgentSheet, ExportSheet, or ReviewSheet in review mode): it takes the timeline's and the toolbars' place. */
   sheet?: ReactNode;
   /** The player; a slot so the tests can render the view without one. */
   preview: ReactNode;
 }
 
 export function EditorView({
-  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onAgent, onText, cuts, onCut,
-  keyboard, mode = 'edit', onMode, sheet, preview,
+  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onAgent, onExport, exportLabel = 'Export',
+  onText, cuts, onCut, keyboard, mode = 'edit', onMode, sheet, preview,
 }: EditorViewProps) {
   const project = state.status === 'ready' ? state.data.project : undefined;
   const found = findClip(lanes, selectedId);
@@ -310,6 +333,10 @@ export function EditorView({
               </button>
             ))}
           </span>
+        )}
+        {onExport && (
+          <button type="button" className="editor-export" aria-label={exportLabel === 'Export' ? undefined : `Export, ${exportLabel}`}
+            onClick={onExport}>{exportLabel}</button>
         )}
       </header>
       {state.status === 'loading' && <p className="editor-note">Loading…</p>}

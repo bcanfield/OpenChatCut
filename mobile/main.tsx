@@ -9,11 +9,13 @@ import './app/screens/ProjectsScreen.css';
 import './app/Timeline.css';
 import './app/screens/EditorScreen.css';
 import './app/ClipToolbar.css';
+import './app/Sheet.css';
 import './app/VolumeSheet.css';
 import './app/CaptionsSheet.css';
 import './app/TransitionSheet.css';
 import './app/ReviewSheet.css';
 import './app/AgentSheet.css';
+import './app/ExportSheet.css';
 
 // Register local font faces, as the desktop does; the composition loads used Google faces on demand.
 loadProjectFonts();

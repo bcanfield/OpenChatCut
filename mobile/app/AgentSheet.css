@@ -1,16 +1,7 @@
 /* The agent sheet (AgentSheet.tsx, screen 8): it takes the timeline zone under
    the transport, like the tool sheets. A note, a proposal waiting on the
-   desktop, and the latest runs (the body scrolls). */
-.agent {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--sheet);
-  border-radius: 14px 14px 0 0;
-}
-.agent-grab { flex: none; height: 18px; display: grid; place-items: center; }
-.agent-grab i { width: 36px; height: 5px; border-radius: 3px; background: #48484a; }
+   desktop, and the latest runs (the body scrolls). The frame and grabber are
+   the shared sheet's (Sheet.css). */
 .agent-head { flex: none; display: flex; align-items: center; height: var(--target); padding: 0 4px 0 16px; }
 .agent-title { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; }
 .agent-close { flex: none; width: var(--target); height: var(--target); display: grid; place-items: center; color: var(--text-2); }

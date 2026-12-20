@@ -1,8 +1,9 @@
 // HTTP facade for the phone UI (mobile/). Reads turn the project store's raw
 // entries into the small shapes in shared/mobile-api.ts, so the phone app never
-// depends on the ProjectDoc schema or the store's key layout. The one write
-// route hands agent MCP tool calls to mobile-edit.ts, which runs them through
-// the MCP server like any agent: nothing here writes the store.
+// depends on the ProjectDoc schema or the store's key layout. The edit route
+// hands agent MCP tool calls to mobile-edit.ts, which runs them through the MCP
+// server like any agent: nothing here writes the store. The export route starts
+// the desktop's server render of the saved project (mobile-export.ts).
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import type {
@@ -21,6 +22,7 @@ import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-stat
 import { externalMcpToken } from '../editor-auth.ts';
 import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
 import { mcpUrlFor, MobileEditError, parseEditRequest, runMobileEdit } from './mobile-edit.ts';
+import { createMobileExports, MobileExportError, serverExportJobs, type MobileExports } from './mobile-export.ts';
 import { getStoredEntry } from './project-store.ts';
 
 export const MOBILE_API_PREFIX = '/api/mobile/v1';
@@ -311,17 +313,51 @@ async function handleEdit(req: IncomingMessage, res: ServerResponse, id: string,
   else sendJson(res, 404, { error: 'project not found' });
 }
 
+/** /projects/:id/export (screen 9; mobile-export.ts). GET: the presets and the
+ *  project's latest export. POST { preset, updatedAt }: export the saved
+ *  project, refused (409, with the fresh detail) when it was saved since the
+ *  phone loaded it, so the file is the cut the owner saw. DELETE: stop it. */
+async function handleExport(req: IncomingMessage, res: ServerResponse, id: string, readEntry: ReadEntry, exports: MobileExports): Promise<void> {
+  const detail = await getMobileProject(readEntry, id);
+  if (!detail) {
+    sendJson(res, 404, { error: 'project not found' });
+    return;
+  }
+  try {
+    if (req.method === 'GET') sendJson(res, 200, exports.state(detail));
+    else if (req.method === 'DELETE') sendJson(res, 200, await exports.stop(detail));
+    else {
+      const body = await readJson(req);
+      const updatedAt = isRecord(body) ? body.updatedAt : undefined;
+      if (typeof updatedAt !== 'number') sendJson(res, 400, { error: 'updatedAt is required' });
+      else if (updatedAt !== detail.project.updatedAt) {
+        sendJson(res, 409, { error: 'The project changed since this screen loaded it. Here it is now; export again.', detail });
+      } else sendJson(res, 200, await exports.start(detail, isRecord(body) ? body.preset : undefined));
+    }
+  } catch (error) {
+    if (error instanceof MobileExportError) sendJson(res, error.status, { error: error.message });
+    else if (error instanceof MobileEditError) sendJson(res, 400, { error: error.message });
+    else throw error;
+  }
+}
+
 /** Handles a request under MOBILE_API_PREFIX (req.url already has the prefix stripped). */
 export async function handleMobileApi(
   req: IncomingMessage,
   res: ServerResponse,
   readEntry: ReadEntry,
   runEdit?: RunEdit,
+  exports?: MobileExports,
 ): Promise<void> {
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   const editId = /^\/projects\/([^/]+)\/edit$/.exec(path)?.[1];
   if (req.method === 'POST' && editId && PROJECT_ID.test(editId) && runEdit) {
     await handleEdit(req, res, editId, readEntry, runEdit);
+    return;
+  }
+  const exportId = /^\/projects\/([^/]+)\/export$/.exec(path)?.[1];
+  if (exportId && PROJECT_ID.test(exportId) && exports && ['GET', 'POST', 'DELETE'].includes(req.method ?? '')) {
+    await handleExport(req, res, exportId, readEntry, exports);
     return;
   }
   if (req.method !== 'GET') {
@@ -374,6 +410,7 @@ export function mobileApiPlugin(readEntry: ReadEntry = getStoredEntry): Plugin {
         if (!url) throw new Error('the dev server is not listening');
         await runMobileEdit({ url, token: externalMcpToken() }, projectId, request);
       };
+      const exports = createMobileExports(serverExportJobs((message) => server.config.logger.error(message)));
       server.middlewares.use(MOBILE_API_PREFIX, (req, res) => {
         // Writes also need a same-origin Origin header, as the project store's do.
         const authorized = req.method === 'GET' ? projectStoreReadAuthorized(req) : projectStoreHttpAuthorized(req);
@@ -381,7 +418,7 @@ export function mobileApiPlugin(readEntry: ReadEntry = getStoredEntry): Plugin {
           sendJson(res, 403, { error: 'untrusted request' });
           return;
         }
-        handleMobileApi(req, res, readEntry, runEdit).catch((error: unknown) => {
+        handleMobileApi(req, res, readEntry, runEdit, exports).catch((error: unknown) => {
           server.config.logger.error(`[mobile-api] ${error instanceof Error ? error.message : String(error)}`);
           if (!res.headersSent) sendJson(res, 500, { error: 'mobile api failed' });
         });

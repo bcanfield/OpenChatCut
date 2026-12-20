@@ -1,12 +1,14 @@
 // The phone app's only way to the server: typed fetches against the routes in
 // shared/mobile-api.ts. Same origin as the editor, so no token or CORS.
 import type {
-  MobileAgentRun, MobileAgentStatus, MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileProjectList,
+  MobileAgentRun, MobileAgentStatus, MobileApiError, MobileEditRequest, MobileEditResult, MobileExportJob, MobileExportPreset, MobileExportPresetId,
+  MobileExportRequest, MobileExportState, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileProjectList,
   MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate, ReviewComment, ReviewStatus,
 } from '../../shared/mobile-api.ts';
 
 export type {
-  MobileAgentRun, MobileAgentStatus, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate, ReviewComment, ReviewStatus,
+  MobileAgentRun, MobileAgentStatus, MobileExportJob, MobileExportPreset, MobileExportPresetId, MobileExportState, MobileFilmstrip, MobilePeaks, MobileProject,
+  MobileProjectDetail, MobileToolCall, MobileTransitionAdd, MobileTransitionUpdate, ReviewComment, ReviewStatus,
 };
 
 export const API = '/api/mobile/v1';
@@ -56,6 +58,29 @@ export async function editProject(id: string, edit: MobileEditRequest): Promise<
     body: JSON.stringify(edit),
   });
   return result.detail;
+}
+
+const exportUrl = (id: string) => `${API}/projects/${encodeURIComponent(id)}/export`;
+
+/** The export presets and the project's latest export from the phone. */
+export async function fetchExport(id: string, signal?: AbortSignal): Promise<MobileExportState> {
+  return requestJson<MobileExportState>(exportUrl(id), signal);
+}
+
+/** Starts a preview export of the saved project (the desktop's server render).
+ *  `request.updatedAt` is the project's as this screen loaded it: a 409 ApiError
+ *  with the fresh `detail` says it has changed since. */
+export async function startExport(id: string, request: MobileExportRequest): Promise<MobileExportState> {
+  return requestJson<MobileExportState>(exportUrl(id), undefined, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+}
+
+/** Stops the project's export if it's going, and forgets it. */
+export async function stopExport(id: string): Promise<MobileExportState> {
+  return requestJson<MobileExportState>(exportUrl(id), undefined, { method: 'DELETE' });
 }
 
 /** A clip source's peaks, from a detail's `waveforms` URL (the desktop's own route). */

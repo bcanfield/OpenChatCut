@@ -20,9 +20,9 @@ const sheet = (props: Partial<CaptionsSheetProps>) => renderToStaticMarkup(
 
 // The header (grabber and Done close it), the line that adds text at the playhead, then one row per cue.
 const html = sheet({});
-assert.match(html, /<section class="cap" aria-label="Captions" aria-busy="false">/);
+assert.match(html, /<section class="sheet" aria-label="Captions" aria-busy="false">/);
 assert.match(html, /aria-label="Close captions"/);
-assert.match(html, /<b class="cap-title">Captions<\/b><button type="button" class="cap-side cap-done">Done<\/button>/);
+assert.match(html, /<b class="sheet-title">Captions<\/b><button type="button" class="cap-side cap-done">Done<\/button>/);
 assert.match(html, /<input aria-label="New text" placeholder="New text at 0:01\.06"[^>]*name="text"\/>/);
 assert.match(html, /<button type="submit">Add<\/button>/);
 assert.equal((html.match(/class="cap-row/g) ?? []).length, 2);
@@ -58,7 +58,7 @@ const editor = (props: Partial<TextEditorProps>) => renderToStaticMarkup(
 );
 const text = editor({});
 assert.match(text, /aria-label="Back to the list without saving"/);
-assert.match(text, /<b class="cap-title">Text · V2<\/b><button type="button" class="cap-side cap-ok" aria-label="Save">/);
+assert.match(text, /<b class="sheet-title">Text · V2<\/b><button type="button" class="cap-side cap-ok" aria-label="Save">/);
 assert.match(text, /<textarea class="cap-words" aria-label="Words" rows="2">Stone cutter in Ohio<\/textarea>/);
 assert.match(text, /<span class="cap-timing-name">In <b>0:00\.00<\/b><\/span>/);
 assert.match(text, /<span class="cap-timing-name">Out <b>0:01\.05<\/b><\/span>/);

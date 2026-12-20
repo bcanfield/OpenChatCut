@@ -18,8 +18,8 @@ export function AgentSheet({ state, onClose }: AgentSheetProps) {
   const data = state.status === 'ready' ? state.data : null;
   const loadedAt = state.status === 'ready' ? state.loadedAt : 0;
   return (
-    <section className="agent" aria-label="Agent">
-      <button type="button" className="agent-grab" aria-label="Close" onClick={onClose}><i /></button>
+    <section className="sheet" aria-label="Agent">
+      <button type="button" className="sheet-grab" aria-label="Close" onClick={onClose}><i /></button>
       <header className="agent-head">
         <b className="agent-title">Agent</b>
         <button type="button" className="agent-close" aria-label="Close" onClick={onClose}><CloseIcon /></button>

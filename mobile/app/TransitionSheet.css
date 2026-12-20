@@ -1,5 +1,5 @@
-/* The transition sheet's own parts (TransitionSheet.tsx); its frame, slider,
-   switch and segmented control are the volume sheet's (VolumeSheet.css).
+/* The transition sheet's own parts (TransitionSheet.tsx); its frame, header,
+   slider, switch and segmented control are the shared sheet's (Sheet.css).
    A row of type tiles that scrolls sideways, then Apply to all. */
 .trs-types {
   display: flex;

@@ -31,7 +31,7 @@ export function ReviewSheet({ rows, fps, frame, status, busy, onSeek, onSend, on
   const [replyId, setReplyId] = useState<string | null>(null);
   const replyTo = replyTarget(rows, replyId);
   return (
-    <section className="rev" aria-label="Review" aria-busy={busy}>
+    <section className="sheet" aria-label="Review" aria-busy={busy}>
       <div className="rev-verdict" role="group" aria-label="Verdict">
         <button type="button" className="rev-changes" aria-pressed={status === 'needs-changes'} disabled={busy}
           onClick={() => onVerdict('needs-changes')}>Needs changes</button>

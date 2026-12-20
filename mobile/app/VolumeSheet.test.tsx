@@ -16,20 +16,20 @@ const render = (props: Partial<VolumeSheetProps> & { draft?: VolumeSettings }) =
 
 // The header: Reset · title · ✓, and a grabber that closes without saving.
 const html = render({});
-assert.match(html, /<section class="vol" aria-label="Volume of Noon bed" aria-busy="false">/);
+assert.match(html, /<section class="sheet" aria-label="Volume of Noon bed" aria-busy="false">/);
 assert.match(html, /aria-label="Close without saving"/);
-assert.match(html, /<button type="button" class="vol-reset">Reset<\/button><b class="vol-title">Volume · Noon bed<\/b>/);
-assert.match(html, /class="vol-ok" aria-label="Save"/);
+assert.match(html, /<button type="button" class="sheet-reset">Reset<\/button><b class="sheet-title">Volume · Noon bed<\/b>/);
+assert.match(html, /class="sheet-ok" aria-label="Save"/);
 
 // Level in dB from Off to +6, with the 0 dB mark; fades in seconds up to 2 s.
 assert.match(html, /<span>Level<\/span><b>0 dB<\/b>/);
 assert.match(html, /min="-60" max="6\.0\d*" step="0\.5" aria-valuetext="0 dB" value="0"/);
-assert.match(html, /class="vol-tick" style="left:90\.\d+%"/);
+assert.match(html, /class="sheet-tick" style="left:90\.\d+%"/);
 assert.match(html, /<span>Off<\/span><span>\+6<\/span>/);
 assert.match(html, /<span>Fade in<\/span><b>0\.00 s<\/b>/);
 assert.match(html, /min="0" max="48" step="1" aria-valuetext="0\.00 s" value="0"/);
 assert.match(html, /<span>0<\/span><span>2\.00 s<\/span>/);
-assert.doesNotMatch(html, /vol-note/, 'an audio clip with no curve needs no notes');
+assert.doesNotMatch(html, /sheet-note/, 'an audio clip with no curve needs no notes');
 
 // The lane: named, mute switch, ducking off with no amount.
 assert.match(html, /<h3 class="vol-lane">Lane A2 · BED <span>· every clip on it<\/span><\/h3>/);

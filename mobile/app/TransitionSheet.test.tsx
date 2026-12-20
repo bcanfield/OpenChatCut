@@ -23,15 +23,15 @@ const pressed = (html: string) => [...html.matchAll(/class="trs-type" aria-press
 
 // A cut with none: Reset · the cut · ✓, None picked first, no controls yet.
 const html = render({});
-assert.match(html, /<section class="vol" aria-label="Transition at V1 cut 3" aria-busy="false">/);
+assert.match(html, /<section class="sheet" aria-label="Transition at V1 cut 3" aria-busy="false">/);
 assert.match(html, /aria-label="Close without saving"/);
-assert.match(html, /<button type="button" class="vol-reset">Reset<\/button><b class="vol-title">Transition · V1 cut 3<\/b>/);
-assert.match(html, /class="vol-ok" aria-label="Save"/);
+assert.match(html, /<button type="button" class="sheet-reset">Reset<\/button><b class="sheet-title">Transition · V1 cut 3<\/b>/);
+assert.match(html, /class="sheet-ok" aria-label="Save"/);
 assert.match(html, /<div class="trs-types" role="group" aria-label="Type"><button type="button" class="trs-type" aria-pressed="true">/);
 assert.deepEqual(pressed(html), ['None']);
 assert.equal((html.match(/class="trs-type"/g) ?? []).length, 17, 'None and the 16 picture types');
 assert.match(html, /<i class="trs-swatch trs-cross-dissolve" aria-hidden="true"><\/i><span>Cross Dissolve<\/span>/);
-assert.doesNotMatch(html, /Duration|Direction|role="switch"|trs-all|vol-note/);
+assert.doesNotMatch(html, /Duration|Direction|role="switch"|trs-all|sheet-note/);
 
 // A draft whip pan: its duration in quarter seconds up to the shorter clip (36 frames), its direction, on.
 const whip = render({ draft: { type: 'whip-pan', durationInFrames: 12, direction: 'up', enabled: true }, laneCuts: laneOf(bare, 3) });
@@ -79,7 +79,7 @@ assert.match(sounds, /<span>Audio Cross-Fade<\/span>/);
 // While an edit is in flight every control waits.
 const busy = render({ draft: { type: 'whip-pan', durationInFrames: 12, direction: 'up', enabled: true }, laneCuts: laneOf(bare, 1), busy: true });
 assert.match(busy, /aria-busy="true"/);
-assert.deepEqual((busy.match(/<button[^>]*>/g) ?? []).filter((tag) => !tag.includes('disabled')), ['<button type="button" class="vol-grab" aria-label="Close without saving">'],
+assert.deepEqual((busy.match(/<button[^>]*>/g) ?? []).filter((tag) => !tag.includes('disabled')), ['<button type="button" class="sheet-grab" aria-label="Close without saving">'],
   'every button but the grabber waits');
 assert.match(busy, /<input type="range"[^>]*disabled=""/);
 

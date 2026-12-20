@@ -5,6 +5,10 @@ import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
 import type { MobileEditRequest } from '../../shared/mobile-api.ts';
 import { decodeThumb, filmstripsFor, getMobileAgent, getMobileProject, waveformsFor, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type RunEdit, type SummaryCache } from './mobile-api.ts';
 import { MobileEditError } from './mobile-edit.ts';
+import { createMobileExports, type ExportJobs } from './mobile-export.ts';
+import type { ExportRequest } from './export-plan.ts';
+import type { GenerationJobSnapshot } from './generation-jobs.ts';
+import { createExportFailure } from '../../src/export/exportFailure.ts';
 
 const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -158,8 +162,10 @@ reads.length = 0;
 await getMobileProject(readEntry, 'doc');
 assert.deepEqual(reads.filter((key) => key.startsWith('project:')), ['project:doc']);
 
+type Exports = ReturnType<typeof createMobileExports>;
+
 // The HTTP handler, with a minimal response double.
-async function request(method: string, url: string, body?: string, runEdit?: RunEdit) {
+async function request(method: string, url: string, body?: string, runEdit?: RunEdit, exports?: Exports) {
   const req = Object.assign(Readable.from(body === undefined ? [] : [Buffer.from(body)]), { method, url });
   const res = {
     statusCode: 0,
@@ -169,7 +175,7 @@ async function request(method: string, url: string, body?: string, runEdit?: Run
     setHeader(name: string, value: string) { this.headers[name.toLowerCase()] = value; },
     end(chunk?: unknown) { this.body = chunk; this.headersSent = true; },
   };
-  await handleMobileApi(req as unknown as IncomingMessage, res as unknown as ServerResponse, readEntry, runEdit);
+  await handleMobileApi(req as unknown as IncomingMessage, res as unknown as ServerResponse, readEntry, runEdit, exports);
   return res;
 }
 
@@ -276,4 +282,94 @@ assert.equal((await request('POST', '/projects/doc/edit', '{', undefined)).statu
 assert.equal((await request('POST', '/projects/..%2Fx/edit', trimBody, runEdit)).statusCode, 405);
 assert.equal(ran.length, 3, 'rejected requests never reach the MCP server');
 
-console.log('mobile-api.test: project list, detail, review comments, filmstrips, waveforms, sequence summary, thumbnails, the agent status and the edit route passed');
+// The export route (screen 9): the desktop's export job runtime, stubbed (the
+// real render is the desktop's own, covered by its verifies).
+const started: ExportRequest[] = [];
+const removed: string[] = [];
+const snapshots = new Map<string, GenerationJobSnapshot>();
+const snap = (id: string, extra: Partial<GenerationJobSnapshot>): GenerationJobSnapshot => ({
+  id, operationId: id, status: 'running', progress: 0, params: {}, retryClass: 'none', timestamps: {}, createdAt: 1, updatedAt: 1, ...extra,
+} as GenerationJobSnapshot);
+let refuse: Error | null = null;
+const jobs: ExportJobs = {
+  start: async (body) => {
+    if (refuse) throw refuse;
+    started.push(body);
+    const id = `r${started.length}`;
+    snapshots.set(id, snap(id, { status: 'queued' }));
+    return id;
+  },
+  snapshot: (id) => snapshots.get(id),
+  remove: async (id) => { removed.push(id); snapshots.delete(id); },
+};
+const exports = createMobileExports(jobs, () => 7);
+const exportCall = async (method: string, body?: unknown) => {
+  const res = await request(method, '/projects/doc/export', body === undefined ? undefined : JSON.stringify(body), undefined, exports);
+  return { status: res.statusCode, body: JSON.parse(String(res.body)) };
+};
+// Presets come from the desktop's own sizing: a 1080x1920 canvas makes 1080x1920 and 720x1280.
+const fresh = await exportCall('GET');
+assert.equal(fresh.status, 200);
+assert.deepEqual(fresh.body, { presets: [
+  { id: 'reel', width: 1080, height: 1920, available: true },
+  { id: 'draft', width: 720, height: 1280, available: true },
+], job: null });
+// A start exports the saved project's active sequence, as the desktop dialog's request does.
+const go = await exportCall('POST', { preset: 'draft', updatedAt: 50 });
+assert.equal(go.status, 200);
+assert.equal(started.length, 1);
+assert.deepEqual({ ...started[0], state: undefined, project: undefined }, {
+  state: undefined, project: undefined, timelineId: 'tl_b', format: 'video', codec: 'h264', name: 'Current doc preview', resolution: '720p',
+});
+assert.equal((started[0].state as { id: string }).id, 'tl_b');
+assert.equal((started[0].project as { activeTimelineId: string }).activeTimelineId, 'tl_b');
+assert.deepEqual(go.body.job, {
+  preset: 'draft', status: 'queued', progress: 0, phase: null, startedAt: 7, projectUpdatedAt: 50, file: null, error: null,
+});
+// One at a time per project, and only on the cut the phone loaded.
+assert.equal((await exportCall('POST', { preset: 'reel', updatedAt: 50 })).status, 409, 'an export is still going');
+const staleExport = await exportCall('POST', { preset: 'reel', updatedAt: 49 });
+assert.equal(staleExport.status, 409);
+assert.equal(staleExport.body.detail.project.updatedAt, 50, 'a stale export carries the fresh project');
+// Progress, then the finished file.
+snapshots.set('r1', snap('r1', { status: 'running', progress: 45.6, phase: 'rendering' }));
+assert.deepEqual([(await exportCall('GET')).body.job.progress, (await exportCall('GET')).body.job.phase], [46, 'rendering']);
+snapshots.set('r1', snap('r1', {
+  status: 'succeeded', progress: 100,
+  result: { assetId: 'a', kind: 'video', name: 'Current doc preview.mp4', path: '/media/uploads/openchatcut-export-job-a.mp4', durationSeconds: 2, width: 720, height: 1280, sizeBytes: 900 },
+}));
+assert.deepEqual((await exportCall('GET')).body.job.file, {
+  url: '/media/uploads/openchatcut-export-job-a.mp4', name: 'Current doc preview.mp4', width: 720, height: 1280, sizeBytes: 900,
+});
+assert.equal((await exportCall('POST', { preset: 'master', updatedAt: 50 })).status, 400);
+assert.equal((await exportCall('POST', { preset: 'reel' })).status, 400, 'updatedAt is required');
+// A new export replaces the last one, whose file goes at once.
+assert.equal((await exportCall('POST', { preset: 'reel', updatedAt: 50 })).status, 200);
+assert.deepEqual(removed, ['r1']);
+assert.equal(started[1].resolution, '1080p');
+// Failures say why; a few in plain English rather than the renderer's own words.
+snapshots.set('r2', snap('r2', {
+  status: 'failed', error: 'raw',
+  params: { exportFailure: createExportFailure({ stage: 'preflight', code: 'insufficient_disk_space', retryable: false, message: '磁盘空间不足' }) },
+}));
+assert.equal((await exportCall('GET')).body.job.error, 'Not enough free disk space on the Mac for this export.');
+snapshots.set('r2', snap('r2', { status: 'failed', error: 'ffmpeg exited 1' }));
+assert.equal((await exportCall('GET')).body.job.error, 'ffmpeg exited 1');
+// The renderer refusing the request up front is a 422 with its reason.
+refuse = new Error('timeline tl_b not found in project');
+assert.deepEqual(await exportCall('POST', { preset: 'reel', updatedAt: 50 }), { status: 422, body: { error: 'timeline tl_b not found in project' } });
+refuse = null;
+// Stop: the job is removed (cancelled if it's going) and forgotten.
+const stopped = await exportCall('DELETE');
+assert.equal(stopped.status, 200);
+assert.equal(stopped.body.job, null);
+assert.deepEqual(removed, ['r1', 'r2']);
+// The server let the job go (after about an hour, or a restart): there's no export.
+assert.equal((await exportCall('POST', { preset: 'reel', updatedAt: 50 })).status, 200);
+snapshots.clear();
+assert.equal((await exportCall('GET')).body.job, null);
+assert.equal((await request('GET', '/projects/nope/export', undefined, undefined, exports)).statusCode, 404);
+assert.equal((await request('PUT', '/projects/doc/export', '{}', undefined, exports)).statusCode, 405);
+assert.equal((await request('GET', '/projects/doc/export')).statusCode, 404, 'no export runtime, no export route');
+
+console.log('mobile-api.test: project list, detail, review comments, filmstrips, waveforms, sequence summary, thumbnails, the agent status, the edit route and the export route passed');

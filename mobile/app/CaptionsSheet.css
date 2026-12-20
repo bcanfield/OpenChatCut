@@ -1,21 +1,11 @@
 /* The captions sheet and its text editor (CaptionsSheet.tsx): they take the
    timeline zone under the transport, as on the design page's screen 5. A
-   header, a line to add text, then the transcript list, which scrolls. */
-.cap {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--sheet);
-  border-radius: 14px 14px 0 0;
-}
-.cap-grab { flex: none; height: 18px; display: grid; place-items: center; }
-.cap-grab i { width: 36px; height: 5px; border-radius: 3px; background: #48484a; }
+   header, a line to add text, then the transcript list, which scrolls. The
+   frame, grabber and title are the shared sheet's (Sheet.css). */
 .cap-head { flex: none; display: flex; align-items: center; height: var(--target); padding: 0 4px; }
 .cap-side { flex: none; min-width: 56px; height: var(--target); display: grid; place-items: center; }
 .cap-done, .cap-ok { color: var(--accent); font-weight: 600; }
 .cap-head button:disabled { opacity: 0.35; }
-.cap-title { flex: 1; min-width: 0; text-align: center; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .cap-add { flex: none; display: flex; gap: 8px; padding: 4px 12px 8px; }
 .cap-add input, .cap-edit textarea, .cap-words {

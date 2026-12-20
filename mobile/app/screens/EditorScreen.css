@@ -7,7 +7,7 @@
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   overflow: hidden;
 }
-.editor > :not(.tl, .vol, .cap, .rev) { flex: none; } /* the timeline (Timeline.css), or a sheet over it, takes the rest */
+.editor > :not(.tl, .sheet) { flex: none; } /* the timeline (Timeline.css), or a sheet over it (Sheet.css), takes the rest */
 
 .editor-top { display: flex; align-items: center; height: 44px; padding: 0 4px; }
 .editor-back { width: var(--target); height: var(--target); display: grid; place-items: center; }
@@ -17,6 +17,20 @@
 .editor-mode button { height: 32px; padding: 0 12px; border-radius: 7px; color: var(--text-2); font-size: 13px; font-weight: 600; }
 .editor-mode button[aria-pressed='true'] { background: #4a4a4e; color: var(--text); }
 @media (max-width: 359px) { .editor-mode button { padding: 0 9px; } }
+/* Export (screen 9): an accent pill at the right end, as on the design page; it shows a running export's progress. */
+.editor-export {
+  flex: none;
+  min-width: 64px;
+  height: 30px;
+  margin-right: 4px;
+  padding: 0 12px;
+  border-radius: 15px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (max-width: 359px) { .editor-export { min-width: 56px; padding: 0 9px; } }
 .editor-note { margin: 24px 16px; color: var(--text-2); font-size: 13.5px; text-align: center; }
 
 .editor-preview { position: relative; height: 42%; min-height: 160px; background: var(--black); }
