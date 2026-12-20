@@ -136,6 +136,8 @@ assert.match(render({ selectedId: 'line', sheet: <section />, edit: { ...idle, e
 
 // Captions (screen 5): with nothing selected the root toolbar opens the sheet; a clip with words gets a Text tool.
 assert.match(render({ onCaptions: noop }), /<div class="clipbar" role="toolbar" aria-label="Tools">.*<span>Captions<\/span><\/button>/);
+assert.match(render({ onCaptions: noop, onAgent: noop }), /<span>Captions<\/span><\/button><button type="button" class="clipbar-tool">.*<span>Agent<\/span><\/button>/,
+  'the root toolbar opens the agent sheet (screen 8)');
 assert.doesNotMatch(render({}), /aria-label="Tools"/, 'no root toolbar without a handler');
 assert.doesNotMatch(render({ onCaptions: noop, selectedId: 'line' }), /aria-label="Tools"/, 'a selection shows the clip toolbar instead');
 assert.doesNotMatch(render({ onCaptions: noop, sheet: <section /> }), /aria-label="Tools"/, 'a sheet takes its place');

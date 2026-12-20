@@ -28,3 +28,5 @@ export const CaptionsIcon = () => <Icon><rect x="3" y="5" width="18" height="14"
 export const TextIcon = () => <Icon><path d="M5 6V4h14v2M12 4v16M9 20h6" /></Icon>;
 /** Send: an arrow up, on the composer's round button. */
 export const SendIcon = () => <Icon size={20}><path d="M12 19V5M6 11l6-6 6 6" strokeWidth="2.2" /></Icon>;
+/** The agent: a sparkle. */
+export const AgentIcon = () => <Icon><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" /></Icon>;

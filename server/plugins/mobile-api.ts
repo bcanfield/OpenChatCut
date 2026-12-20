@@ -6,9 +6,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import type {
-  MobileEditRequest, MobileEditResult, MobileFilmstrip, MobileProject, MobileProjectDetail, MobileProjectList,
+  MobileAgentPending, MobileAgentRun, MobileAgentStatus, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobileProject, MobileProjectDetail,
+  MobileProjectList,
 } from '../../shared/mobile-api.ts';
+import {
+  agentSessionGenerationKey, agentSessionRuntimeKey, LEGACY_AGENT_SESSION_GENERATION, parseAgentSessionGenerationRecord,
+} from '../../shared/agent-session-generation.ts';
 import type { ProjectDoc } from '../../src/editor/types.ts';
+import { normalizeAgentRuntimeSidecar } from '../../src/persist/agentRuntimeCodec.ts';
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
 import { normalizeReviewComments } from '../../src/review/reviewModel.ts';
 import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-status.ts';
@@ -150,6 +155,51 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
     : null;
 }
 
+const AGENT_RUNS_SHOWN = 5;
+
+/** The built-in agent on a project, read-only (MobileAgentStatus), or null when
+ *  the project is missing or deleted. Its runs are the agent runtime sidecar's,
+ *  for the project's current agent session (a cleared chat starts a new one), as
+ *  the desktop's chat reads them; MCP clients' edit sessions are runs there too
+ *  (backend `external-*`) and are left out. `pending` is the external edit
+ *  session waiting for review, which is how a manual-approval proposal from the
+ *  built-in agent's Claude Code backend, or any MCP client, waits for the desktop. */
+export async function getMobileAgent(readEntry: ReadEntry, id: string): Promise<MobileAgentStatus | null> {
+  if (!(await activeMetas(readEntry)).some((meta) => meta.id === id)) return null;
+  const stored = (await readEntry(agentSessionGenerationKey(id))).value;
+  const generation = stored === undefined
+    ? LEGACY_AGENT_SESSION_GENERATION
+    : parseAgentSessionGenerationRecord(stored)?.generation;
+  if (!generation) throw new Error('stored agent session generation is invalid');
+  const [runtime, proposal] = await Promise.all([
+    readEntry(agentSessionRuntimeKey(id, generation)),
+    // The key src/persist/externalProposalStore.ts keeps private.
+    readEntry(`external-proposal:${id}`),
+  ]);
+  const sidecar = normalizeAgentRuntimeSidecar(id, runtime.value);
+  const current = (sidecar.sessionGeneration ?? LEGACY_AGENT_SESSION_GENERATION) === generation;
+  const runs: MobileAgentRun[] = (current ? sidecar.runs : [])
+    .filter((run) => !run.backend?.startsWith('external-'))
+    .toSorted((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, AGENT_RUNS_SHOWN)
+    .map((run) => ({
+      runId: run.runId, status: run.status, prompt: run.userInputPreview, summary: run.finalSummary || null, updatedAt: run.updatedAt,
+    }));
+  return { runs, pending: pendingProposal(proposal.value) };
+}
+
+/** A stored external proposal that waits for review in the desktop editor. */
+function pendingProposal(value: unknown): MobileAgentPending | null {
+  if (!isRecord(value) || value.status !== 'awaiting_review') return null;
+  const proposal = isRecord(value.proposal) ? value.proposal : null;
+  return {
+    client: typeof value.clientName === 'string' ? value.clientName : 'An agent',
+    title: typeof proposal?.title === 'string' && proposal.title ? proposal.title : null,
+    changes: finite(value.operationCount) ?? 0,
+    createdAt: finite(value.createdAt) ?? 0,
+  };
+}
+
 const itemsOf = (doc: ProjectDoc, timelineId: string) => doc.timelines.find((timeline) => timeline.id === timelineId)?.items ?? [];
 
 /** The query the desktop's media derivatives (/api/filmstrip, /api/waveform) take for a clip's source. */
@@ -282,6 +332,13 @@ export async function handleMobileApi(
   if (detailId && PROJECT_ID.test(detailId)) {
     const detail = await getMobileProject(readEntry, detailId);
     if (detail) sendJson(res, 200, detail);
+    else sendJson(res, 404, { error: 'project not found' });
+    return;
+  }
+  const agentId = /^\/projects\/([^/]+)\/agent$/.exec(path)?.[1];
+  if (agentId && PROJECT_ID.test(agentId)) {
+    const agent = await getMobileAgent(readEntry, agentId);
+    if (agent) sendJson(res, 200, agent);
     else sendJson(res, 404, { error: 'project not found' });
     return;
   }

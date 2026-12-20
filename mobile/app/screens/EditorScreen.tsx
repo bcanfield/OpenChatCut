@@ -8,7 +8,9 @@
 // on that clip. A cut's button opens the transition sheet (screen 6), and the
 // preview loops that cut. Review|Edit in the top bar switches to review mode
 // (screen 7): the review sheet takes the timeline's place, with the verdict and
-// the comments, and comments at the playhead. Every edit is an agent MCP tool
+// the comments, and comments at the playhead. The root toolbar's Agent opens
+// the agent sheet (screen 8, read-only: the built-in agent's runs and a
+// proposal waiting in the desktop editor). Every edit is an agent MCP tool
 // call, sent through useEdit.
 // While a handle is dragged the preview shows the clip's edge frame (trim.ts
 // edgePreview); while a sheet holds a draft it plays it (volume.ts
@@ -20,8 +22,9 @@ import {
   type TextDraft, type TextRow,
 } from '../captions.ts';
 import { CaptionsSheet, TextEditor } from '../CaptionsSheet.tsx';
+import { AgentSheet } from '../AgentSheet.tsx';
 import { ClipToolbar } from '../ClipToolbar.tsx';
-import { CaptionsIcon, PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '../icons.tsx';
+import { AgentIcon, CaptionsIcon, PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon, BackIcon } from '../icons.tsx';
 import { Preview } from '../Preview.tsx';
 import { composerSend, resolveSend, reviewRows, verdictSend } from '../review.ts';
 import { ReviewSheet } from '../ReviewSheet.tsx';
@@ -35,7 +38,7 @@ import { clipActions, dragStep, edgeAt, edgeDelta, edgePreview, formatFrames, ty
 import { useEdit, type Edit } from '../useEdit.ts';
 import { usePlayback, type Playback } from '../usePlayback.ts';
 import { useKeyboardViewport, type KeyboardViewport } from '../useKeyboard.ts';
-import { useProject, type ProjectState } from '../useProjects.ts';
+import { useAgent, useProject, type ProjectState } from '../useProjects.ts';
 import { hasSound, hasVoiceLane, volumeOf, volumePreview, volumeSave, type VolumeSettings } from '../volume.ts';
 import { VolumeSheet } from '../VolumeSheet.tsx';
 
@@ -53,6 +56,8 @@ export function EditorScreen({ id }: { id: string }) {
   const [transition, setTransition] = useState<TransitionUi | null>(null);
   /** Review mode (screen 7): the review sheet in the timeline's place. */
   const [mode, setMode] = useState<Mode>('edit');
+  /** The agent sheet (screen 8), while it is open. */
+  const [agent, setAgent] = useState(false);
   const detail = state.status === 'ready' ? state.data : null;
   const sequence = useMemo(() => (detail ? sequenceOf(detail) : null), [detail]);
   const lanes = useMemo(() => (sequence ? lanesOf(sequence) : []), [sequence]);
@@ -182,6 +187,7 @@ export function EditorScreen({ id }: { id: string }) {
     setVolume(null);
     setCaptions(null);
     setTransition(null);
+    setAgent(false);
   }, []);
   const reviewStatus = detail?.project.reviewStatus ?? null;
   const reviewSheet = mode === 'review' && detail && sequence ? (
@@ -205,6 +211,7 @@ export function EditorScreen({ id }: { id: string }) {
       edge={edge} drag={drag} edit={edit} onTrim={onTrim} onAction={onAction} cuts={cuts} onCut={onCut}
       onVolume={() => setVolume(saved)}
       onCaptions={() => setCaptions(openCaptions())}
+      onAgent={() => setAgent(true)}
       onText={() => {
         if (!item) return;
         setCaptions(openCaptions(item.id));
@@ -213,7 +220,7 @@ export function EditorScreen({ id }: { id: string }) {
       }}
       keyboard={keyboard}
       mode={mode} onMode={onMode}
-      sheet={reviewSheet ?? (cut && cutSaved && cutDraft && sequence && detail ? (
+      sheet={reviewSheet ?? (agent ? <AgentPanel id={id} onClose={() => setAgent(false)} /> : cut && cutSaved && cutDraft && sequence && detail ? (
         <TransitionSheet cut={cut} fps={sequence.timeline.fps} saved={cutSaved} draft={cutDraft} laneCuts={laneCutsOf(cuts, cut)} assets={detail.doc.assets} busy={busy}
           onChange={(next) => setTransition({ cutId: cut.id, draft: next })}
           onApply={() => onApplyTransition(false)} onApplyAll={() => onApplyTransition(true)} onClose={() => setTransition(null)} />
@@ -235,6 +242,12 @@ export function EditorScreen({ id }: { id: string }) {
           selectedItemId={cut?.id ?? null} loop={cutLoop} />
       )} />
   );
+}
+
+/** The agent sheet with its data, which loads when it opens. */
+function AgentPanel({ id, onClose }: { id: string; onClose: () => void }) {
+  const state = useAgent(id);
+  return <AgentSheet state={state} onClose={onClose} />;
 }
 
 /** Edit (screens 2 to 6) or review (screen 7). */
@@ -259,6 +272,8 @@ export interface EditorViewProps {
   onVolume?: () => void;
   /** Opens the captions sheet (the root toolbar's Captions). */
   onCaptions?: () => void;
+  /** Opens the agent sheet (the root toolbar's Agent). */
+  onAgent?: () => void;
   /** Opens the captions sheet on the selected clip's words; offered only on a clip with words. */
   onText?: () => void;
   /** The timeline's cuts, and what tapping one does (open the transition sheet); without onCut they have no buttons. */
@@ -269,14 +284,14 @@ export interface EditorViewProps {
   /** Review or edit, and the top bar's switch between them; without onMode there's no switch. */
   mode?: Mode;
   onMode?: (mode: Mode) => void;
-  /** An open sheet (VolumeSheet, CaptionsSheet, TransitionSheet, or ReviewSheet in review mode): it takes the timeline's and the toolbars' place. */
+  /** An open sheet (VolumeSheet, CaptionsSheet, TransitionSheet, AgentSheet, or ReviewSheet in review mode): it takes the timeline's and the toolbars' place. */
   sheet?: ReactNode;
   /** The player; a slot so the tests can render the view without one. */
   preview: ReactNode;
 }
 
 export function EditorView({
-  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onText, cuts, onCut,
+  state, sequence, lanes, playback, frame, selectedId, onSelect, edge, drag, edit, onTrim, onAction, onVolume, onCaptions, onAgent, onText, cuts, onCut,
   keyboard, mode = 'edit', onMode, sheet, preview,
 }: EditorViewProps) {
   const project = state.status === 'ready' ? state.data.project : undefined;
@@ -331,10 +346,11 @@ export function EditorView({
               onAction={onAction} onVolume={hasSound(found.clip.item) ? onVolume : undefined}
               onText={hasWords(found.clip.item) ? onText : undefined} onClose={() => onSelect(null)} />
           )}
-          {!found && !sheet && onCaptions && (
+          {!found && !sheet && (onCaptions || onAgent) && (
             <div className="clipbar" role="toolbar" aria-label="Tools">
               <div className="clipbar-tools">
-                <button type="button" className="clipbar-tool" onClick={onCaptions}><CaptionsIcon /><span>Captions</span></button>
+                {onCaptions && <button type="button" className="clipbar-tool" onClick={onCaptions}><CaptionsIcon /><span>Captions</span></button>}
+                {onAgent && <button type="button" className="clipbar-tool" onClick={onAgent}><AgentIcon /><span>Agent</span></button>}
               </div>
             </div>
           )}

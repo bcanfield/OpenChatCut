@@ -47,6 +47,38 @@ export interface MobileProjectDetail {
   comments: ReviewComment[];
 }
 
+/** GET /api/mobile/v1/projects/:id/agent → the editor's built-in agent on this
+ *  project, read-only. Its prompts start in the desktop editor and its
+ *  proposals are built and applied in the open desktop tab (mobile/CLAUDE.md,
+ *  Agent), so the phone only shows what it did and what waits there. */
+export interface MobileAgentStatus {
+  /** The built-in agent's latest runs, newest first (at most 5). MCP clients' edit sessions (occ_sync, the phone) aren't listed. */
+  runs: MobileAgentRun[];
+  /** An agent edit waiting to be applied or rejected in the desktop editor, or null. */
+  pending: MobileAgentPending | null;
+}
+
+export interface MobileAgentRun {
+  runId: string;
+  status: 'running' | 'waiting_approval' | 'awaiting_user' | 'completed' | 'failed' | 'aborted' | 'interrupted';
+  /** The start of the prompt. */
+  prompt: string;
+  /** The agent's closing message, when it finished with one. */
+  summary: string | null;
+  /** Epoch ms. */
+  updatedAt: number;
+}
+
+export interface MobileAgentPending {
+  /** Who proposed it: the editing session's client name. */
+  client: string;
+  title: string | null;
+  /** Tool calls in the proposal. */
+  changes: number;
+  /** Epoch ms. */
+  createdAt: number;
+}
+
 /** GET a `waveforms` URL → the whole source's loudness peaks (the desktop's
  *  /api/waveform response, built and cached on first request). */
 export interface MobilePeaks {
