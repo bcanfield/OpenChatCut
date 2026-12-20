@@ -20,7 +20,8 @@ const timeline: Timeline = {
   items: [
     item('shot1', 'track_v1', 0, 36, { name: 's1_t3.mp4', src: '/media/uploads/a.mp4', srcInFrame: 81 }),
     item('shot2', 'track_v1', 36, 66, { name: 's4_t1.mp4', src: '/media/uploads/b.mp4' }),
-    item('line', 'track_voice', 189, 57, { name: 'voice.wav', kind: 'audio' }),
+    item('line', 'track_voice', 189, 57, { name: 'voice.wav', kind: 'audio', src: '/media/uploads/voice.wav', fadeOutFrames: 12 }),
+    item('title', 'track_far', 0, 24, { name: 'Title', kind: 'text' }),
   ],
 };
 const detail: MobileProjectDetail = {
@@ -31,6 +32,7 @@ const detail: MobileProjectDetail = {
   doc: { version: 1, assets: [], mediaFolders: [], timelines: [timeline], activeTimelineId: 'tl' } as unknown as ProjectDoc,
   timelineId: 'tl',
   filmstrips: { '/media/uploads/a.mp4': { url: '/api/filmstrip?src=a', sourceFrames: 240 } },
+  waveforms: {},
 };
 const sequence = sequenceOf(detail)!;
 const lanes = lanesOf(sequence);
@@ -39,7 +41,7 @@ const idle = { busy: false, error: null, dismiss: noop };
 const render = (props: Partial<EditorViewProps>) => renderToStaticMarkup(
   <EditorView state={{ status: 'ready', data: detail, loadedAt: 0 }} sequence={sequence} lanes={lanes}
     playback={{ frame: 75, playing: false, seek: noop, step: noop, toggle: noop }} frame={75}
-    selectedId={null} onSelect={noop} edge="end" drag={null} edit={idle} onTrim={noop} onAction={noop}
+    selectedId={null} onSelect={noop} edge="end" drag={null} edit={idle} onTrim={noop} onAction={noop} onVolume={noop}
     preview={<div className="fake-player" />} {...props} />,
 );
 
@@ -60,6 +62,8 @@ assert.doesNotMatch(html, /tl-handle/, 'no handles without a selection');
 assert.match(html, /class="tl-tick"[^>]*>0s</);
 assert.match(html, /class="tl-playhead"/);
 assert.equal((html.match(/class="tl-lane[ "]/g) ?? []).length, 5);
+assert.match(render({ selectedId: 'line' }), /<i class="tl-fade tl-fade-out" style="width:\d+(\.\d+)?px"><\/i>/, 'a clip with a fade draws its ramp');
+assert.doesNotMatch(html, /tl-fade-in/);
 assert.equal((html.match(/tl-lane-strip/g) ?? []).length, 1);
 assert.equal((html.match(/tl-lane-bar/g) ?? []).length, 4);
 assert.match(html, /background-image:url\(&quot;\/api\/filmstrip\?src=a&quot;\)/, 'a clip with a strip draws it');
@@ -85,6 +89,7 @@ assert.deepEqual(tools(selected), {
   'Nudge the out edge on a frame': true,
   'Trim the out edge to the playhead': false,
   'Split at the playhead': false,
+  'Volume of voice.wav': true,
   'Delete voice.wav': true,
 });
 // On a V1 shot with the playhead inside it, Split and To playhead light up; the in edge's names follow the edge.
@@ -94,6 +99,7 @@ assert.deepEqual(tools(shot), {
   'Nudge the in edge on a frame': true,
   'Trim the in edge to the playhead': true,
   'Split at the playhead': true,
+  'Volume of s4_t1.mp4': true,
   'Delete s4_t1.mp4': true,
 });
 assert.match(shot, /<b>−1f<\/b><span>in edge<\/span>/);
@@ -118,9 +124,16 @@ assert.doesNotMatch(render({ selectedId: 'shot2', drag: { edge: 'end', timing: {
   /editor-edge/, 'saving: the preview is back on the playhead');
 assert.doesNotMatch(render({ selectedId: 'gone' }), /class="clipbar"/, 'a selection an edit removed shows nothing');
 
+// Volume (screen 4): only clips with sound get the tool, and the open sheet takes the timeline's and the toolbar's place.
+assert.doesNotMatch(render({ selectedId: 'title' }), /Volume of/, 'a text clip has no Volume tool');
+const sheet = render({ selectedId: 'line', sheet: <section className="fake-sheet" /> });
+assert.match(sheet, /<div class="editor-transport">.*<\/div><section class="fake-sheet"><\/section><\/div>$/, 'the sheet sits under the transport');
+assert.doesNotMatch(sheet, /class="tl"|class="clipbar"/);
+assert.match(render({ selectedId: 'line', sheet: <section />, edit: { ...idle, error: 'Nothing changed' } }), /editor-toast/, 'a failed save still says why');
+
 // Loading, error and no-sequence states.
 assert.match(render({ state: { status: 'loading' } }), /Loading…/);
 assert.match(render({ state: { status: 'error', message: 'project not found' } }), /Couldn&#x27;t open this project: project not found/);
 assert.match(render({ sequence: null, lanes: [] }), /no sequence to play/);
 
-console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag and states passed');
+console.log('EditorScreen.test: layout, transport, timeline lanes, filmstrip, selection, clip toolbar, trim drag, volume tool and sheet, fade ramps and states passed');

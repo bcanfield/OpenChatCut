@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
 import type { MobileEditRequest } from '../../shared/mobile-api.ts';
-import { decodeThumb, filmstripsFor, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type RunEdit, type SummaryCache } from './mobile-api.ts';
+import { decodeThumb, filmstripsFor, getMobileProject, waveformsFor, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type RunEdit, type SummaryCache } from './mobile-api.ts';
 import { MobileEditError } from './mobile-edit.ts';
 
 const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -107,6 +107,27 @@ assert.deepEqual(filmstripsFor(stripDoc, 'tl_b'), {
 }, 'asset by id, else by src; remote, unknown and non-video sources get none');
 assert.deepEqual(filmstripsFor(stripDoc, 'tl_missing'), {});
 
+// Waveforms: a peaks URL per local audio source in the played sequence.
+const sound = (id: string, src: string, extra: object = {}) => ({ ...video(id, src, extra), track: 'track_a1', kind: 'audio' });
+const waveDoc = {
+  ...stripDoc,
+  timelines: [{
+    ...stripDoc.timelines[0]!,
+    items: [
+      ...stripDoc.timelines[0]!.items,
+      sound('a1', '/media/uploads/bed.mp3', { sourceRevision: 'r2' }),
+      sound('a2', '/media/uploads/bed.mp3', { startFrame: 24 }),
+      sound('a3', '/media/uploads/vo.wav'),
+      sound('a4', 'https://example.com/remote.mp3'),
+    ],
+  }],
+} as typeof stripDoc;
+assert.deepEqual(waveformsFor(waveDoc, 'tl_b'), {
+  '/media/uploads/bed.mp3': '/api/waveform?src=%2Fmedia%2Fuploads%2Fbed.mp3&sourceRevision=r2',
+  '/media/uploads/vo.wav': '/api/waveform?src=%2Fmedia%2Fuploads%2Fvo.wav',
+}, 'audio clips only; the first clip of a src wins; remote sources get none');
+assert.deepEqual(detail?.waveforms, {}, 'no audio clips, no waveforms');
+
 assert.equal(await getMobileProject(readEntry, 'old'), null, 'an unreadable document is not served');
 
 const decoded = decodeThumb(entries['thumb:new']);
@@ -194,4 +215,4 @@ assert.equal((await request('POST', '/projects/doc/edit', '{', undefined)).statu
 assert.equal((await request('POST', '/projects/..%2Fx/edit', trimBody, runEdit)).statusCode, 405);
 assert.equal(ran.length, 2, 'rejected requests never reach the MCP server');
 
-console.log('mobile-api.test: project list, detail, filmstrips, sequence summary, thumbnails and the edit route passed');
+console.log('mobile-api.test: project list, detail, filmstrips, waveforms, sequence summary, thumbnails and the edit route passed');

@@ -1,10 +1,11 @@
 // The phone app's only way to the server: typed fetches against the routes in
 // shared/mobile-api.ts. Same origin as the editor, so no token or CORS.
 import type {
-  MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobileProject, MobileProjectDetail, MobileProjectList, MobileToolCall,
+  MobileApiError, MobileEditRequest, MobileEditResult, MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileProjectList,
+  MobileToolCall,
 } from '../../shared/mobile-api.ts';
 
-export type { MobileFilmstrip, MobileProject, MobileProjectDetail, MobileToolCall };
+export type { MobileFilmstrip, MobilePeaks, MobileProject, MobileProjectDetail, MobileToolCall };
 
 export const API = '/api/mobile/v1';
 
@@ -20,8 +21,8 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson<T>(path: string, signal?: AbortSignal, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${path}`, { signal, ...init, headers: { accept: 'application/json', ...init?.headers } });
+async function requestJson<T>(path: string, signal?: AbortSignal, init?: RequestInit, base = API): Promise<T> {
+  const res = await fetch(`${base}${path}`, { signal, ...init, headers: { accept: 'application/json', ...init?.headers } });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as Partial<MobileApiError> | null;
     throw new ApiError(res.status, body?.error ?? `HTTP ${res.status}`, body?.detail);
@@ -48,4 +49,9 @@ export async function editProject(id: string, edit: MobileEditRequest): Promise<
     body: JSON.stringify(edit),
   });
   return result.detail;
+}
+
+/** A clip source's peaks, from a detail's `waveforms` URL (the desktop's own route). */
+export async function fetchPeaks(url: string): Promise<MobilePeaks> {
+  return requestJson<MobilePeaks>(url, undefined, undefined, '');
 }

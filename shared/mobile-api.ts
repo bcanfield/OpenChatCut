@@ -38,6 +38,17 @@ export interface MobileProjectDetail {
   timelineId: string;
   /** Thumbnail strips for that sequence's video clips, keyed by the clip's `src`. */
   filmstrips: Record<string, MobileFilmstrip>;
+  /** For that sequence's audio clips, keyed by the clip's `src`: the URL of the
+   *  source's peaks (MobilePeaks), the desktop timeline's cached waveform. */
+  waveforms: Record<string, string>;
+}
+
+/** GET a `waveforms` URL → the whole source's loudness peaks (the desktop's
+ *  /api/waveform response, built and cached on first request). */
+export interface MobilePeaks {
+  /** 0..1, `peaksPerSecond` of them per second of source. */
+  peaks: number[];
+  peaksPerSecond: number;
 }
 
 /** One image of frames sampled evenly across a whole source file (the desktop
@@ -53,7 +64,13 @@ export interface MobileFilmstrip {
  *  which the server adds. Only the tools listed here may be called from the
  *  phone; a screen that needs another adds it here. */
 export type MobileToolCall =
-  | { tool: 'set_item_timing'; args: { itemId: string; durationInFrames?: number; trimStartFrames?: number; ripple?: boolean } }
+  | { tool: 'set_item_timing'; args: {
+    itemId: string; durationInFrames?: number; trimStartFrames?: number; ripple?: boolean; fadeInSeconds?: number; fadeOutSeconds?: number;
+  } }
+  /** Clip volume, 0..2 linear (1 = 0 dB); a clip with a volume curve has the whole curve scaled. */
+  | { tool: 'edit_item'; args: { updates: Array<{ type: 'audio' | 'video'; itemId: string; volume: number }> } }
+  /** A track's mute and ducking role: `json` is the JSON of { muted?, role?, audioRouting? } (TrackUpdate). */
+  | { tool: 'edit_track'; args: { action: 'update'; trackId: string; json: string } }
   | { tool: 'split_item'; args: { itemId: string; atFrame: number } }
   | { tool: 'remove_item'; args: { itemId: string; ripple?: boolean } };
 

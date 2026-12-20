@@ -65,6 +65,13 @@
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
+/* An audio clip's waveform, under its label. */
+.tl-wave { position: absolute; left: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.tl-wave path { stroke: rgba(255, 255, 255, 0.4); stroke-width: 1; }
+/* Fade ramps: the corner the fade takes away, shaded. */
+.tl-fade { position: absolute; top: 0; bottom: 0; max-width: 100%; pointer-events: none; }
+.tl-fade-in { left: 0; background: linear-gradient(to top left, transparent 50%, rgba(0, 0, 0, 0.45) 50%); }
+.tl-fade-out { right: 0; background: linear-gradient(to top right, transparent 50%, rgba(0, 0, 0, 0.45) 50%); }
 .tl-lane-strip .tl-clip-label { top: 3px; transform: none; padding: 0 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.6); color: #fff; }
 
 .tl-playhead {

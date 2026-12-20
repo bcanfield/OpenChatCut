@@ -16,6 +16,8 @@ const EDIT_TOOLS: Record<MobileToolCall['tool'], true> = {
   set_item_timing: true,
   split_item: true,
   remove_item: true,
+  edit_item: true,
+  edit_track: true,
 };
 
 const CLIENT_NAME = 'openchatcut-mobile';
@@ -44,6 +46,8 @@ export function parseEditRequest(body: unknown): MobileEditRequest {
     }
     if (!args || typeof args !== 'object' || Array.isArray(args)) throw new MobileEditError(`${tool} needs an args object`);
     if ('editSessionId' in args || 'editorProjectId' in args) throw new MobileEditError('the server sets the edit session');
+    // Tracks are only updated (mute, ducking) from the phone, never created, deleted or reordered.
+    if (tool === 'edit_track' && (args as { action?: unknown }).action !== 'update') throw new MobileEditError('edit_track is open to the phone for update only');
   }
   if (typeof request.updatedAt !== 'number') throw new MobileEditError('updatedAt is required');
   const label = typeof request.label === 'string' ? request.label.slice(0, 120) : undefined;

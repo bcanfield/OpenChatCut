@@ -138,8 +138,16 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
   const timelineId = doc.timelines.some((timeline) => timeline.id === doc.activeTimelineId)
     ? doc.activeTimelineId
     : doc.timelines[0]?.id;
-  return timelineId ? { project, doc, timelineId, filmstrips: filmstripsFor(doc, timelineId) } : null;
+  return timelineId
+    ? { project, doc, timelineId, filmstrips: filmstripsFor(doc, timelineId), waveforms: waveformsFor(doc, timelineId) }
+    : null;
 }
+
+const itemsOf = (doc: ProjectDoc, timelineId: string) => doc.timelines.find((timeline) => timeline.id === timelineId)?.items ?? [];
+
+/** The query the desktop's media derivatives (/api/filmstrip, /api/waveform) take for a clip's source. */
+const derivativeQuery = (src: string, sourceRevision: string | undefined) =>
+  new URLSearchParams({ src, ...(sourceRevision ? { sourceRevision } : {}) });
 
 /** A strip per video source the sequence plays, from the desktop timeline's
  *  /api/filmstrip (same URL, so the same cached image). Only local uploads
@@ -149,17 +157,28 @@ export async function getMobileProject(readEntry: ReadEntry, id: string): Promis
  *  and clips sharing a src share the first one's strip. */
 export function filmstripsFor(doc: ProjectDoc, timelineId: string): Record<string, MobileFilmstrip> {
   const strips: Record<string, MobileFilmstrip> = {};
-  const items = doc.timelines.find((timeline) => timeline.id === timelineId)?.items ?? [];
-  for (const item of items) {
+  for (const item of itemsOf(doc, timelineId)) {
     const src = item.src;
     if (item.kind !== 'video' || !src?.startsWith('/media/uploads/') || strips[src]) continue;
     const asset = doc.assets.find((candidate) => candidate.id === item.sourceAssetId)
       ?? doc.assets.find((candidate) => candidate.src === src);
     if (!asset || !(asset.durationInFrames > 0)) continue;
-    const query = new URLSearchParams({ src, ...(item.sourceRevision ? { sourceRevision: item.sourceRevision } : {}) });
-    strips[src] = { url: `/api/filmstrip?${query}`, sourceFrames: asset.durationInFrames };
+    strips[src] = { url: `/api/filmstrip?${derivativeQuery(src, item.sourceRevision)}`, sourceFrames: asset.durationInFrames };
   }
   return strips;
+}
+
+/** A peaks URL per audio source the sequence plays, from the desktop timeline's
+ *  /api/waveform (same URL, so the same cached peaks). Local uploads only;
+ *  clips sharing a src share the first one's, as filmstrips do. */
+export function waveformsFor(doc: ProjectDoc, timelineId: string): Record<string, string> {
+  const waves: Record<string, string> = {};
+  for (const item of itemsOf(doc, timelineId)) {
+    const src = item.src;
+    if (item.kind !== 'audio' || !src?.startsWith('/media/uploads/') || waves[src]) continue;
+    waves[src] = `/api/waveform?${derivativeQuery(src, item.sourceRevision)}`;
+  }
+  return waves;
 }
 
 /** Decodes the stored poster frame (a data URL the desktop dashboard saves) to image bytes.

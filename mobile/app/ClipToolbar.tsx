@@ -1,21 +1,25 @@
 // The clip toolbar (screen 3): it replaces the root toolbar while a clip is
 // selected. ‹ clears the selection; then −1f / +1f nudge the active edge,
 // To playhead trims it there, Split cuts at the playhead, Delete removes the
-// clip, on a second tap within 3 s (there is no undo yet, and a stray tap is easy). It scrolls sideways; later screens add their tools (Volume, Speed…) to it.
+// clip, on a second tap within 3 s (there is no undo yet, and a stray tap is easy).
+// Volume (screen 4) opens the volume sheet on a clip with sound. It scrolls
+// sideways; later screens add their tools (Speed, Transform…) to it.
 import { useEffect, useState, type ReactNode } from 'react';
-import { BackIcon, DeleteIcon, SplitIcon, ToPlayheadIcon } from './icons.tsx';
+import { BackIcon, DeleteIcon, SplitIcon, ToPlayheadIcon, VolumeIcon } from './icons.tsx';
 import { edgeName as nameOf, type ClipAction, type ClipActionName, type Edge } from './trim.ts';
 
 /** How long Delete stays armed after its first tap. */
 export const DELETE_CONFIRM_MS = 3000;
 
-export function ClipToolbar({ name, edge, busy, actions, onAction, onClose, armed: armedAtFirst = false }: {
+export function ClipToolbar({ name, edge, busy, actions, onAction, onVolume, onClose, armed: armedAtFirst = false }: {
   name: string;
   edge: Edge;
   /** An edit is in flight: every tool waits. */
   busy: boolean;
   actions: Record<ClipActionName, ClipAction | null>;
   onAction: (action: ClipAction) => void;
+  /** Opens the volume sheet; without it (a clip with no sound) there is no Volume tool. */
+  onVolume?: () => void;
   onClose: () => void;
   /** Start with Delete armed (the tests). */
   armed?: boolean;
@@ -45,6 +49,11 @@ export function ClipToolbar({ name, edge, busy, actions, onAction, onClose, arme
         {tool('toPlayhead', <><ToPlayheadIcon /><span>To playhead</span></>, `Trim the ${edgeName} edge to the playhead`)}
         <i className="clipbar-divider" aria-hidden="true" />
         {tool('split', <><SplitIcon /><span>Split</span></>, 'Split at the playhead')}
+        {onVolume && (
+          <button type="button" className="clipbar-tool" aria-label={`Volume of ${name}`} disabled={busy} onClick={onVolume}>
+            <VolumeIcon /><span>Volume</span>
+          </button>
+        )}
         <button type="button" className={`clipbar-tool clipbar-delete${armed ? ' clipbar-armed' : ''}`}
           aria-label={armed ? `Tap again to delete ${name}` : `Delete ${name}`} disabled={busy || !actions.remove}
           onClick={() => {
