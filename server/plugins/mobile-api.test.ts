@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
-import { decodeThumb, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type SummaryCache } from './mobile-api.ts';
+import { decodeThumb, filmstripsFor, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry, type SummaryCache } from './mobile-api.ts';
 
 const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -73,7 +73,37 @@ const detail = await getMobileProject(readEntry, 'doc');
 assert.equal(detail?.timelineId, 'tl_b');
 assert.equal(detail?.project.name, 'Current doc');
 assert.equal(detail?.doc.timelines.length, 2);
+assert.deepEqual(detail?.filmstrips, {}, 'no video clips, no strips');
 assert.equal(await getMobileProject(readEntry, 'gone'), null, 'deleted projects are not served');
+
+// Filmstrips: one per local video source in the played sequence, sized by its pool asset.
+const video = (id: string, src: string, extra: object = {}) => ({
+  id, track: 'track_v1', kind: 'video', name: id, startFrame: 0, durationInFrames: 24, src, ...extra,
+});
+const stripDoc = {
+  ...(entries['project:doc'] as object),
+  assets: [
+    { id: 'as_a', name: 'a', kind: 'video', src: '/media/uploads/a.mp4', durationInFrames: 240 },
+    { id: 'as_b', name: 'b', kind: 'video', src: '/media/uploads/b.mp4', durationInFrames: 96 },
+  ],
+  timelines: [{
+    id: 'tl_b', name: 'B', order: 0, fps: 24, width: 1080, height: 1920, selectedId: null, trackOrder: ['track_v1'], tracks: { track_v1: { kind: 'video' } },
+    items: [
+      video('c1', '/media/uploads/a.mp4', { sourceAssetId: 'as_a', sourceRevision: 'rev 1' }),
+      video('c2', '/media/uploads/a.mp4', { sourceAssetId: 'as_a', sourceRevision: 'rev 1', startFrame: 24 }),
+      video('c3', '/media/uploads/b.mp4', { startFrame: 48 }),
+      video('c4', 'https://example.com/remote.mp4'),
+      video('c5', '/media/uploads/unknown.mp4'),
+      { ...video('c6', '/media/uploads/a.png'), kind: 'image' },
+    ],
+  }],
+} as unknown as Parameters<typeof filmstripsFor>[0];
+assert.deepEqual(filmstripsFor(stripDoc, 'tl_b'), {
+  '/media/uploads/a.mp4': { url: '/api/filmstrip?src=%2Fmedia%2Fuploads%2Fa.mp4&sourceRevision=rev+1', sourceFrames: 240 },
+  '/media/uploads/b.mp4': { url: '/api/filmstrip?src=%2Fmedia%2Fuploads%2Fb.mp4', sourceFrames: 96 },
+}, 'asset by id, else by src; remote, unknown and non-video sources get none');
+assert.deepEqual(filmstripsFor(stripDoc, 'tl_missing'), {});
+
 assert.equal(await getMobileProject(readEntry, 'old'), null, 'an unreadable document is not served');
 
 const decoded = decodeThumb(entries['thumb:new']);
@@ -129,4 +159,4 @@ assert.equal((await request('GET', '/projects/..%2Fx/thumb')).statusCode, 404);
 assert.equal((await request('POST', '/projects')).statusCode, 405);
 assert.equal((await request('GET', '/nope')).statusCode, 404);
 
-console.log('mobile-api.test: project list, detail, sequence summary and thumbnails passed');
+console.log('mobile-api.test: project list, detail, filmstrips, sequence summary and thumbnails passed');
