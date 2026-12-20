@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { captionPages } from './exportCaptions';
-import { captionTrackEntries, type TimelineState, type TrackId } from '../editor/types';
+import { captionTrackEntries, type TimelineState, type TrackId } from '../../composition/editor/types';
 import { collectTimelineSnapPoints, snapDraggedEdges, sortTimelineSnapPoints, type SnapDraggedEdgesOptions, type SnapPoint } from '../editor/snap';
-import type { CaptionPage, CaptionsData } from './types';
-import type { TranscriptWord } from '../transcript/types';
-import { isManualCaptionEntry, resizeManualCue, type ManualCueEdge } from './manualCaptions';
+import type { CaptionPage, CaptionsData } from '../../composition/captions/types';
+import type { TranscriptWord } from '../../composition/transcript/types';
+import { isManualCaptionEntry, resizeManualCue, type ManualCueEdge } from '../../composition/captions/manualCaptions';
 import type { CaptionSelectionRef } from './captionSelection';
 import { captionDragMoveMode, clampTimelineSelectionDelta, resolveCaptionDragSelection, type TimelineSelectionMovePreview } from './captionGroupMove';
 

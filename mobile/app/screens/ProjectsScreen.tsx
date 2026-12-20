@@ -1,5 +1,6 @@
 // Screen 1, Home: the project list. One column of 96 px cards with a 9:16
-// poster, duration, name and last edit; search in the header; tap opens.
+// poster, duration, name, last edit and review chip; search in the header;
+// tap opens.
 import { useState } from 'react';
 import type { MobileProject } from '../api.ts';
 import { formatDuration, formatEdited, matchesQuery } from '../format.ts';
@@ -64,7 +65,14 @@ function ProjectsBody({ state, query, onRetry }: { state: ProjectsState; query: 
   );
 }
 
+const CHIPS = {
+  approved: { label: 'Approved', className: 'approved' },
+  'needs-changes': { label: 'Needs changes', className: 'changes' },
+  draft: { label: 'Draft', className: 'draft' },
+} as const;
+
 function ProjectCard({ project, now }: { project: MobileProject; now: number }) {
+  const chip = CHIPS[project.reviewStatus ?? 'draft'];
   const duration = formatDuration(project.durationSec);
   return (
     <li>
@@ -77,6 +85,7 @@ function ProjectCard({ project, now }: { project: MobileProject; now: number }) 
           <b className="projects-name">{project.name}</b>
           <span className="projects-meta">Edited {formatEdited(project.updatedAt, now)}</span>
           {project.description && <span className="projects-desc">{project.description}</span>}
+          <em className={`projects-chip projects-chip-${chip.className}`}>{chip.label}</em>
         </span>
       </a>
     </li>

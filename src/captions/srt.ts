@@ -1,4 +1,4 @@
-import type { TranscriptWord } from '../transcript/types';
+import type { TranscriptWord } from '../../composition/transcript/types';
 
 const TIMECODE = /^(\d{1,3}):([0-5]\d):([0-5]\d)[,.](\d{1,3})\s*-->\s*(\d{1,3}):([0-5]\d):([0-5]\d)[,.](\d{1,3})(?:\s+.*)?$/;
 

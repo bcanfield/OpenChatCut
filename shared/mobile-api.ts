@@ -1,7 +1,9 @@
-// The HTTP contract between the server and the phone UI in mobile/.
-// Types only: mobile/ may `import type` this file and nothing else outside
-// mobile/ (scripts/mobile-boundary.verify.mjs enforces it). Change a shape here
-// and both sides fail to typecheck until they agree.
+// The HTTP contract between the server and the phone UI in mobile/. Types only.
+// Change a shape here and both sides fail to typecheck until they agree.
+import type { ProjectDoc } from '../composition/editor/types.ts';
+import type { ReviewStatus } from './review-status.ts';
+
+export type { ReviewStatus };
 
 /** GET /api/mobile/v1/projects → { projects: MobileProject[] }, newest edit first, deleted ones left out. */
 export interface MobileProjectList {
@@ -21,6 +23,18 @@ export interface MobileProject {
   height: number | null;
   /** GET this for the poster frame (image bytes), or null when the desktop has never rendered one. */
   thumbUrl: string | null;
+  /** The owner's verdict (set over MCP: manage_review_comments set_status); null means no verdict yet. */
+  reviewStatus: ReviewStatus | null;
+}
+
+/** GET /api/mobile/v1/projects/:id → the project's document, migrated to the current
+ *  version, ready for composition/'s TimelineComposition (the same engine the desktop
+ *  preview and the export render). */
+export interface MobileProjectDetail {
+  project: MobileProject;
+  doc: ProjectDoc;
+  /** The sequence to play: the document's active one. */
+  timelineId: string;
 }
 
 /** Every error response body. */

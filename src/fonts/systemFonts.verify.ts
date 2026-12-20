@@ -6,8 +6,8 @@ Object.defineProperty(globalThis, 'window', {
   configurable: true,
   value: { localStorage: { getItem: () => '{"invalid":true}', setItem: () => {} }, addEventListener: () => {} },
 });
-const system = await import('./systemFonts');
-const catalog = await import('./googleFontCatalog');
+const system = await import('../../composition/fonts/systemFonts');
+const catalog = await import('../../composition/fonts/googleFontCatalog');
 const { FontFamilyPicker } = await import('../components/inspector/FontFamilyPicker');
 
 assert.equal(catalog.isLoadableFontFamily('Gotham'), false, 'suggestions cannot certify installed fonts');

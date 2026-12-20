@@ -1,4 +1,4 @@
-import type { TimelineItem, TrackId, TrackKind } from '../editor/types';
+import type { TimelineItem, TrackId, TrackKind } from '../../composition/editor/types';
 
 /** Track row for the transcript selector (alias + human name, never raw UUID alone). */
 export interface TranscriptTrackOption {

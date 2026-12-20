@@ -6,7 +6,7 @@
 import { migrateProjectDoc } from './projectStore';
 import { kvGet as idbGet, kvSet as idbSet } from './sharedKv';
 import { partitionRecords, withPreservedRecords } from './recordPartition';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { projectDocHasOriginalFilePath, sanitizePortableProjectDoc } from './portableProject';
 
 // Global single key: templates are shared across projects (without projectId), the same idea as owned design styles.

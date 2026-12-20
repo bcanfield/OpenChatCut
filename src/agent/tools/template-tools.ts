@@ -1,7 +1,7 @@
 export { TEMPLATE_TOOL_SCHEMAS, TEMPLATE_TOOL_NAMES } from './schemas/template-tools';
 import type { AgentContext } from '../context';
-import type { DesignStyle, ProjectDoc, Timeline, TimelineItem, TrackId } from '../../editor/types';
-import { activeTimeline, resolveTrackId, timelineTrackIds, trackKind } from '../../editor/types';
+import type { DesignStyle, ProjectDoc, Timeline, TimelineItem, TrackId } from '../../../composition/editor/types';
+import { activeTimeline, resolveTrackId, timelineTrackIds, trackKind } from '../../../composition/editor/types';
 import { recountAssetDuration } from '../../editor/timelineFrameRate';
 import { migrateProjectDoc } from '../../persist/projectStore';
 import { listTemplates, getTemplate, saveTemplate, type ProjectTemplate } from '../../persist/templateStore';

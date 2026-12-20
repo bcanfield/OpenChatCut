@@ -3,9 +3,9 @@
 // `### <source>` regions + rows: `[sN] sentence` (transcript segment, kept text
 // only — NO word timing in the file), `[cN] Nf` (non-transcript clip),
 // `[gap Nf]`. Body order = playback order; apply re-derives all frames.
-import { timelineTrackIds, trackAlias, type TimelineItem, type TimelineState, type TrackId } from '../editor/types';
+import { timelineTrackIds, trackAlias, type TimelineItem, type TimelineState, type TrackId } from '../../composition/editor/types';
 import { buildScriptRows, toSegments } from '../transcript/segment';
-import { hasOperationalTranscript } from '../transcript/types';
+import { hasOperationalTranscript } from '../../composition/transcript/types';
 
 export interface SegRow {
   kind: 'seg';

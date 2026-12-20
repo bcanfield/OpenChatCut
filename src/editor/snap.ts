@@ -1,4 +1,4 @@
-import type { KeyframeProp, TimelineState } from './types';
+import type { KeyframeProp, TimelineState } from '../../composition/editor/types';
 
 export type SnapPointType =
   | 'timeline-start'

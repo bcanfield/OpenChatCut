@@ -1,5 +1,5 @@
 import { findCanonicalMediaAsset } from '../editor/mediaContentIdentity.js';
-import type { MediaAsset } from '../editor/types.js';
+import type { MediaAsset } from '../../composition/editor/types.js';
 import type { ImportMediaHooks } from './upload.js';
 
 interface ImportContentIdentityOptions {

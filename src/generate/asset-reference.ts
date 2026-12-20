@@ -1,4 +1,4 @@
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 
 /** Exact identity wins; shortened ids are accepted only when unambiguous. */
 export function findAssetByReference(

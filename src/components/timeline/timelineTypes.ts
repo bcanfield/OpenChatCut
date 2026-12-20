@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { PlayerRef } from '@remotion/player';
 import type { EditorCommands } from '../../editor/store';
-import type { TimelineState, TrackId } from '../../editor/types';
+import type { TimelineState, TrackId } from '../../../composition/editor/types';
 import type { SlipPreview } from '../../editor/slip';
 import type { CaptionSelectOptions, CaptionSelectionRef } from '../../captions/captionSelection';
 import type { TimelineShortcutApi } from '../../shortcuts/timelineApi';

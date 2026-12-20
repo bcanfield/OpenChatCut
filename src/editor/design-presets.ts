@@ -1,6 +1,6 @@
 // Built-in design-style presets (all 24, with ids/names/colors/fonts/styleGuide).
 // Roles are free-form.
-import type { DesignStyle } from './types';
+import type { DesignStyle } from '../../composition/editor/types';
 
 export interface DesignPreset {
   id: string;

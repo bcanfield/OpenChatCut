@@ -3,7 +3,7 @@
 // ctx (no reducer / no sandbox needed — those paths are exercised elsewhere).
 import assert from 'node:assert';
 import type { AgentContext } from '../context';
-import type { MediaAsset, TimelineItem } from '../../editor/types';
+import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
 import { execEditAssetTool } from './edit-asset-tools';
 
 interface Call { fn: string; args: unknown[]; }

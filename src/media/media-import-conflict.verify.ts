@@ -7,7 +7,7 @@ import {
   MediaImportCancelledError,
   normalizeMediaName,
 } from './mediaImportConflict';
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 import {
   createImportTranscriptionGate,
   createMediaAssetsChatSeed,

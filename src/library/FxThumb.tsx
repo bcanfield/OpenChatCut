@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ALL_FX, type FxDef } from '../gl/fx/effects';
+import { ALL_FX, type FxDef } from '../../composition/gl/fx/effects';
 import {
   acquireFxThumbRuntime,
   cleanupFxThumbResources,

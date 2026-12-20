@@ -1,4 +1,4 @@
-import type { ProjectDoc } from './types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import type { AnyAction, HistoryControlAction } from './reducerActions';
 import { MUTATING } from './reducerActions';
 import { projectReduce } from './reducerProject';

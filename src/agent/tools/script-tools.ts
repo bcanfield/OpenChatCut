@@ -3,7 +3,7 @@ import type { AgentContext } from '../context';
 import { serializeTimeline } from '../../script/serialize';
 import { applyScript } from '../../script/apply';
 import { makeDraft } from '../../editor/store';
-import { resolveTrackId, type TrackId } from '../../editor/types';
+import { resolveTrackId, type TrackId } from '../../../composition/editor/types';
 
 // read_script / apply_script serialize the timeline to segment-id-coded Markdown;
 // the agent edits the TEXT, apply diffs it back to deterministic operations.

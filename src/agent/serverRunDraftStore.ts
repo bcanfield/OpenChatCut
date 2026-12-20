@@ -1,7 +1,7 @@
 import type { AgentReference } from './context';
 import type { AnyAction } from '../editor/store';
 import { replayActions } from '../editor/store';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { migrateProjectDoc } from '../persist/projectStore';
 import {
   loadAgentArtifact,

@@ -4,7 +4,7 @@ import {
   isTranscriptionProviderId,
   type TranscriptResult,
   type TranscriptionProviderId,
-} from './types';
+} from '../../composition/transcript/types';
 import {
   transcribePathResumable as assemblyaiTranscribePathResumable,
   type AssemblyAiProviderStatus,

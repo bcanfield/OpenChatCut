@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { ensureMediaSrcs, isMediaSrcReachable } from '../persist/mediaBlobStore';
 
 export function useOfflineMedia(doc: Pick<ProjectDoc, 'assets' | 'timelines'>) {

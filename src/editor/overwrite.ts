@@ -1,7 +1,7 @@
 import { applyOverwriteLaneAction, type Action, type OverwriteLaneAction } from './reduce';
-import { sourceWindowForTimelineRange } from './sourceLimit';
-import type { TimelineItem, TimelineState } from './types';
-import { hasOperationalTranscript } from '../transcript/types';
+import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import { hasOperationalTranscript } from '../../composition/transcript/types';
 
 export interface OverwritePlan {
   actions: Action[];

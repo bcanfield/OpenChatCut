@@ -4,8 +4,8 @@
 // records a phantom undo step and clears redo). npx tsx src/editor/reducerGuards.verify.ts
 import assert from 'node:assert/strict';
 import { projectReduce, reduce } from './reduce';
-import type { ProjectDoc, TimelineItem, TimelineState } from './types';
-import type { TransitionItem } from './transitionTypes';
+import type { ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { TransitionItem } from '../../composition/editor/transitionTypes';
 
 const clip = (over: Partial<TimelineItem>): TimelineItem =>
   ({ id: 'a', track: 'V1', startFrame: 0, durationInFrames: 60, kind: 'video', name: 'clip', src: '/m.mp4', ...over });

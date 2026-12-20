@@ -11,8 +11,8 @@ import {
   ZOOM_SHAPE_ORDER,
   type TransitionType,
   type ZoomShape,
-} from '../../editor/types';
-import { CUSTOM_FX, FX_EFFECTS, FX_IDS, LUT_EFFECTS, LUT_IDS } from '../../gl/fx/effects';
+} from '../../../composition/editor/types';
+import { CUSTOM_FX, FX_EFFECTS, FX_IDS, LUT_EFFECTS, LUT_IDS } from '../../../composition/gl/fx/effects';
 import { listCustomTransitions } from '../../gl/customTransitions';
 import { listCustomZooms } from '../../editor/customZooms';
 import type { Tpl } from '../../types';

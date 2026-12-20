@@ -1,11 +1,11 @@
 import { useEffect, useId, type KeyboardEvent } from 'react';
 import type { PropSpec } from '../../types';
-import type { TimelineItem } from '../../editor/types';
-import { backgroundFillStrengthOf } from '../../editor/backgroundFill';
+import type { TimelineItem } from '../../../composition/editor/types';
+import { backgroundFillStrengthOf } from '../../../composition/editor/backgroundFill';
 import { KEYFRAME_PROPS, getKeyframePropertyDefinition } from '../../editor/keyframeRegistry';
 import { inspectorMixedValue } from '../../editor/inspectorBatch';
 import { useT } from '../../i18n/locale';
-import { hasFlexCrop, type FlexCropEdge } from '../../editor/flexCrop';
+import { hasFlexCrop, type FlexCropEdge } from '../../../composition/editor/flexCrop';
 import { PropSchemaField } from './PropSchemaField';
 import { TransformControl, VolumeControl } from './InspectorKeyframeControls';
 import { FadeControl, IsolateVoiceControl, SpeedControl, TextControl, TransitionControl, ZoomControl } from './InspectorMediaControls';

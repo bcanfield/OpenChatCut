@@ -1,10 +1,10 @@
 export { MARKERS_TOOL_SCHEMAS, MARKERS_TOOL_NAMES } from './schemas/markers-tools';
 import type { AgentContext } from '../context';
-import { MARKER_HEX, type Marker, type MarkerColor, type Timeline, type TimelineState } from '../../editor/types';
+import { MARKER_HEX, type Marker, type MarkerColor, type Timeline, type TimelineState } from '../../../composition/editor/types';
 import { makeDraft } from '../../editor/store';
 import { buildModel, type SegRow } from '../../script/serialize';
 import { makeWordFrameMapper } from './transcript-find';
-import { hasOperationalTranscript } from '../../transcript/types';
+import { hasOperationalTranscript } from '../../../composition/transcript/types';
 import { resolveTimeline } from './timeline-target';
 
 // manage_markers — Timeline annotations (points/segments), anchored on the frame or a clip, the contract is marker-note-v2.

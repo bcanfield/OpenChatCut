@@ -1,5 +1,5 @@
-import type { ClipFilters, ClipTransform } from '../../editor/types';
-import { FLEX_CROP_EDGES, flexCropAxisSize, flexCropPxToFraction, type FlexCropEdge } from '../../editor/flexCrop';
+import type { ClipFilters, ClipTransform } from '../../../composition/editor/types';
+import { FLEX_CROP_EDGES, flexCropAxisSize, flexCropPxToFraction, type FlexCropEdge } from '../../../composition/editor/flexCrop';
 
 const finiteNum = (v: unknown): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) ? v : undefined;

@@ -5,7 +5,7 @@ import {
   sourceClockOffsetInTimelineFrames,
   type TimelineFrameRate,
 } from './timecode';
-import type { SourceClockMetadata } from './types';
+import type { SourceClockMetadata } from '../../composition/editor/types';
 
 const clock = (
   numerator: number,

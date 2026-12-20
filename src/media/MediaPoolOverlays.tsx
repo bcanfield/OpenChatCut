@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
-import type { MediaAsset, MediaFolder } from '../editor/types';
+import type { MediaAsset, MediaFolder } from '../../composition/editor/types';
 import type { MusicAnalysisCardState } from '../audio/intelligence/useMusicAnalysisCards';
 import { useT } from '../i18n/locale';
 import { theme } from '../theme';

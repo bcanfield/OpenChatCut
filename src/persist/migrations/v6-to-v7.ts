@@ -1,4 +1,4 @@
-import type { TimelineItem } from '../../editor/types.js';
+import type { TimelineItem } from '../../../composition/editor/types.js';
 import { isProjectShape, type LooseProjectShape } from './normalize.js';
 
 const LEGACY_STRENGTH = {

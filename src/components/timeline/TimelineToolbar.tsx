@@ -4,7 +4,7 @@
 import { useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { theme } from '../../theme';
 import { Icon, type IconName } from '../icons';
-import { ASPECT_PRESETS, captionTrackEntries, type TimelineState } from '../../editor/types';
+import { ASPECT_PRESETS, captionTrackEntries, type TimelineState } from '../../../composition/editor/types';
 import type { EditorCommands } from '../../editor/store';
 import { useT } from '../../i18n/locale';
 import { useFocusReturn } from '../../hooks/useFocusReturn';

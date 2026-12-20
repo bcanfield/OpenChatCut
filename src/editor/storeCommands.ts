@@ -1,10 +1,10 @@
 import type { AudioAsset } from '../audio/library';
-import type { CaptionsData } from '../captions/types';
-import type { SerializableFxDef } from '../gl/fx/uniforms';
-import type { TranscriptWord, TranscriptVariant } from '../transcript/types';
+import type { CaptionsData } from '../../composition/captions/types';
+import type { SerializableFxDef } from '../../composition/gl/fx/uniforms';
+import type { TranscriptWord, TranscriptVariant } from '../../composition/transcript/types';
 import type { Tpl } from '../types';
 import type { AtomicAction } from './reduce';
-import type { SequenceGraphErrorDetails } from './sequenceGraph';
+import type { SequenceGraphErrorDetails } from '../../composition/editor/sequenceGraph';
 import type { SlipResult } from './slip';
 import type {
   AspectFit,
@@ -28,7 +28,7 @@ import type {
   TransitionType,
   Watermark,
   ZoomEffect,
-} from './types';
+} from '../../composition/editor/types';
 export type AddSequenceResult =
   | { ok: true; itemId: string }
   | { ok: false; error: string; sequenceError?: SequenceGraphErrorDetails };

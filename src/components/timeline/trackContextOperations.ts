@@ -1,7 +1,7 @@
 import type { Action } from '../../editor/reduce';
-import type { CaptionsData } from '../../captions/types';
-import type { TranscriptWord } from '../../transcript/types';
-import { captionsOnTrack, timelineTrackIds, type TimelineState, type TrackId, type TrackKind } from '../../editor/types';
+import type { CaptionsData } from '../../../composition/captions/types';
+import type { TranscriptWord } from '../../../composition/transcript/types';
+import { captionsOnTrack, timelineTrackIds, type TimelineState, type TrackId, type TrackKind } from '../../../composition/editor/types';
 
 export function trackContextMenuLabels(kind: TrackKind): string[] {
   const insert = kind === 'audio' ? '插入音频' : kind === 'caption' ? '插入字幕' : '插入素材';

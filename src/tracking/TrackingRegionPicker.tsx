@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import type { TimelineItem } from '../editor/types';
-import { sourceFrameAt } from '../editor/sourceLimit';
+import type { TimelineItem } from '../../composition/editor/types';
+import { sourceFrameAt } from '../../composition/editor/sourceLimit';
 import type { TrackingPoint, TrackingRegion } from './types';
 import { INITIAL_TRACKING_ZOOM, nextTrackingZoom } from './zoom';
 

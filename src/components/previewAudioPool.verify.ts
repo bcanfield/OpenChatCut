@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 import { PREVIEW_SHARED_AUDIO_TAGS, previewAudioTagCount } from './previewAudioPool';
 
 const state = (items: TimelineState['items'], tracks: TimelineState['tracks'] = {}) => ({

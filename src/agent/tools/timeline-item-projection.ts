@@ -1,7 +1,7 @@
-import { timelineItemAssetId } from '../../editor/mediaAssetUsage';
-import { timelineFramesToSourceFrames } from '../../editor/sourceLimit';
-import type { MediaAsset, TimelineItem, TimelineState, TrackId, TransitionItem } from '../../editor/types';
-import { captionsOnTrack, timelineTrackIds, trackAlias, trackKind } from '../../editor/types';
+import { timelineItemAssetId } from '../../../composition/editor/mediaAssetUsage';
+import { timelineFramesToSourceFrames } from '../../../composition/editor/sourceLimit';
+import type { MediaAsset, TimelineItem, TimelineState, TrackId, TransitionItem } from '../../../composition/editor/types';
+import { captionsOnTrack, timelineTrackIds, trackAlias, trackKind } from '../../../composition/editor/types';
 
 function mediaLink(item: TimelineItem, assets: readonly MediaAsset[]) {
   const resolvedSourceAssetId = timelineItemAssetId(item, assets) ?? null;

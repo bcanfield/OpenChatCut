@@ -1,6 +1,6 @@
 import type { AgentContext } from '../context';
 import type { AudioAsset } from '../../audio/library';
-import { defaultTrackId, resolveTrackId, trackAlias } from '../../editor/types';
+import { defaultTrackId, resolveTrackId, trackAlias } from '../../../composition/editor/types';
 
 export { AUDIO_ASSET_TOOL_NAMES } from './schemas/audio-asset-tools';
 

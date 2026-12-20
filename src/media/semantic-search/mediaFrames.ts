@@ -1,4 +1,4 @@
-import type { MediaAsset } from '../../editor/types';
+import type { MediaAsset } from '../../../composition/editor/types';
 import type { FramePixels } from './types';
 import {
   readSamplingConfig,

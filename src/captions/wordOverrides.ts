@@ -1,4 +1,4 @@
-import type { CaptionWordOverride } from './types';
+import type { CaptionWordOverride } from '../../composition/captions/types';
 
 export function stableOverrideKeys(
   overrides: Record<number, CaptionWordOverride>,

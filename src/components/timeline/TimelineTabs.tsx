@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { theme, themeAlpha } from '../../theme';
-import { ratioLabel, type ProjectDoc } from '../../editor/types';
+import { ratioLabel, type ProjectDoc } from '../../../composition/editor/types';
 import type { EditorCommands } from '../../editor/store';
 import { useT } from '../../i18n/locale';
 import { Icon } from '../icons';

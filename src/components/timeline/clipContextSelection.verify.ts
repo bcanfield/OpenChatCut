@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { TimelineItem } from '../../editor/types';
+import type { TimelineItem } from '../../../composition/editor/types';
 import { contextReferenceItems } from './clipContextSelection';
 
 const items = [

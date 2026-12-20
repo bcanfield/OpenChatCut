@@ -4,7 +4,7 @@
 // word→ms / word→frame mapping with keptSegments. Run:
 //   tsx src/agent/selection-refs.check.ts
 import assert from 'node:assert';
-import type { TimelineItem, TimelineState } from '../editor/types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 import {
   canvasRegionRef, formatFrameTime, itemRectInComposition, itemsInRegion,
   refPromptToken, regionFromDrag, resolveTimelinePick, timepointRef, timerangeRef,

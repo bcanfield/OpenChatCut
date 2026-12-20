@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer, useRef } from 'react';
-import type { ProjectDoc, Timeline, TimelineState } from './types';
-import { activeEditorState } from './types';
+import type { ProjectDoc, Timeline, TimelineState } from '../../composition/editor/types';
+import { activeEditorState } from '../../composition/editor/types';
 import type { AnyAction, ProjectDispatch } from './reduce';
 import { historyReduce, isHistoryControlAction, projectReduce } from './reduce';
 import { buildCommands } from './storeCommandBuilder';
@@ -9,7 +9,7 @@ import type { EditorCommands } from './storeCommands';
 // Re-export the reducer layer so existing importers (`from './editor/store'`) keep working.
 export type { Action, AnyAction, AtomicAction, BatchAction, ProjectAction, Dispatch, ProjectDispatch } from './reduce';
 export { reduce, projectReduce } from './reduce';
-export type { MediaRelinkResult } from './types';
+export type { MediaRelinkResult } from '../../composition/editor/types';
 export type { AddSequenceResult, EditorCommands } from './storeCommands';
 
 export function useEditor(initial: ProjectDoc): {

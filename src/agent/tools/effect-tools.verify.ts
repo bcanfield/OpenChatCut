@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { makeDraft } from '../../editor/store.ts';
 import type { AgentContext } from '../context.ts';
-import type { ProjectDoc, Timeline } from '../../editor/types.ts';
+import type { ProjectDoc, Timeline } from '../../../composition/editor/types.ts';
 import { execEffectTool } from './effect-tools.ts';
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 

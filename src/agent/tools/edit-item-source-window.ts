@@ -1,6 +1,6 @@
-import type { MediaAsset, TimelineItem } from '../../editor/types';
-import { sourceFramesToTimelineFrames } from '../../editor/sourceLimit';
-import { hasOperationalTranscript } from '../../transcript/types';
+import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
+import { sourceFramesToTimelineFrames } from '../../../composition/editor/sourceLimit';
+import { hasOperationalTranscript } from '../../../composition/transcript/types';
 
 type OpResult = Record<string, unknown>;
 type SourceBound = { value?: number; error?: string };

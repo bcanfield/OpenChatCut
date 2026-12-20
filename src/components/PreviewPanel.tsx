@@ -1,8 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { Player, Thumbnail, type CallbackListener, type PlayerRef } from '@remotion/player';
 import { theme, themeAlpha } from '../theme';
-import { TimelineComposition } from '../editor/TimelineComposition';
-import type { SelectedPreviewStatus, SelectedPreviewStatusListener } from '../gl/previewAdapter';
+import { TimelineComposition } from '../../composition/editor/TimelineComposition';
+import type { SelectedPreviewStatus, SelectedPreviewStatusListener } from '../../composition/gl/previewAdapter';
 import {
   captionTrackEntries,
   type ProjectDoc,
@@ -11,17 +11,17 @@ import {
   type TimelineItem,
   type TimelineState,
   type TrackId,
-} from '../editor/types';
+} from '../../composition/editor/types';
 import { useSelectionRefMode } from '../agent/selection-refs';
 import { RegionPickOverlay } from './preview/RegionPickOverlay';
 import { CaptionPreviewEditor } from '../captions/CaptionPreviewEditor';
 import type { CaptionSelectionRef } from '../captions/captionSelection';
-import type { CaptionsData } from '../captions/types';
+import type { CaptionsData } from '../../composition/captions/types';
 import {
   onCaptionStylePointerDrop,
   type CaptionStyleDragPayload,
 } from '../captions/captionStyleDrag';
-import { appendDroppedManualCaption } from '../captions/manualCaptions';
+import { appendDroppedManualCaption } from '../../composition/captions/manualCaptions';
 import { Icon } from './icons';
 import { useT } from '../i18n/locale';
 import { ReviewCommentsButton, type ReviewOpenRequest } from '../review/ReviewCommentsButton';

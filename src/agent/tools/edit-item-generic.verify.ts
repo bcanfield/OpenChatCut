@@ -3,7 +3,7 @@
 // + that commit delegates to the right editor commands, and the atomic-abort contract via
 // the same validators execEditItemTool batches. Run: tsx src/agent/tools/edit-item-generic.check.ts
 import assert from 'node:assert';
-import type { ClipTransform, MediaAsset, MediaRelinkResult, TimelineState } from '../../editor/types';
+import type { ClipTransform, MediaAsset, MediaRelinkResult, TimelineState } from '../../../composition/editor/types';
 import {
   GENERIC_ITEM_KINDS, GENERIC_ADD_KINDS, validateGenericAdd, validateGenericUpdate, validateGenericDelete, applyGeneric,
   didYouMean, rejectUnknownFields, type GenericCommands,

@@ -1,7 +1,7 @@
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 import { sourceRevisionOf } from '../editor/mediaSourceRevision';
 import type { SemanticMatch } from './semantic-search/types';
-import { hasOperationalTranscript, type TranscriptWord } from '../transcript/types';
+import { hasOperationalTranscript, type TranscriptWord } from '../../composition/transcript/types';
 
 interface MediaSearchHitBase {
   assetId: string;

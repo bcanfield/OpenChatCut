@@ -5,7 +5,7 @@
  * backgrounds; falls back to the caller's heuristic when geometry is absent.
  */
 
-import { sourceFrameAt, type SourceTimingItem } from '../editor/sourceLimit';
+import { sourceFrameAt, type SourceTimingItem } from '../../composition/editor/sourceLimit';
 import {
   DEFAULT_REFRAME_INTERVAL_FRAMES,
   DEFAULT_REFRAME_MAX_SAMPLES,

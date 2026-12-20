@@ -1,18 +1,18 @@
-import { isBackgroundFillActive } from '../../editor/backgroundFill';
+import { isBackgroundFillActive } from '../../../composition/editor/backgroundFill';
 import {
   flexCropVisibleRect,
   compactFlexCrop,
   normalizedFlexCrop,
   PREVIEW_CROP_MIN_SPAN,
-} from '../../editor/flexCrop';
+} from '../../../composition/editor/flexCrop';
 import { resolveClipScaleAxes } from '../../editor/clipTransformScale';
 import { coerceKeyframeValue } from '../../editor/keyframeRegistry';
-import { sampleKeyframes } from '../../editor/keyframes';
+import { sampleKeyframes } from '../../../composition/editor/keyframes';
 import {
   clampVisualBorderRadius,
   objectFitInsideVisualFrame,
   visibleVisualFrameRect,
-} from '../../editor/visualFrameGeometry';
+} from '../../../composition/editor/visualFrameGeometry';
 import {
   isVisualItemKind,
   timelineTrackIds,
@@ -22,7 +22,7 @@ import {
   type KeyframeProp,
   type TimelineItem,
   type TimelineState,
-} from '../../editor/types';
+} from '../../../composition/editor/types';
 
 export {
   flexCropEdgeMax,
@@ -32,7 +32,7 @@ export {
   normalizedFlexCrop,
   PREVIEW_CROP_MIN_SPAN,
   type FlexCropEdge,
-} from '../../editor/flexCrop';
+} from '../../../composition/editor/flexCrop';
 
 export interface PreviewPoint { x: number; y: number }
 export interface PreviewSize { width: number; height: number }

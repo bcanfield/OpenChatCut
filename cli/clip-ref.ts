@@ -2,7 +2,7 @@
 // app shows (an id / id prefix), and resolves it against the project document.
 // Ambiguity is an error listing the candidates — editing the wrong clip because
 // a name repeated on two tracks is silent data damage.
-import type { ProjectDoc, Timeline, TimelineItem } from '../src/editor/types.ts';
+import type { ProjectDoc, Timeline, TimelineItem } from '../composition/editor/types.ts';
 import { CliError } from './errors.ts';
 
 export interface ClipRef {

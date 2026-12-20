@@ -1,10 +1,10 @@
 export { FRAMES_TOOL_SCHEMAS, FRAMES_TOOL_NAMES } from './schemas/frames-tool';
 import type { AgentContext } from '../context';
-import type { MediaAsset, ProjectDoc, Timeline, TimelineItem, TimelineState, TrackId } from '../../editor/types';
-import { defaultTrackId } from '../../editor/types';
-import { resolveTimelineRenderPlan } from '../../editor/sequenceGraph';
-import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
-import type { SourceFrameWindow } from '../../editor/sourceLimit';
+import type { MediaAsset, ProjectDoc, Timeline, TimelineItem, TimelineState, TrackId } from '../../../composition/editor/types';
+import { defaultTrackId } from '../../../composition/editor/types';
+import { resolveTimelineRenderPlan } from '../../../composition/editor/sequenceGraph';
+import { sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
+import type { SourceFrameWindow } from '../../../composition/editor/sourceLimit';
 import { extractBlobContactSheet, extractBlobImagePreview, isBlobishSrc } from './blob-frames';
 import { prepareBrowserRenderSnapshots } from './renderSnapshotMedia';
 import { resolveTimeline } from './timeline-target';

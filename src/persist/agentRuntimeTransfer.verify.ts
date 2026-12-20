@@ -5,7 +5,7 @@ import { LEGACY_AGENT_SESSION_GENERATION } from '../../shared/agent-session-gene
 import type { AgentContext } from '../agent/context';
 import { verifyCanonicalContextCheckpoint } from '../agent/context-compaction';
 import { execAgentRuntimeTool } from '../agent/tools/agent-runtime-tools';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { buildOperation, buildProposal } from '../agent/proposal';
 import {
   addAgentCheckpoint, createAgentRun, loadAgentArtifact, loadAgentRuntimeSidecar,

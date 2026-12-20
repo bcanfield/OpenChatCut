@@ -1,12 +1,12 @@
-import { editedStreamFrames, itemEditOpts } from '../transcript/edit';
-import { hasOperationalTranscript } from '../transcript/types';
+import { editedStreamFrames, itemEditOpts } from '../../composition/transcript/edit';
+import { hasOperationalTranscript } from '../../composition/transcript/types';
 import {
   sourceFramesToTimelineFrames,
   sourceWindowForTimelineRange,
   timelineFramesToSourceFrames,
   type SourceFrameWindow,
-} from './sourceLimit';
-import type { TimelineState } from './types';
+} from '../../composition/editor/sourceLimit';
+import type { TimelineState } from '../../composition/editor/types';
 
 export type SlipFailureCode =
   | 'unknown-item'

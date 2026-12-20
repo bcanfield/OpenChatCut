@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Dashboard } from '../components/Dashboard';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { useT } from '../i18n/locale';
 import { loadProjectForEditing, renameProject } from '../persist/projectStore';
 import type { ProjectMeta } from '../persist/projectStoreCoordinators';

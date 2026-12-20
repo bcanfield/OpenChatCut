@@ -1,5 +1,5 @@
-import type { MediaAsset, TimelineItem, TimelineState } from '../editor/types';
-import { sourceWindowForTimelineRange } from '../editor/sourceLimit';
+import type { MediaAsset, TimelineItem, TimelineState } from '../../composition/editor/types';
+import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
 
 export interface SubmitVideoArgs {
   operationId?: string;

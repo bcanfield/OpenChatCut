@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { resolveTimelineRenderPlan, sequenceReferenceError } from '../editor/sequenceGraph';
-import type { Timeline } from '../editor/types';
+import { resolveTimelineRenderPlan, sequenceReferenceError } from '../../composition/editor/sequenceGraph';
+import type { Timeline } from '../../composition/editor/types';
 import { sequenceLibraryOptions } from './sequenceOptions';
 
 const root: Timeline = { id: 'root', name: 'root', order: 2, fps: 30, width: 1920, height: 1080, selectedId: null, items: [] };

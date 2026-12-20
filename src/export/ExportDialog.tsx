@@ -1,4 +1,4 @@
-import type { ProjectDoc, TimelineState } from '../editor/types';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
 import type { ExportJobStore } from './backgroundExportStore';
 import { ExportDialogMain } from './ExportDialogMain';
 import { ExportDialogShell, ExportSidebar } from './ExportDialogShell';

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import {
   TranscriptionError, preferredTranscriptionProvider, transcribePath, type TranscribeOptions,
 } from './provider';
-import type { TranscriptResult, TranscriptStatus } from './types';
+import type { TranscriptResult, TranscriptStatus } from '../../composition/transcript/types';
 import { t } from '../i18n/locale';
 
 function transcriptErrorMessage(error: unknown): string {

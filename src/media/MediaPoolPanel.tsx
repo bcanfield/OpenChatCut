@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useMusicAnalysisCards } from '../audio/intelligence/useMusicAnalysisCards';
 import { useT } from '../i18n/locale';
-import type { MediaAsset, MediaAssetRelinkPatch, MediaFolder } from '../editor/types';
+import type { MediaAsset, MediaAssetRelinkPatch, MediaFolder } from '../../composition/editor/types';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { useMediaPoolRelink } from './useMediaPoolRelink';
 import { folderPath } from './mediaPoolFormat';

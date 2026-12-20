@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { DesignStyle } from '../editor/types';
+import type { DesignStyle } from '../../composition/editor/types';
 import { buildDesignStyleRecipe, parseDesignStyleRecipe } from './designStyleTransfer';
 
 const style: DesignStyle = {

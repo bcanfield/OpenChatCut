@@ -1,5 +1,5 @@
 import type { LibraryDragKind } from '../library/drag';
-import type { MediaAssetKind } from './types';
+import type { MediaAssetKind } from '../../composition/editor/types';
 
 export const EDITOR_DRAG_MIME = 'application/x-openchatcut-editor-item';
 

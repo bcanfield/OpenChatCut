@@ -1,6 +1,6 @@
 // Pure plugin-package validation at the installation boundary: schema and size limits, GLSL tokens,
 // CUBE dry runs, and envelope ranges. Browser-side compilation stays in install.ts; npm test runs this file through tsx.
-import { parseCube } from "../gl/fx/cube.js";
+import { parseCube } from "../../composition/gl/fx/cube.js";
 import {
   ITEM_ID_RE,
   PACK_ID_RE,

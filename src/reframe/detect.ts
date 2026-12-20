@@ -1,4 +1,4 @@
-import { sourceFrameAt } from '../editor/sourceLimit';
+import { sourceFrameAt } from '../../composition/editor/sourceLimit';
 // Automatic reframe detection core.
 // The existing infrastructure only wrote and rendered reframe curves through builtin:zoom and
 // reserved __openchatcutReframeCurve = ReframeCurveV1. This module adds the missing

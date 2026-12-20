@@ -1,7 +1,7 @@
 import type { MediaNormalizationStatus } from './upload';
 import { DirectoryScanLimitError, type DirectoryScanProgress, type DirectoryScanOptions } from '../../shared/directory-scan';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 import type { t as translate } from '../i18n/locale';
 import {
   canPickMediaFolder,

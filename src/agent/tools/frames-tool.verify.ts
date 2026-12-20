@@ -1,6 +1,6 @@
 // Runnable check: `npx tsx src/agent/tools/frames-tool.verify.ts`.
 import assert from 'node:assert/strict';
-import { sourceWindowForTimelineRange } from '../../editor/sourceLimit';
+import { sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
 import { constrainSourceFrameArgs, explicitSourceTimesMs, renderStillBudgetMs } from './frames-tool';
 import { FRAMES_TOOL_SCHEMAS } from './schemas/frames-tool';
 

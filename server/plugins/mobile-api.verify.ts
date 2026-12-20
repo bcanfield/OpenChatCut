@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { decodeThumb, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry } from './mobile-api.ts';
+import { CURRENT_PROJECT_VERSION } from '../../shared/project-version.ts';
+import { decodeThumb, getMobileProject, handleMobileApi, listMobileProjects, sequenceSummary, type ReadEntry } from './mobile-api.ts';
 
 const PNG_1PX = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -24,6 +25,8 @@ const entries: Record<string, unknown> = {
   },
   'project:old': 'not a document',
   'thumb:new': { key: 77, dataUrl: `data:image/png;base64,${PNG_1PX}` },
+  'review-status:new': { status: 'approved', updatedAt: 5 },
+  'review-status:old': { status: 'lgtm', updatedAt: 5 },
 };
 const readEntry: ReadEntry = async (key) => (key in entries ? { found: true, value: entries[key] } : { found: false });
 
@@ -40,13 +43,34 @@ assert.deepEqual(projects[0], {
   width: 1080,
   height: 1920,
   thumbUrl: '/api/mobile/v1/projects/new/thumb?v=77',
+  reviewStatus: 'approved',
 });
 assert.deepEqual(projects[1], {
   id: 'old', name: 'Old reel', updatedAt: 100, durationSec: null, fps: null, width: null, height: null, thumbUrl: null,
+  reviewStatus: null,
 });
 
 assert.deepEqual(sequenceSummary({ timelines: [] }), { durationSec: null, fps: null, width: null, height: null });
 assert.equal(sequenceSummary({ timelines: [{ id: 'x', fps: 30, items: [] }] }).durationSec, 0);
+
+// The detail: the migrated document plus the sequence to play.
+entries.projects = [...(entries.projects as unknown[]), { id: 'doc', name: 'Current doc', updatedAt: 50 }];
+entries['project:doc'] = {
+  version: CURRENT_PROJECT_VERSION,
+  assets: [],
+  mediaFolders: [],
+  activeTimelineId: 'tl_b',
+  timelines: [
+    { id: 'tl_a', name: 'A', order: 0, fps: 30, width: 1920, height: 1080, items: [], selectedId: null, trackOrder: ['track_v1'], tracks: { track_v1: { kind: 'video' } } },
+    { id: 'tl_b', name: 'B', order: 1, fps: 24, width: 1080, height: 1920, items: [], selectedId: null, trackOrder: ['track_v1'], tracks: { track_v1: { kind: 'video' } } },
+  ],
+};
+const detail = await getMobileProject(readEntry, 'doc');
+assert.equal(detail?.timelineId, 'tl_b');
+assert.equal(detail?.project.name, 'Current doc');
+assert.equal(detail?.doc.timelines.length, 2);
+assert.equal(await getMobileProject(readEntry, 'gone'), null, 'deleted projects are not served');
+assert.equal(await getMobileProject(readEntry, 'old'), null, 'an unreadable document is not served');
 
 const decoded = decodeThumb(entries['thumb:new']);
 assert.equal(decoded?.type, 'image/png');
@@ -69,7 +93,9 @@ async function request(method: string, url: string) {
 
 const list = await request('GET', '/projects');
 assert.equal(list.statusCode, 200);
-assert.equal(JSON.parse(String(list.body)).projects.length, 2);
+assert.equal(JSON.parse(String(list.body)).projects.length, 3);
+assert.equal((await request('GET', '/projects/doc')).statusCode, 200);
+assert.equal((await request('GET', '/projects/nope')).statusCode, 404);
 
 const thumb = await request('GET', '/projects/new/thumb?v=77');
 assert.equal(thumb.statusCode, 200);
@@ -81,4 +107,4 @@ assert.equal((await request('GET', '/projects/..%2Fx/thumb')).statusCode, 404);
 assert.equal((await request('POST', '/projects')).statusCode, 405);
 assert.equal((await request('GET', '/nope')).statusCode, 404);
 
-console.log('mobile-api.verify: project list, sequence summary and thumbnails passed');
+console.log('mobile-api.verify: project list, detail, sequence summary and thumbnails passed');

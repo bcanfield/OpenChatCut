@@ -7,7 +7,7 @@ import type { AgentToolSchema } from '../tool-schema';
 import { withProgressTargets, execUploadProgress, execVisualAnalysisProgress } from './track-progress-targets';
 import { __resetVisualAnalysisJobs } from './visual-analysis-jobs';
 import { makeDraft } from '../../editor/store';
-import type { TimelineState } from '../../editor/types';
+import type { TimelineState } from '../../../composition/editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 

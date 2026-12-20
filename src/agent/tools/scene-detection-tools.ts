@@ -1,6 +1,6 @@
 export { SCENE_DETECTION_TOOL_SCHEMAS, SCENE_DETECTION_TOOL_NAMES } from './schemas/scene-detection-tools';
 import type { AgentContext } from '../context';
-import type { MediaAsset, TimelineItem } from '../../editor/types';
+import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
 import type { SceneChange } from '../../scene-detection/detect';
 import {
   mapScenesToItem,

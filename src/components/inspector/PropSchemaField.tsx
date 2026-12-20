@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { theme } from '../../theme';
 import type { PropSpec } from '../../types';
-import { FONT_CATALOG } from '../../fonts/googleFonts';
+import { FONT_CATALOG } from '../../../composition/fonts/googleFonts';
 import { useT } from '../../i18n/locale';
 import { importMedia } from '../../media/upload';
 import { resolveInspectorTextAreaRows } from './inspectorTextArea';

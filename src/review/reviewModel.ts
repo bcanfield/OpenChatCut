@@ -1,5 +1,5 @@
-import type { TimelineItem, TimelineState } from '../editor/types';
-import { sourceFrameAt } from '../editor/sourceLimit';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import { sourceFrameAt } from '../../composition/editor/sourceLimit';
 
 export interface ReviewRegion {
   x: number;

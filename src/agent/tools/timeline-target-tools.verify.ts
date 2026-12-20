@@ -2,7 +2,7 @@ import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 import assert from 'node:assert/strict';
 import type { AgentContext } from '../context';
 import { makeDraft } from '../../editor/store';
-import type { ProjectDoc, Timeline } from '../../editor/types';
+import type { ProjectDoc, Timeline } from '../../../composition/editor/types';
 import { execFramesTool, FRAMES_TOOL_SCHEMAS } from './frames-tool';
 import { execMarkersTool, MARKERS_TOOL_SCHEMAS } from './markers-tools';
 import { execMgVideoTool, MG_VIDEO_TOOL_SCHEMAS } from './mg-video-tools';

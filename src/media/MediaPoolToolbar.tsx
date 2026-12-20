@@ -13,7 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { MusicAutoAnalysisPreference } from '../audio/intelligence/MusicAnalysisBadge';
 import { Icon } from '../components/icons';
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 import { useT } from '../i18n/locale';
 import { SemanticSearchControls } from './semantic-search/SemanticSearchControls';
 import type { SemanticMatch } from './semantic-search/types';

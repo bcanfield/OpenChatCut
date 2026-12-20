@@ -1,5 +1,5 @@
 import { safeSourceFilename } from '../../media/sourceFilename';
-import type { MediaAsset } from '../../editor/types';
+import type { MediaAsset } from '../../../composition/editor/types';
 
 // Pure URL/media detection assistance for the stock/download tool (unpacked from stock-tools.ts, subject to the 500-line file limit).
 // No side effects: URL sniffing, naming, duration profiling, browser-side metadata detection.

@@ -1,5 +1,5 @@
-import type { MediaAsset, TimelineItem } from './types.js';
-import { timelineItemAssetId } from './mediaAssetUsage.js';
+import type { MediaAsset, TimelineItem } from '../../composition/editor/types.js';
+import { timelineItemAssetId } from '../../composition/editor/mediaAssetUsage.js';
 import { normalizeSha256Hash } from '../../shared/content-hash.js';
 
 export type MediaSourceRevision = string;

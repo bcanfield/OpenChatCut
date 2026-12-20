@@ -6,7 +6,7 @@ import {
   type MediaAsset,
   type Timeline,
   type TimelineItem,
-} from '../../editor/types';
+} from '../../../composition/editor/types';
 import type { Tpl } from '../../types';
 import { bakeClipToVideo, bakeClipToAlphaWebm, exportClipMov } from '../../media/clipExport';
 import { sanitizeFileName } from '../../media/fileName';

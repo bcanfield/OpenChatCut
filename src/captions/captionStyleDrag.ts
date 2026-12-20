@@ -1,4 +1,4 @@
-import type { CaptionTemplate } from './types';
+import type { CaptionTemplate } from '../../composition/captions/types';
 
 export const CAPTION_STYLE_POINTER_DROP_EVENT = 'cc:caption-style-pointer-drop';
 

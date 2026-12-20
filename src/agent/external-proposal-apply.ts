@@ -8,7 +8,7 @@ import {
 import { storedExternalSession } from './external-bridge-session';
 import { isProposalStale, type Proposal } from './proposal';
 import { replayActions } from '../editor/store';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { saveProject } from '../persist/projectStore';
 import { saveAutomaticVersion } from '../persist/versionStore';
 import { saveExternalProposal } from '../persist/externalProposalStore';

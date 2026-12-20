@@ -1,5 +1,5 @@
-import type { ProjectDoc, TimelineState } from '../../src/editor/types.ts';
-import { isSequenceGraphError } from '../../src/editor/sequenceGraph.ts';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types.ts';
+import { isSequenceGraphError } from '../../composition/editor/sequenceGraph.ts';
 import { createExportFailure, createSequenceGraphExportFailure, ExportFailureError } from '../../src/export/exportFailure.ts';
 import { estimateExportDiskBytes, insufficientDiskMessage } from '../../src/export/diskEstimate.ts';
 import { resolveVideoBitrateBps } from '../../src/export/bitrate.ts';

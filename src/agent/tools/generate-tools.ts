@@ -1,4 +1,4 @@
-import type { MediaAsset, TimelineItem, TimelineState } from '../../editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from '../../../composition/editor/types';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
 import { findAssetByReference } from '../../generate/asset-reference';
 import { reserveGenerationOperation } from '../../persist/jobRegistryStore';

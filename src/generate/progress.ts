@@ -1,4 +1,4 @@
-import type { MediaAsset, TimelineState } from '../editor/types';
+import type { MediaAsset, TimelineState } from '../../composition/editor/types';
 import { isComplete, type JobReportBase } from '../agent/progress/job-model';
 
 export interface TrackGenerationProgressArgs {

@@ -1,5 +1,5 @@
 import { resolveClipScaleAxes, uniformScalePatch } from './clipTransformScale';
-import type { ClipTransform, KeyframeProp, TimelineItem } from './types';
+import type { ClipTransform, KeyframeProp, TimelineItem } from '../../composition/editor/types';
 
 export interface KeyframePropertyDefinition {
   id: KeyframeProp;

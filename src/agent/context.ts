@@ -1,7 +1,7 @@
 import type { EditorCommands } from '../editor/store';
-import type { ProjectDoc, TimelineItem, TimelineState } from '../editor/types';
-import { trackAlias } from '../editor/types';
-import { sourceWindowForTimelineRange } from '../editor/sourceLimit';
+import type { ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
+import { trackAlias } from '../../composition/editor/types';
+import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
 import type { Tpl } from '../types';
 import type { AudioAsset } from '../audio/library';
 import type { LibraryDragKind } from '../library/drag';

@@ -6,8 +6,8 @@ import {
   shouldPreferMasterPreview,
   subscribeQualityMode,
 } from './qualityPolicy';
-import type { ProjectDoc, TimelineState } from '../editor/types';
-import { resolveTimelineRenderPlan } from '../editor/sequenceGraph';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
+import { resolveTimelineRenderPlan } from '../../composition/editor/sequenceGraph';
 import { isPreviewable } from './clipPreview';
 
 export interface PreviewProxySource {

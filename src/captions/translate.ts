@@ -1,8 +1,8 @@
-import type { TimelineItem } from '../editor/types';
-import type { CaptionsData, TranslatedCue } from './types';
-import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, paginate } from './types';
-import { resolveCaptionWords } from './resolve';
-import { captionStyleFor } from './styles';
+import type { TimelineItem } from '../../composition/editor/types';
+import type { CaptionsData, TranslatedCue } from '../../composition/captions/types';
+import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, paginate } from '../../composition/captions/types';
+import { resolveCaptionWords } from '../../composition/captions/resolve';
+import { captionStyleFor } from '../../composition/captions/styles';
 
 // Translate the current caption phrases into `lang`, keeping each translation
 // timed to its source phrase. Data model: a transcript translation VARIANT that

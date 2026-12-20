@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { replayActions } from '../editor/store';
-import { activeTimeline } from '../editor/types';
+import { activeTimeline } from '../../composition/editor/types';
 import { INITIAL } from '../editor/initial';
 import { docFromTimeline } from '../persist/projectStore';
 import {

@@ -1,4 +1,4 @@
-import type { MediaAsset } from '../../editor/types';
+import type { MediaAsset } from '../../../composition/editor/types';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
 import { sha256Text } from '../../persist/agentRuntimeStore';
 import {

@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { PlayerRef } from '@remotion/player';
 import type { Tpl } from '../../types';
-import type { SelectedPreviewStatus } from '../../gl/previewAdapter';
+import type { SelectedPreviewStatus } from '../../../composition/gl/previewAdapter';
 import type { SlipPlan, SlipResult } from '../../editor/slip';
 import type {
   ClipEffect,
@@ -13,10 +13,10 @@ import type {
   TransitionItem,
   TransitionType,
   ZoomEffect,
-} from '../../editor/types';
-import type { FlexCropEdge } from '../../editor/flexCrop';
+} from '../../../composition/editor/types';
+import type { FlexCropEdge } from '../../../composition/editor/flexCrop';
 import type { SelectedCaptionInspector } from '../../captions/captionSelection';
-import type { CaptionsData } from '../../captions/types';
+import type { CaptionsData } from '../../../composition/captions/types';
 
 export interface FadePatch {
   fadeInFrames?: number;

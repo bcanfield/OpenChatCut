@@ -4,8 +4,8 @@ export { BEAT_TOOL_SCHEMAS, BEAT_TOOL_NAMES } from './schemas/beat-tools';
 // The mapping semantics are consistent with scene detection: srcIn + playbackRate).
 import type { AgentContext } from '../context';
 import type { AtomicAction } from '../../editor/reduce';
-import type { TimelineItem } from '../../editor/types';
-import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../../editor/sourceLimit';
+import type { TimelineItem } from '../../../composition/editor/types';
+import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../../../composition/editor/sourceLimit';
 import { analyzeAssetBeats, type BeatAnalysis } from '../../audio/beats';
 
 type Args = Record<string, unknown>;

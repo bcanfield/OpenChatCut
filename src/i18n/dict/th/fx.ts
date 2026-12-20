@@ -1,5 +1,5 @@
 // TH dictionary (field fragmentation, key = Chinese original text). Data files are exempt from the upper limit of row count.
-// Source: src/gl/fx/effects.ts (ALL_FX / LUT_EFFECTS names, descs, parameter labels).
+// Source: composition/gl/fx/effects.ts (ALL_FX / LUT_EFFECTS names, descs, parameter labels).
 export default {
   // ── FX names ──
   '黑底叠加': 'ลูมาคีย์',

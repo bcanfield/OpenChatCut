@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { AUDIO_TRANSITION_TYPES, CSS_TRANSITION_TYPES, GLSL_TRANSITION_TYPES, TRANSITION_LABELS } from '../editor/types';
+import { AUDIO_TRANSITION_TYPES, CSS_TRANSITION_TYPES, GLSL_TRANSITION_TYPES, TRANSITION_LABELS } from '../../composition/editor/types';
 
 const files: Record<string, string> = {
   'fx/ascii-rain-blur.frag': '5b95563707c5cf9459fa904b3db9d5db55b19105158a5e73ddca3b3175672cf6',
@@ -22,7 +22,7 @@ for (const [name, expected] of Object.entries(files)) {
   // default) every one of these files lands as CRLF and all nine hashes
   // mismatched, which reads as "someone edited the shaders" rather than
   // "this is Windows".
-  const source = readFileSync(fileURLToPath(new URL(name, import.meta.url)), 'utf8')
+  const source = readFileSync(fileURLToPath(new URL(`../../composition/gl/${name}`, import.meta.url)), 'utf8')
     .replace(/\r\n/g, '\n')
     .trim();
   assert.strictEqual(createHash('sha256').update(source).digest('hex'), expected, `${name} content changed`);

@@ -1,6 +1,6 @@
-import type { CaptionsData, CaptionSourceEntry } from '../../captions/types.js';
-import type { ProjectDoc, Timeline, TrackFlags } from '../../editor/types.js';
-import { backfillCueIdentities, backfillTranscriptIdentity, isStableIdentity } from '../../transcript/identity.js';
+import type { CaptionsData, CaptionSourceEntry } from '../../../composition/captions/types.js';
+import type { ProjectDoc, Timeline, TrackFlags } from '../../../composition/editor/types.js';
+import { backfillCueIdentities, backfillTranscriptIdentity, isStableIdentity } from '../../../composition/transcript/identity.js';
 
 const stableHash = (value: string): string => {
   let hash = 0x811c9dc5;

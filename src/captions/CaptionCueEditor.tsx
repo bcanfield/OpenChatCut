@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { CaptionsData } from './types';
-import type { TimelineItem } from '../editor/types';
+import type { CaptionsData } from '../../composition/captions/types';
+import type { TimelineItem } from '../../composition/editor/types';
 import { useT } from '../i18n/locale';
 import { buildCues, cueTextPatch, fmtCueMs } from './captionCues';
 

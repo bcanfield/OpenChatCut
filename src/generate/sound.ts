@@ -1,4 +1,4 @@
-import type { MediaAsset, TimelineState } from '../editor/types';
+import type { MediaAsset, TimelineState } from '../../composition/editor/types';
 import { findAssetByReference } from './asset-reference';
 
 export interface SubmitSoundArgs {

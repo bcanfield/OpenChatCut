@@ -1,5 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { MediaAsset, MediaFolder } from '../editor/types';
+import type { MediaAsset, MediaFolder } from '../../composition/editor/types';
 import type { AssetMenuPosition } from './useAssetMenu';
 import type { MediaSortKey, MediaTypeFilter } from './mediaPoolFilter';
 import { AssetMenuPortal, BlankMediaMenuPortal, FolderMenuPortal } from './MediaPoolOverlays';
@@ -7,7 +7,7 @@ import { assetMenuFavoriteValue } from './assetMenuSelection';
 import { addAssetsToChat, allVisibleAssetsSelected, toggleVisibleAssetSelection } from './mediaSelectionActions';
 import { toggleMediaView } from './mediaView';
 import { assetCanTranscribe } from '../transcript/transcribe-jobs';
-import { isTimelineMediaAssetKind } from '../editor/mediaTypes';
+import { isTimelineMediaAssetKind } from '../../composition/editor/mediaTypes';
 
 interface FolderMenuContext {
   folder?: MediaFolder;

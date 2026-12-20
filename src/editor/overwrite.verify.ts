@@ -2,7 +2,7 @@ import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import assert from 'node:assert/strict';
 import { historyReduce, reduce } from './reduce';
 import { planOverwrite } from './overwrite';
-import type { ProjectDoc, TimelineItem, TimelineState, TransitionItem } from './types';
+import type { ProjectDoc, TimelineItem, TimelineState, TransitionItem } from '../../composition/editor/types';
 
 const clip = (id: string, startFrame: number, durationInFrames: number, extra: Partial<TimelineItem> = {}): TimelineItem => ({
   id,

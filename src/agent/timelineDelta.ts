@@ -1,5 +1,5 @@
 // Compact, reconstructable timeline differences returned after mutating agent tools.
-import { timelineTrackIds, trackAlias } from '../editor/types';
+import { timelineTrackIds, trackAlias } from '../../composition/editor/types';
 import type {
   FlexCrop,
   ClipEffect,
@@ -11,7 +11,7 @@ import type {
   TrackId,
   TransitionItem,
   ZoomEffect,
-} from '../editor/types';
+} from '../../composition/editor/types';
 
 export interface Placement {
   track: TrackId;

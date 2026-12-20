@@ -4,7 +4,7 @@
 // the local engine's own error. Run: npx tsx src/export/videoExportFallback.verify.ts
 import assert from 'node:assert/strict';
 import type { SetStateAction } from 'react';
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 import {
   BROWSER_ENCODER_UNSUPPORTED_REASON,
   BROWSER_RENDER_INCOMPLETE_REASON,

@@ -50,7 +50,7 @@ function twinContent(shaderPath, text) {
   ].join('\n');
 }
 
-const files = await walk(join(root, 'src', 'gl'));
+const files = await walk(join(root, 'composition', 'gl'));
 const shaders = files.filter((file) => file.endsWith(SUFFIX) && !file.endsWith(TWIN_SUFFIX));
 const stale = [];
 let written = 0;

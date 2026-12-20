@@ -1,6 +1,6 @@
-import { createGlRuntime, type GlRuntime, type UniformValue } from './runtime';
-import { cubeSettled, getCubeSync, parseCube, type CubeLut } from './fx/cube';
-import { fxUniforms, type FxDef } from './fx/effects';
+import { createGlRuntime, type GlRuntime, type UniformValue } from '../../composition/gl/runtime';
+import { cubeSettled, getCubeSync, parseCube, type CubeLut } from '../../composition/gl/fx/cube';
+import { fxUniforms, type FxDef } from '../../composition/gl/fx/effects';
 import { clearSampleFrames, ensureSampleFrame, getSampleFrame, SAMPLE_H, SAMPLE_W } from './sampleFrames';
 
 // Shared WebGL FX/LUT library-card previews. Photoreal sample frame + stronger

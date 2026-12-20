@@ -1,5 +1,5 @@
-import type { ProjectDoc, TimelineState } from '../editor/types';
-import { trackAlias } from '../editor/types';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
+import { trackAlias } from '../../composition/editor/types';
 import { Icon } from '../components/icons';
 import { useT } from '../i18n/locale';
 import { jianyingDraftPayload } from './jianyingDraftRequest';

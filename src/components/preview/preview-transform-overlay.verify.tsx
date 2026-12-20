@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { PlayerRef } from '@remotion/player';
 import type { RefObject } from 'react';
-import type { TimelineItem, TimelineState } from '../../editor/types';
+import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
 import { t } from '../../i18n/locale';
 import { PreviewTransformOverlay } from './PreviewTransformOverlay';
 import { fitPreviewCanvasSize, previewPaddedClientSize, previewStageContentSize } from './previewCanvasGeometry';

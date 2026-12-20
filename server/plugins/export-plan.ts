@@ -1,5 +1,5 @@
-import type { ProjectDoc, Timeline, TimelineState } from '../../src/editor/types.ts';
-import { resolveTimelineRenderPlan, sequenceGraphError } from '../../src/editor/sequenceGraph.ts';
+import type { ProjectDoc, Timeline, TimelineState } from '../../composition/editor/types.ts';
+import { resolveTimelineRenderPlan, sequenceGraphError } from '../../composition/editor/sequenceGraph.ts';
 import { isTimelineState } from '../../src/persist/migrations/normalize.ts';
 import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
 import { normalizeFrameRange } from '../../src/export/range.ts';

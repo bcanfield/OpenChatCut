@@ -5,13 +5,15 @@ import { parse } from '@babel/parser';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_ROOT = path.join(ROOT, 'src');
+// composition/ is the preview/render engine moved out of src/ (see composition/CLAUDE.md).
+const COMPOSITION_ROOT = path.join(ROOT, 'composition');
 const EN_ROOT = path.join(SOURCE_ROOT, 'i18n', 'dict', 'en');
 const CJK = /[\u3400-\u9fff]/;
 // Test files (*.verify.ts/tsx, *.check.ts) are exempt: their Chinese literals are
 // assertion messages / CLI output, not user-facing UI copy (see AGENTS.md console.log rule).
 const isTestFile = (relative) => /\.(verify|check)\.(tsx?|mjs)$/.test(relative);
 const SKIPPED_UI_FILES = new Set([
-  'src/captions/CaptionsLayer.tsx',
+  'composition/captions/CaptionsLayer.tsx',
 ]);
 const ALLOWED_DATA_LITERALS = new Set([
   'src/App.tsx::示例工程',
@@ -310,7 +312,7 @@ function auditUiFile(filePath, keys) {
 }
 
 const keys = englishKeys();
-const sourceFiles = walk(SOURCE_ROOT).filter((filePath) => {
+const sourceFiles = [...walk(SOURCE_ROOT), ...walk(COMPOSITION_ROOT)].filter((filePath) => {
   if (!/\.tsx?$/.test(filePath)) return false;
   if (filePath.startsWith(path.join(SOURCE_ROOT, 'i18n'))) return false;
   const relative = relativeSourcePath(filePath);
@@ -335,11 +337,11 @@ const translationIssues = sourceFiles.flatMap((filePath) => {
   });
   return issues;
 });
-const uiFiles = walk(SOURCE_ROOT).filter((filePath) => {
+const uiFiles = [...walk(SOURCE_ROOT), ...walk(COMPOSITION_ROOT)].filter((filePath) => {
   if (!filePath.endsWith('.tsx')) return false;
   const relative = relativeSourcePath(filePath);
   if (SKIPPED_UI_FILES.has(relative)) return false;
-  if (relative.startsWith('src/editor/')) return false;
+  if (relative.startsWith('src/editor/') || relative.startsWith('composition/editor/')) return false;
   return !isTestFile(relative);
 });
 const issues = [

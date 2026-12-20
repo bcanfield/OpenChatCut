@@ -1,4 +1,4 @@
-import type { TimelineItem } from '../../editor/types';
+import type { TimelineItem } from '../../../composition/editor/types';
 import { filmstripBackground, peaksPath, useClipPreview } from '../../media/clipPreview';
 import type { TimelineFrameWindow } from './timelineUtil';
 import { clipMediaGeometry, type ClipMediaGeometry } from './clipMediaGeometry';

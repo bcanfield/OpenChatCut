@@ -11,8 +11,8 @@ import {
   type TimelineItem,
   type TimelineLinkGroup,
   type TimelineState,
-} from '../../editor/types.js';
-import { isBackgroundFillStrength } from '../../editor/backgroundFill.js';
+} from '../../../composition/editor/types.js';
+import { isBackgroundFillStrength } from '../../../composition/editor/backgroundFill.js';
 import { isSourceClockMetadata } from '../../editor/timecode.js';
 import { withMediaSourceRevision } from '../../editor/mediaSourceRevision.js';
 import { normalizeSha256Hash } from '../../../shared/content-hash.js';

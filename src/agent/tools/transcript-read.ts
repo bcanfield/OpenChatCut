@@ -1,7 +1,7 @@
 import type { AgentContext } from '../context';
-import { resolveTrackId, trackAlias, type TimelineItem } from '../../editor/types';
+import { resolveTrackId, trackAlias, type TimelineItem } from '../../../composition/editor/types';
 import { packTranscriptPhrases, type TranscriptPhrase } from '../../transcript/phrases';
-import { hasOperationalTranscript } from '../../transcript/types';
+import { hasOperationalTranscript } from '../../../composition/transcript/types';
 import { makeWordFrameMapper } from './transcript-find';
 
 type Args = Record<string, unknown>;

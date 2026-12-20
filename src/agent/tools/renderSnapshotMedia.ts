@@ -1,4 +1,4 @@
-import type { ProjectDoc, TimelineState } from '../../editor/types';
+import type { ProjectDoc, TimelineState } from '../../../composition/editor/types';
 import { collectExportMediaPlan } from '../../export/exportMediaPlan';
 import { materializeBlobMedia } from '../../export/materializeBlobMedia';
 import { ensureMediaSrcs } from '../../persist/mediaBlobStore';

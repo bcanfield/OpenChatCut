@@ -5,8 +5,8 @@
 import { validatePack } from './validate';
 import { listPacks, savePack, registerPack, unregisterPack, type InstalledPack } from './store';
 import type { PluginPack } from './types';
-import { createGlRuntime } from '../gl/runtime';
-import { prepareTemplate } from '../template-host';
+import { createGlRuntime } from '../../composition/gl/runtime';
+import { prepareTemplate } from '../../composition/template-host';
 
 export type InstallResult =
   | { ok: true; pack: InstalledPack }

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { PlayerRef } from '@remotion/player';
-import type { TimelineItem, TrackId } from '../editor/types';
+import type { TimelineItem, TrackId } from '../../composition/editor/types';
 import { emitSelectionRef, transcriptRefFromDomSelection, useSelectionRefMode } from '../agent/selection-refs';
 import { useTranscript } from './useTranscript';
-import { wordTimelineFrame } from './edit';
+import { wordTimelineFrame } from '../../composition/transcript/edit';
 import { preferredTranscriptionProvider } from './provider';
-import { hasOperationalTranscript, type TranscriptWord } from './types';
+import { hasOperationalTranscript, type TranscriptWord } from '../../composition/transcript/types';
 import { analyzeSilences } from './segment';
 import { ScriptView } from './TranscriptViews';
 import { theme } from '../theme';

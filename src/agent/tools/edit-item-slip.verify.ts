@@ -1,7 +1,7 @@
 // Runnable check: `npx tsx src/agent/tools/edit-item-slip.verify.ts`.
 import assert from 'node:assert/strict';
 import { planSlip } from '../../editor/slip';
-import type { TimelineItem, TimelineState } from '../../editor/types';
+import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
 import { applyGeneric, type GenericCommands, validateSlipUpdate } from './edit-item-generic';
 
 const clip: TimelineItem = {

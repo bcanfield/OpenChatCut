@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ZoomShape } from '../editor/types';
-import { shapeCurve } from '../editor/zoom';
+import type { ZoomShape } from '../../composition/editor/types';
+import { shapeCurve } from '../../composition/editor/zoom';
 import { ensureSampleFrame, getSampleFrame, SAMPLE_H, SAMPLE_W } from '../gl/sampleFrames';
 
 // Photoreal desk sample + exaggerated zoom curve on hover so punch / hold /

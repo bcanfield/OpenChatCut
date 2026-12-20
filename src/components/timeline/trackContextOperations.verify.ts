@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { TimelineState } from '../../editor/types';
+import type { TimelineState } from '../../../composition/editor/types';
 import { closeCaptionTrackGaps, trackClearPlan, trackContextMenuLabels } from './trackContextOperations';
 
 assert.deepEqual(trackContextMenuLabels('video').slice(0, 2), ['插入素材', '闭合缝隙']);

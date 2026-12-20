@@ -1,13 +1,13 @@
 import { useEffect, useState, type RefObject } from 'react';
 import type { PlayerRef } from '@remotion/player';
-import type { TimelineItem, TrackId } from '../editor/types';
+import type { TimelineItem, TrackId } from '../../composition/editor/types';
 import { useT } from '../i18n/locale';
 import { trackTitle, type TranscriptTrackOption } from '../transcript/trackOptions';
-import { msToFrame } from '../transcript/types';
+import { msToFrame } from '../../composition/transcript/types';
 import { CaptionsControls } from './CaptionsControls';
-import { newManualCaptions } from './manualCaptions';
+import { newManualCaptions } from '../../composition/captions/manualCaptions';
 import { buildTranslation } from './translate';
-import type { CaptionsData } from './types';
+import type { CaptionsData } from '../../composition/captions/types';
 
 interface Props {
   playerRef: RefObject<PlayerRef | null>;

@@ -6,7 +6,7 @@ import { theme } from '../../theme';
 import {
   captionOverlayVisible, captionsOnTrack, defaultTrackId, selectedIdsOf,
   timelineTrackIds, trackAlias, trackKind, type TimelineItem, type TrackId,
-} from '../../editor/types';
+} from '../../../composition/editor/types';
 import { slipPreview as buildSlipPreview } from '../../editor/slip';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import type { FxClip } from './ClipContextMenu';
@@ -23,7 +23,7 @@ import {
   createCaptionTimelineClipboard, createCaptionTrackFromClipboard,
   type CaptionTimelineClipboard,
 } from '../../captions/captionTimelineClipboard';
-import { newManualCaptions } from '../../captions/manualCaptions';
+import { newManualCaptions } from '../../../composition/captions/manualCaptions';
 import { createFrameCoalescer, type FrameCoalescer } from './frameCoalescer';
 import { useTimelineShortcuts } from './useTimelineShortcuts';
 import { useTimelinePointer } from './useTimelinePointer';

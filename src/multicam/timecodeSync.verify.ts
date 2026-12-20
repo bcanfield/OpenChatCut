@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { sourceClockFrameAtItemIn } from '../editor/timecode';
-import { sourceFrameAt } from '../editor/sourceLimit';
-import type { MediaAsset, SourceClockMetadata, TimelineItem } from '../editor/types';
+import { sourceFrameAt } from '../../composition/editor/sourceLimit';
+import type { MediaAsset, SourceClockMetadata, TimelineItem } from '../../composition/editor/types';
 import { clockSyncPlacement } from './timecodeSync';
 
 const clock = (frameCount: number, numerator: number, denominator = 1, dropFrame = false): SourceClockMetadata => ({

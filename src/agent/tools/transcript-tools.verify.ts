@@ -2,8 +2,8 @@
 // 聚焦 manage_transcript 的 fix(改错字)路径与词帧双向一致不变式。
 import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
-import type { TimelineState } from '../../editor/types';
-import type { TranscriptWord } from '../../transcript/types';
+import type { TimelineState } from '../../../composition/editor/types';
+import type { TranscriptWord } from '../../../composition/transcript/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 import { execTranscriptTool } from './transcript-tools';

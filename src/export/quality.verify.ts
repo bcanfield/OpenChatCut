@@ -7,7 +7,7 @@ import {
   parseExportQaLog,
   timelineCutTimesSeconds,
 } from './quality';
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 
 const parsed = parseExportQaLog(`
 [blackdetect @ 0x1] black_start:1.2 black_end:1.7 black_duration:0.5

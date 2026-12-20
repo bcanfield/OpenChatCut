@@ -81,6 +81,20 @@
 .projects-meta, .projects-desc { font-size: 11.5px; color: var(--text-2); }
 .projects-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.projects-chip {
+  align-self: flex-start;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.projects-chip-approved { background: #0f3318; color: var(--approved); }
+.projects-chip-changes { background: #3a2f0f; color: var(--accent); }
+.projects-chip-draft { background: var(--control); color: var(--text-2); }
+
 .projects-note { padding: 24px 18px; color: var(--text-2); }
 .projects-note p { margin: 0 0 12px; }
 .projects-retry { min-height: var(--target); padding: 0 16px; border-radius: 12px; background: var(--control); }

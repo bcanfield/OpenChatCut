@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describeTimelineDelta, snapshotTimeline } from './timelineDelta';
 import { reduce } from '../editor/reduce';
-import type { TimelineItem, TimelineState } from '../editor/types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const clip = (id: string, track: string, startFrame: number, dur = 30): TimelineItem =>
   ({ id, track, startFrame, durationInFrames: dur, kind: 'video', name: id, src: `/m/${id}.mp4` } as TimelineItem);

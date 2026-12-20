@@ -1,4 +1,4 @@
-import type { SequenceGraphError } from '../editor/sequenceGraph.js';
+import type { SequenceGraphError } from '../../composition/editor/sequenceGraph.js';
 
 export type ExportFailureStage =
   | 'preflight'

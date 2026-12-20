@@ -4,8 +4,8 @@ import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openBrowser, type HeadlessBrowser } from '@remotion/renderer';
-import { FONT_CATALOG } from './googleFontCatalog';
-import { findLocalFont } from './localFonts';
+import { FONT_CATALOG } from '../../composition/fonts/googleFontCatalog';
+import { findLocalFont } from '../../composition/fonts/localFonts';
 
 const localFace = findLocalFont('Noto Sans SC');
 assert.ok(localFace, 'Noto Sans SC must resolve to an offline bundled face');

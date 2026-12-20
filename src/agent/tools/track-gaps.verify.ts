@@ -3,7 +3,7 @@
 // Isolate by track, and input out of order must also be correct. The holes on the main video track are exported as black frames, so they are worth reporting proactively.
 import assert from 'node:assert/strict';
 import { execReadProjectTool, trackGaps } from './read-project-tools';
-import type { TimelineItem } from '../../editor/types';
+import type { TimelineItem } from '../../../composition/editor/types';
 
 const clip = (id: string, startFrame: number, durationInFrames: number, track = 'V1'): TimelineItem => ({
   id, track, startFrame, durationInFrames, kind: 'video', name: id, src: '/m/a.mp4',

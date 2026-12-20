@@ -1,13 +1,13 @@
 import { theme, themeAlpha } from '../../theme';
 import {
   TRANSITION_LABELS, captionsOnTrack, selectedIdsOf, trackAlias, trackKind,
-} from '../../editor/types';
+} from '../../../composition/editor/types';
 import { ClipContextMenu } from './ClipContextMenu';
 import { Icon } from '../icons';
 import { CaptionStyleMenu } from '../../captions/CaptionStyleMenu';
 import { CaptionTrackLane } from '../../captions/CaptionTrackLane';
 import { captionSelectionsInFrameRange } from '../../captions/captionSelection';
-import { removeManualCue } from '../../captions/manualCaptions';
+import { removeManualCue } from '../../../composition/captions/manualCaptions';
 import { TrackHead } from './TrackHead';
 import { TrackLane } from './TrackLane';
 import { TimelineToolbar } from './TimelineToolbar';

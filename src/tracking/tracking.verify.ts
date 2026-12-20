@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { buildTrackingKeyframeActions } from './keyframeActions';
 import { createGrayTemplate, findBestMatch } from './templateMatch';
 import { nextTrackingZoom } from './zoom';
-import type { TimelineItem, TimelineState } from '../editor/types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 import type { TrackingResult } from './types';
 
 function patternedFrame(width: number, height: number, patchX: number, patchY: number): Uint8Array {

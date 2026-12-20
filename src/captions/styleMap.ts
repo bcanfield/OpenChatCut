@@ -1,5 +1,5 @@
-import type { CaptionPacing } from './types';
-import type { CaptionStyleOverride } from './styles';
+import type { CaptionPacing } from '../../composition/captions/types';
+import type { CaptionStyleOverride } from '../../composition/captions/styles';
 
 // Map an edit_captions `style` JSON payload onto the serializable caption
 // model. Typography, paint and box fields are consumed by the same shared

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { MulticamGroup, TimelineItem, TimelineState } from '../editor/types';
+import type { MulticamGroup, TimelineItem, TimelineState } from '../../composition/editor/types';
 import { planPersistentCamSwitch, type PersistentCamSwitchPlan } from './changeCam';
 import { makeId, timeline, video } from './professionalMulticam.fixtures';
 

@@ -3,9 +3,9 @@
 import {
   selectedIdsOf, timelineTrackIds, trackKind,
   type TimelineItem, type TimelineState, type TrackId,
-} from './types';
-import { moveLockedItemIds, removeItemsWithGroups } from './linkGroups';
-import { clampMoveDeltaToTrackGaps } from './trackCollision';
+} from '../../composition/editor/types';
+import { moveLockedItemIds, removeItemsWithGroups } from '../../composition/editor/linkGroups';
+import { clampMoveDeltaToTrackGaps } from '../../composition/editor/trackCollision';
 
 /** Ids that should move together when dragging `primaryId` (the grab handle). */
 export function groupMoveIds(state: TimelineState, primaryId: string): string[] {

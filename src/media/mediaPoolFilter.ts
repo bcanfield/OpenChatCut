@@ -1,4 +1,4 @@
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 import type { SemanticMatch } from './semantic-search/types';
 
 export type MediaSortKey = 'newest' | 'name' | 'duration';

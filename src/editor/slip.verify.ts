@@ -1,10 +1,10 @@
 // Runnable check: `npx tsx src/editor/slip.verify.ts`.
 import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
-import { editedStreamFrames, itemEditOpts, itemWindow, keptSegments } from '../transcript/edit';
+import { editedStreamFrames, itemEditOpts, itemWindow, keptSegments } from '../../composition/transcript/edit';
 import { historyReduce, reduce, type History } from './reduce';
 import { planSlip, slipPreview } from './slip';
-import type { MediaAsset, ProjectDoc, Timeline, TimelineItem, TimelineState } from './types';
+import type { MediaAsset, ProjectDoc, Timeline, TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const asset: MediaAsset = {
   id: 'asset-a',

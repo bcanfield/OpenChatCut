@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { copyTemplateAssets } from '../agent/tools/template-tools';
 import { makeDraft, replayActions } from '../editor/store';
-import { activeTimeline, type MediaAsset, type ProjectDoc } from '../editor/types';
+import { activeTimeline, type MediaAsset, type ProjectDoc } from '../../composition/editor/types';
 import { docFromTimeline } from '../persist/projectStore';
 import { directoryFileToAsset } from './directoryImportAsset';
 import { mediaAssetRelinkPatch } from './mediaAssetRelink';

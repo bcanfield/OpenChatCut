@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import {
   createProject, resetProjectStoreMemory, saveChat, type PersistedChat,
 } from './projectStore';

@@ -1,11 +1,11 @@
 // Runnable contract check: `npx tsx src/transcript/variants.check.ts`.
 // 聚焦多语言转写变体与词帧双向一致:变体只承载文本,时间戳恒取源。
 import assert from 'node:assert';
-import type { TranscriptWord, TranscriptVariant } from './types';
-import { resolveVariantText, createVariant, upsertVariant, findVariantByLang } from './variants';
-import { retimeWords } from './edit';
+import type { TranscriptWord, TranscriptVariant } from '../../composition/transcript/types';
+import { resolveVariantText, createVariant, upsertVariant, findVariantByLang } from '../../composition/transcript/variants';
+import { retimeWords } from '../../composition/transcript/edit';
 import { makeDraft } from '../editor/store';
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 import { docFromTimeline } from '../persist/projectStore';
 
 const source: TranscriptWord[] = [

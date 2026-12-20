@@ -3,7 +3,7 @@
 // shared lane/track layout in timeline-import-layout.ts, and draft building in
 // timeline-import-build.ts. The schema is in schemas/timeline-import-tools.ts.
 import type { AgentContext } from '../context';
-import type { MediaAsset, TimelineState } from '../../editor/types';
+import type { MediaAsset, TimelineState } from '../../../composition/editor/types';
 import { makeDraft } from '../../editor/store';
 import { buildImportedTimeline } from './timeline-import-build';
 import { parseEdl } from './timeline-import-edl';

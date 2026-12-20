@@ -1,10 +1,10 @@
-import type { TimelineItem } from '../editor/types';
-import type { CaptionStyle, CaptionStyleOverride } from './styles';
+import type { TimelineItem } from '../../composition/editor/types';
+import type { CaptionStyle, CaptionStyleOverride } from '../../composition/captions/styles';
 import { buildCues, cueTextPatch, type CueRow } from './captionCues';
-import { buildLaneGroups } from './lanes';
-import { isManualCaptionEntry, removeManualCue, updateManualCue } from './manualCaptions';
-import { effectivePreset } from './renderStyles';
-import type { CaptionLayout, CaptionsData } from './types';
+import { buildLaneGroups } from '../../composition/captions/lanes';
+import { isManualCaptionEntry, removeManualCue, updateManualCue } from '../../composition/captions/manualCaptions';
+import { effectivePreset } from '../../composition/captions/renderStyles';
+import type { CaptionLayout, CaptionsData } from '../../composition/captions/types';
 
 const LINGER_MS = 1_500;
 

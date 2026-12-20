@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import { projectReduce } from '../editor/reduce';
-import type { MediaAsset, ProjectDoc, TimelineItem, TimelineState } from '../editor/types';
+import type { MediaAsset, ProjectDoc, TimelineItem, TimelineState } from '../../composition/editor/types';
 import { planPersistentCamSwitch } from './changeCam';
 import { persistMulticamGroup } from './groups';
 import { runMulticamSync } from './sync';

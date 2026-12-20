@@ -27,7 +27,7 @@ import type { TimelineShortcutApi } from '../shortcuts/timelineApi';
 import type { Tpl } from '../types';
 import type { EditorCommands } from './store';
 import { revisionAfterRelink } from './mediaSourceRevision';
-import type { MediaAsset, MediaAssetRelinkPatch, ProjectDoc } from './types';
+import type { MediaAsset, MediaAssetRelinkPatch, ProjectDoc } from '../../composition/editor/types';
 
 export interface EditorChatSeed {
   text: string;

@@ -1,4 +1,4 @@
-import type { DesignStyle } from '../editor/types';
+import type { DesignStyle } from '../../composition/editor/types';
 import { isDesignStyle } from './migrations/normalize';
 import { kvGet, kvSet } from './sharedKv';
 

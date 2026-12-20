@@ -6,10 +6,10 @@ import {
   selectTransitionPreviewAdapter,
   staticEffectPreviewStatus,
   staticPreviewFallbackStatus,
-} from './previewAdapter';
-import { buildEffectShaderFrame, buildTransitionShaderFrame, GL_COLOR_PIPELINE, transitionProgress } from './shaderFrame';
-import { disposeRuntimeSlot, ensureRuntimeSlot } from './runtimeSlot';
-import type { FxDef } from './fx/uniforms';
+} from '../../composition/gl/previewAdapter';
+import { buildEffectShaderFrame, buildTransitionShaderFrame, GL_COLOR_PIPELINE, transitionProgress } from '../../composition/gl/shaderFrame';
+import { disposeRuntimeSlot, ensureRuntimeSlot } from '../../composition/gl/runtimeSlot';
+import type { FxDef } from '../../composition/gl/fx/uniforms';
 
 const selectedPlayer = selectTransitionPreviewAdapter({
   mode: 'player', selected: true, type: 'page-curl', texturable: true, hasShader: true,

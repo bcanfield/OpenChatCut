@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { projectReduce } from './reduce';
-import type { MediaAsset, ProjectDoc, Timeline, TimelineItem } from './types';
+import type { MediaAsset, ProjectDoc, Timeline, TimelineItem } from '../../composition/editor/types';
 
 type ClipFactory = (id: string, name: string, src: string, sourceAssetId?: string) => TimelineItem;
 

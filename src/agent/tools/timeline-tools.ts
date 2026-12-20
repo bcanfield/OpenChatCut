@@ -1,7 +1,7 @@
 export { TIMELINE_TOOL_SCHEMAS, TIMELINE_TOOL_NAMES } from './schemas/timeline-tools';
 import type { AgentContext } from '../context';
-import { ASPECT_PRESETS, ratioLabel, type AspectFit, type ProjectDoc, type Timeline } from '../../editor/types';
-import { resolveTimelineRenderPlan, sequenceReferenceError, sequenceReferencesTo, type SequenceReference } from '../../editor/sequenceGraph';
+import { ASPECT_PRESETS, ratioLabel, type AspectFit, type ProjectDoc, type Timeline } from '../../../composition/editor/types';
+import { resolveTimelineRenderPlan, sequenceReferenceError, sequenceReferencesTo, type SequenceReference } from '../../../composition/editor/sequenceGraph';
 
 // manage_timelines — ONE action-based tool, not separate create/switch tools.
 // Mutating actions flow through propose→apply via the project-level draft;

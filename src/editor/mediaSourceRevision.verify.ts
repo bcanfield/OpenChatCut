@@ -3,14 +3,14 @@ import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import { migrateProjectDoc } from '../persist/projectStore';
 import type { AgentContext } from '../agent/context';
 import { execReadTranscript } from '../agent/tools/transcript-read';
-import { resolveCaptionWords } from '../captions/resolve';
+import { resolveCaptionWords } from '../../composition/captions/resolve';
 import { timelineToFcpxml } from '../export/fcpxml';
 import { buildModel } from '../script/serialize';
-import { hasOperationalTranscript } from '../transcript/types';
+import { hasOperationalTranscript } from '../../composition/transcript/types';
 import { planInspectorBatch } from './inspectorBatch';
 import { projectReduce } from './reduce';
 import { planSlip } from './slip';
-import { activeTimeline, type MediaAsset, type ProjectDoc } from './types';
+import { activeTimeline, type MediaAsset, type ProjectDoc } from '../../composition/editor/types';
 import {
   commitDerivedArtifactIfCurrent,
   captureTimelineItemSource,

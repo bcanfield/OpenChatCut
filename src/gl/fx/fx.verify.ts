@@ -1,7 +1,7 @@
 // Runnable verify for per-clip effect uniform clamping:
 //   npx tsx src/gl/fx/fx.check.ts
 import assert from 'node:assert';
-import { fxPasses, fxUniform, fxUniforms, type FxDef } from './uniforms';
+import { fxPasses, fxUniform, fxUniforms, type FxDef } from '../../../composition/gl/fx/uniforms';
 
 const luma: FxDef = {
   id: 'builtin:fx-luma-key', name: '', desc: '', frag: '',

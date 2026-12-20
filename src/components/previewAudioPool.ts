@@ -1,4 +1,4 @@
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 
 /**
  * Remotion requires this value to stay immutable for the mounted Player.

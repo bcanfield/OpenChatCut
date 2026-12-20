@@ -3,7 +3,7 @@
 import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
-import type { ProjectDoc } from '../../editor/types';
+import type { ProjectDoc } from '../../../composition/editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import { subscribeAgentExportSubmissions } from '../../export/agentExportTracking';
 import type { AgentContext } from '../context';

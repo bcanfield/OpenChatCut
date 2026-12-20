@@ -6,7 +6,7 @@
 // load三态. npx tsx src/persist/unreadablePreservation.verify.ts
 import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { partitionRecords, withPreservedRecords } from './recordPartition';
 import { kvGet, kvSet, resetSharedKvMemory } from './sharedKv';
 import { deleteVersion, listVersions, saveVersion } from './versionStore';

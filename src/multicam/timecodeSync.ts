@@ -1,12 +1,12 @@
 import type {
   MediaAsset, MulticamSyncEvidence, MulticamSyncMethod, SourceClockMetadata, TimelineItem,
-} from '../editor/types';
+} from '../../composition/editor/types';
 import {
   sourceClockFrameAtItemIn,
   sourceClockOffsetInTimelineFrames,
   type TimelineFrameRate,
 } from '../editor/timecode';
-import { sourceFramesToTimelineFrames } from '../editor/sourceLimit';
+import { sourceFramesToTimelineFrames } from '../../composition/editor/sourceLimit';
 
 export interface ClockSyncPlacement {
   method: Extract<MulticamSyncMethod, 'source-timecode' | 'capture-clock'>;

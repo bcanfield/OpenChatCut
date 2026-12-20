@@ -1,5 +1,5 @@
-import { isBackgroundFillEligible, isBackgroundFillStrength } from '../../editor/backgroundFill';
-import type { TimelineItem, TimelineState } from '../../editor/types';
+import { isBackgroundFillEligible, isBackgroundFillStrength } from '../../../composition/editor/backgroundFill';
+import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
 
 type BackgroundFillUpdate = {
   enabled: boolean;

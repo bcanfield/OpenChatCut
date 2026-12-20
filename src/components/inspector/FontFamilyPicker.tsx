@@ -1,7 +1,7 @@
 import React, { useState, type CSSProperties } from 'react';
-import { useSystemFonts } from '../../fonts/systemFonts';
-import { GOOGLE_FONT_CATALOG } from '../../fonts/googleFontCatalog';
-import { LOCAL_CJK_FONTS } from '../../fonts/localFonts';
+import { useSystemFonts } from '../../../composition/fonts/systemFonts';
+import { GOOGLE_FONT_CATALOG } from '../../../composition/fonts/googleFontCatalog';
+import { LOCAL_CJK_FONTS } from '../../../composition/fonts/localFonts';
 import { useT } from '../../i18n/locale';
 
 export interface FontFamilyPickerProps {

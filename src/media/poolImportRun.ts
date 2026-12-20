@@ -5,7 +5,7 @@
 import { refreshVisualAnalysis } from '../agent/progress/visual-analysis-jobs';
 import type { EditorCommands } from '../editor/store';
 import { recountAssetDuration } from '../editor/timelineFrameRate';
-import type { MediaAsset, TimelineState } from '../editor/types';
+import type { MediaAsset, TimelineState } from '../../composition/editor/types';
 import type { t as translate } from '../i18n/locale';
 import { shouldAutoTranscribeIngest } from '../transcript/provider';
 import { createImportContentIdentityHooks } from './importContentIdentity';

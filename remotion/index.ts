@@ -1,5 +1,5 @@
 import { registerRoot } from 'remotion';
-import { alwaysSoftwareVideoDecode } from '../src/media/softwareVideoDecode';
+import { alwaysSoftwareVideoDecode } from '../composition/media/softwareVideoDecode';
 import { Root } from './Root';
 
 alwaysSoftwareVideoDecode();

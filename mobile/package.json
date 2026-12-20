@@ -2,7 +2,7 @@
   "name": "openchatcut-mobile",
   "private": true,
   "version": "0.0.0",
-  "description": "Phone UI for OpenChatCut, served at /m/ by the dev server. See CLAUDE.md.",
+  "description": "Phone UI for OpenChatCut, served at /m/ by the dev server. Renders with ../composition. See CLAUDE.md.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
@@ -11,8 +11,10 @@
     "test": "cd .. && npm run verify:mobile"
   },
   "dependencies": {
+    "@remotion/player": "4.0.542",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.542"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

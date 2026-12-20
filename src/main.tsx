@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { TranscriptWindowRoot } from './media/TranscriptWindowRoot';
-import { loadProjectFonts } from './fonts/googleFonts';
+import { loadProjectFonts } from '../composition/fonts/googleFonts';
 import { hydratePlugins } from './plugins/store';
 import { initSkins } from './skins';
 import { ensureLocaleDict, getLocale, prefetchLocaleDicts } from './i18n/locale';

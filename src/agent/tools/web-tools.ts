@@ -2,7 +2,7 @@ export { WEB_TOOL_SCHEMAS, WEB_TOOL_NAMES } from './schemas/web-tools';
 import type { AgentContext } from '../context';
 import type { HarnessToolExecutionContext } from '../harness-context';
 import { webSearchSessionId } from './web-search-session';
-import type { MediaAsset } from '../../editor/types';
+import type { MediaAsset } from '../../../composition/editor/types';
 
 // Web tools: keyless Keenable or Parallel search/page reads when the user opts in;
 // otherwise saved Firecrawl keys retain Firecrawl behavior. Advanced scraping

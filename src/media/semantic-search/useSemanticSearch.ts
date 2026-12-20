@@ -2,7 +2,7 @@ import {
   useCallback, useEffect, useMemo, useRef, useState,
   type Dispatch, type MutableRefObject, type SetStateAction,
 } from 'react';
-import type { MediaAsset } from '../../editor/types';
+import type { MediaAsset } from '../../../composition/editor/types';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
 import { isSemanticMedia } from './mediaFrames';
 import { indexSemanticAssets, isAbortError, loadWithFallback } from './semanticOperations';

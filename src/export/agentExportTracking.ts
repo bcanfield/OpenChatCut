@@ -1,6 +1,6 @@
 import type { EditorCommands } from '../editor/store';
-import type { MediaAsset, ProjectDoc } from '../editor/types';
-import { sourceWindowForTimelineRange } from '../editor/sourceLimit';
+import type { MediaAsset, ProjectDoc } from '../../composition/editor/types';
+import { sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
 import { readStoredServerRun } from '../agent/serverRunSessionStorage';
 import type { BackgroundExportExecution, ExportJobStore } from './backgroundExportStore';
 import { deleteExportJob, pollExport } from './serverExportRenderOperation';

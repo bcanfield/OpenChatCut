@@ -1,4 +1,4 @@
-import type { MediaAsset, MediaAssetRelinkPatch } from '../editor/types';
+import type { MediaAsset, MediaAssetRelinkPatch } from '../../composition/editor/types';
 
 export type UploadedMediaRelinkSource = Pick<
   MediaAsset,

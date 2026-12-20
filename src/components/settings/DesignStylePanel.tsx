@@ -1,5 +1,5 @@
 import { getLocale } from '../../i18n/locale';
-import type { DesignStyle } from '../../editor/types';
+import type { DesignStyle } from '../../../composition/editor/types';
 import {
   DesignStylePanelBody,
   DesignStylePanelFooter,

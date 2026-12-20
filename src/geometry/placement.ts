@@ -7,13 +7,13 @@
  * writes the transform through EditorCommands.
  */
 
-import { flexCropRect } from '../editor/flexCrop';
+import { flexCropRect } from '../../composition/editor/flexCrop';
 import { resolveClipScaleAxes } from '../editor/clipTransformScale';
-import { sampleKeyframes } from '../editor/keyframes';
-import { sourceFramesToTimelineFrames } from '../editor/sourceLimit';
-import type { KeyframeProp, TimelineItem, TimelineState } from '../editor/types';
-import { renderedVisualFrameRect } from '../editor/visualFrameGeometry';
-import { zoomAt } from '../editor/zoom';
+import { sampleKeyframes } from '../../composition/editor/keyframes';
+import { sourceFramesToTimelineFrames } from '../../composition/editor/sourceLimit';
+import type { KeyframeProp, TimelineItem, TimelineState } from '../../composition/editor/types';
+import { renderedVisualFrameRect } from '../../composition/editor/visualFrameGeometry';
+import { zoomAt } from '../../composition/editor/zoom';
 import { intersects, type GeomRect, type SafeZone } from './geometry-math';
 import type { VisualGeometryAsset } from './visual-geometry';
 

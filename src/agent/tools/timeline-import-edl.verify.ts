@@ -6,7 +6,7 @@
 // event number) and the OpenTimelineIO cmx_3600 adapter samples.
 import assert from 'node:assert/strict';
 import { makeDraft } from '../../editor/store';
-import type { MediaAsset, TimelineItem } from '../../editor/types';
+import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 import { execTimelineImportTool, parseTimelineImport } from './timeline-import-tools';

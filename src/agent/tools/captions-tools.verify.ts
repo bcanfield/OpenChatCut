@@ -6,12 +6,12 @@
 // 比例、highlightBackground 对象→色串、pacing 路由、未映射字段进 ignored)、layout 锚点、
 // language_mode;三兄弟(positions/layout_policy/source_update)真派发(详测在 captions-lanes.check.ts)。
 import assert from 'node:assert/strict';
-import { paginate } from '../../captions/types';
-import type { TranscriptWord } from '../../transcript/types';
-import { applyWordOverrides, resolveCaptionWords, resolveCaptionWordIndices } from '../../captions/resolve';
+import { paginate } from '../../../composition/captions/types';
+import type { TranscriptWord } from '../../../composition/transcript/types';
+import { applyWordOverrides, resolveCaptionWords, resolveCaptionWordIndices } from '../../../composition/captions/resolve';
 import { __resetCaptionPresetMemory } from '../../captions/presetStore';
 import { makeDraft } from '../../editor/store';
-import type { TimelineState } from '../../editor/types';
+import type { TimelineState } from '../../../composition/editor/types';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
 import { execCaptionsTool } from './captions-tools';

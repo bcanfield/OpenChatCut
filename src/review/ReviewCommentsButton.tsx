@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../components/icons';
-import type { TimelineItem, TimelineState } from '../editor/types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 import { useT } from '../i18n/locale';
 import { theme, themeAlpha } from '../theme';
 import {

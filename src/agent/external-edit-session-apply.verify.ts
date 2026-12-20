@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { makeDraft } from '../editor/store';
-import { activeTimeline } from '../editor/types';
+import { activeTimeline } from '../../composition/editor/types';
 import { loadAgentRuntimeSidecar } from '../persist/agentRuntimeStore';
 import { ExternalBridgeRuntime } from './external-bridge-runtime';
 import {

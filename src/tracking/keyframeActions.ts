@@ -1,5 +1,5 @@
 import type { AtomicAction } from '../editor/reduce';
-import type { TimelineItem, TimelineState } from '../editor/types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 import type { TrackingPoint, TrackingResult } from './types';
 
 export type TrackingApplyMode = 'follow' | 'stabilize';

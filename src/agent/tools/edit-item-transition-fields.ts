@@ -1,7 +1,7 @@
 // Owner-editable transition fields beyond type and duration (direction, on/off and an
 // inline custom shader), parsed from edit_item transition rows so read_timeline's
 // transitions[] can be written back as they were read.
-import type { TransitionItem, TransitionType } from '../../editor/types';
+import type { TransitionItem, TransitionType } from '../../../composition/editor/types';
 import { validateTransitionShaderSource } from '../../gl/customTransitions';
 
 type Entry = Record<string, unknown>;

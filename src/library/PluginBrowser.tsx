@@ -1,6 +1,6 @@
 // Extended resource runtime preview; resource data conversion is in pluginResources.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { sampleEnvelope } from '../editor/zoom';
+import { sampleEnvelope } from '../../composition/editor/zoom';
 import { ensureSampleFrame, getSampleFrame, SAMPLE_H, SAMPLE_W } from '../gl/sampleFrames';
 import { theme } from '../theme';
 

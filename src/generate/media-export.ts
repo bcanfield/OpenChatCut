@@ -1,5 +1,5 @@
 import { materializeTimelineExport } from '../export/materializeBlobMedia';
-import type { ProjectDoc, TimelineState } from '../editor/types';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
 
 export interface SubmitMediaExportArgs {
   format: 'video' | 'audio';

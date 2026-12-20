@@ -1,5 +1,5 @@
 import { resolveAgentReferences, type AgentContext } from './context';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import type { AgentSettings } from './settings/agentSettings';
 import { agentAutoApply } from './approval-mode';
 import { buildAgentSystemPrompt } from './systemPrompt';

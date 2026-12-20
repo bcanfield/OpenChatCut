@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import { historyReduce } from './reduce';
 import { buildCommands } from './storeCommandBuilder';
-import type { ProjectDoc } from './types';
+import type { ProjectDoc } from '../../composition/editor/types';
 
 function project(kind: 'audio' | 'video'): ProjectDoc {
   return {

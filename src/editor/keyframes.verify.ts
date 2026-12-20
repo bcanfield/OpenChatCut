@@ -3,12 +3,12 @@
 // The volume channel and the sampling on both sides of the cut point are consistent; the registry supports dispatching by kind; the reducer is
 // setKeyframe accepts audio volume and rejects picture volume; tool layer per-prop verification.
 import assert from 'node:assert/strict';
-import { sampleKeyframes, splitItemKeyframes, volumeAtFrame } from './keyframes';
+import { sampleKeyframes, splitItemKeyframes, volumeAtFrame } from '../../composition/editor/keyframes';
 import {
   KEYFRAME_PROPS, coerceKeyframeValue, getKeyframePropertyDefinition, supportsKeyframeProperty,
 } from './keyframeRegistry';
 import { reduce } from './reduce';
-import type { TimelineItem, TimelineState } from './types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const near = (a: number, b: number, eps = 1e-6): boolean => Math.abs(a - b) < eps;
 const item = (patch: Partial<TimelineItem>): TimelineItem => ({

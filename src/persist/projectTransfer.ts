@@ -1,7 +1,7 @@
 // Portable project packages. v2 is a newline-delimited stream: ProjectDoc is
 // validated once, then each media blob is encoded/decoded in bounded chunks.
 // Legacy openchatcut-project@1 JSON remains readable for cross-version transfer.
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import {
   createProject, isPersistedChat, loadChat, loadCreativeMode, loadProject,
   migrateProjectDoc, purgeProject, saveChat, saveCreativeMode,

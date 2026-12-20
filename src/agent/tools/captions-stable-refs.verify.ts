@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import type { AgentContext } from '../context';
-import type { CaptionsData } from '../../captions/types';
-import { paginate } from '../../captions/types';
+import type { CaptionsData } from '../../../composition/captions/types';
+import { paginate } from '../../../composition/captions/types';
 import {
   applyWordOverrides,
   resolveCaptionWordIndices,
   resolveCaptionWordRefs,
   resolveCaptionWords,
-} from '../../captions/resolve';
-import type { TimelineItem, TimelineState } from '../../editor/types';
+} from '../../../composition/captions/resolve';
+import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
 import { execCaptionsTool } from './captions-tools';
 import { applyDisplayTextEntries } from './captions-word-overrides';
 

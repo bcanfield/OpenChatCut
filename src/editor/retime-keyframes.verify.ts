@@ -2,9 +2,9 @@
 // they shift by the trim, and a frame-0 key holds the value sampled at the new head.
 import assert from 'node:assert/strict';
 import { reduce } from './reduce';
-import { sampleKeyframes } from './keyframes';
-import { zoomAt } from './zoom';
-import type { ItemKeyframes, TimelineItem, TimelineState, ZoomEffect } from './types';
+import { sampleKeyframes } from '../../composition/editor/keyframes';
+import { zoomAt } from '../../composition/editor/zoom';
+import type { ItemKeyframes, TimelineItem, TimelineState, ZoomEffect } from '../../composition/editor/types';
 
 const keyframes: ItemKeyframes = {
   scale: [{ frame: 0, value: 1 }, { frame: 95, value: 1.035 }],

@@ -1,5 +1,5 @@
 import type { AgentToolSchema } from '../../tool-schema';
-import { CAPTION_MOTION_OPTIONS } from '../../../captions/captionMotion';
+import { CAPTION_MOTION_OPTIONS } from '../../../../composition/captions/captionMotion';
 
 const CAPTION_ACTIONS = [
   'enable', 'disable', 'hide_overlay', 'show_overlay',

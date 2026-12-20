@@ -4,7 +4,7 @@
 // Ripple delete closes the gap, and fades clamp to clip length.
 import assert from 'node:assert';
 import { reduce } from './reduce';
-import type { TimelineItem, TimelineState } from './types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const clip = (id: string, startFrame: number, durationInFrames = 90): TimelineItem => ({
   id, track: 'V1' as TimelineItem['track'], startFrame, durationInFrames, name: id, kind: 'video', src: `/x/${id}.mp4`,

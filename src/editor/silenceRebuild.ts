@@ -2,10 +2,10 @@
 // Action (single batch = one step undo). Deliberately only reuse split (transcript word segmentation, key frame segmentation, fade in and out)
 // The semantics are all handled by it) and remove (same track ripple closure), no new reducer action is added.
 import type { Action } from './reduce';
-import type { TimelineItem } from './types';
-import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from './sourceLimit';
+import type { TimelineItem } from '../../composition/editor/types';
+import { sourceFramesToTimelineFrames, sourceWindowForTimelineRange } from '../../composition/editor/sourceLimit';
 import type { SilenceSpan } from '../audio/silence';
-import { hasOperationalTranscript } from '../transcript/types';
+import { hasOperationalTranscript } from '../../composition/transcript/types';
 
 /** The cut segments are too fragmented and meaningless: if the reserved segments between static segments are shorter than this number of frames, they will be merged and deleted. */
 const MIN_KEEP_FRAMES = 6;

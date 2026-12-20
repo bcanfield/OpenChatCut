@@ -6,10 +6,10 @@
 // words onto the pool asset (drafted like generation's completedAssets), so clips
 // placed afterwards inherit the transcript while preserving word/frame alignment.
 import type { AgentContext } from '../context';
-import type { MediaAsset } from '../../editor/types';
+import type { MediaAsset } from '../../../composition/editor/types';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';
 import { getTranscribeJob, waitForTranscribeJobs, transcriptionReport } from '../../transcript/transcribe-jobs';
-import { hasOperationalTranscript } from '../../transcript/types';
+import { hasOperationalTranscript } from '../../../composition/transcript/types';
 import { isComplete } from './job-model';
 
 const DEFAULT_WAIT_SECONDS = 90;

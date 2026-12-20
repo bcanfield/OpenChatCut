@@ -14,10 +14,10 @@ import {
   collectReferencedFonts,
   findUnsupportedFonts,
 } from './font-tools';
-import { searchFontCatalog, isLoadableFontFamily } from '../../fonts/googleFonts';
-import { LOCAL_CJK_FONTS, ensureLocalFont, findLocalFont } from '../../fonts/localFonts';
+import { searchFontCatalog, isLoadableFontFamily } from '../../../composition/fonts/googleFonts';
+import { LOCAL_CJK_FONTS, ensureLocalFont, findLocalFont } from '../../../composition/fonts/localFonts';
 import { timelineToFcpxml } from '../../export/fcpxml';
-import type { TimelineState } from '../../editor/types';
+import type { TimelineState } from '../../../composition/editor/types';
 
 assert.ok(FONT_TOOL_NAMES.has('search_fonts'));
 assert.strictEqual(FONT_TOOL_SCHEMAS[0]!.name, 'search_fonts');

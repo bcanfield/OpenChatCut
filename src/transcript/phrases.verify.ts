@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { joinTranscriptWords, packTranscriptPhrases } from './phrases';
-import type { TranscriptWord } from './types';
+import type { TranscriptWord } from '../../composition/transcript/types';
 
 assert.equal(
   joinTranscriptWords([{ text: '你好' }, { text: '，' }, { text: '世界' }, { text: '！' }]),

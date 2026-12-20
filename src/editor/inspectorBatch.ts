@@ -1,5 +1,5 @@
 import type { Action } from './reduce';
-import type { TimelineItem, TimelineState } from './types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 
 export type InspectorMixedValue<T> =
   | { mixed: false; value: T }

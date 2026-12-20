@@ -1,11 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { loadProjectFonts } from '../composition/fonts/googleFonts.ts';
 import { App } from './app/App.tsx';
 // Stylesheets load here, not in the screens, so screens render under the
 // node verifies (which cannot import .css). One file per screen.
 import './app/theme.css';
 import './app/screens/ProjectsScreen.css';
 import './app/screens/ProjectScreen.css';
+
+// Register local font faces, as the desktop does; the composition loads used Google faces on demand.
+loadProjectFonts();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -18,7 +18,7 @@ import {
   getTranscribeJob,
   untranscribedTimelineItemIdsForRevision,
 } from './transcribe-jobs';
-import type { TranscriptWord } from './types';
+import type { TranscriptWord } from '../../composition/transcript/types';
 
 const originalFetch = globalThis.fetch;
 // This file verifies the AssemblyAI resume path; the runtime default is now

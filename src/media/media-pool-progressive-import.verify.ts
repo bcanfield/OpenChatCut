@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 import { MediaImportCancelledError } from './mediaImportConflict';
 import { importMediaBatch } from './mediaPoolImport';
 

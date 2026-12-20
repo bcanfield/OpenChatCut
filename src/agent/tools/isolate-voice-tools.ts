@@ -1,7 +1,7 @@
 export { ISOLATE_VOICE_TOOL_SCHEMAS, ISOLATE_VOICE_TOOL_NAMES } from './schemas/isolate-voice-tools';
 // isolate_voice — generate, attach, or clear a speech-isolation track.
 import type { AgentContext } from '../context';
-import type { MediaAsset, TimelineItem } from '../../editor/types';
+import type { MediaAsset, TimelineItem } from '../../../composition/editor/types';
 import { isolateVoiceOnSrc } from '../../audio/isolateVoice';
 import { captureTimelineItemSource, validateTimelineItemSourceResult } from '../../editor/mediaSourceRevision';
 

@@ -52,7 +52,8 @@ export function affectedSelection(changedFiles, cwd = process.cwd()) {
       requiresFullGate.add(file);
       continue;
     }
-    if (/^src\/gl\/.*\.(?:frag|vert|glsl)$/.test(file)) {
+    // Shaders live in composition/gl; the render verifies that exercise them stayed in src/gl.
+    if (/^composition\/gl\/.*\.(?:frag|vert|glsl)$/.test(file)) {
       for (const name of directoryVerifies('src/gl', cwd)) matches.add(toPosix(join('src/gl', name)));
     }
     let dir = dirname(file);

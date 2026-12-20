@@ -8,7 +8,7 @@ import {
   checkpointExternalEditSession,
   createExternalEditSession,
 } from '../../src/agent/external-edit-session.ts';
-import type { ProjectDoc } from '../../src/editor/types.ts';
+import type { ProjectDoc } from '../../composition/editor/types.ts';
 import type { BrowserOwnershipClaimResult } from './project-edit-ownership.ts';
 
 function projectDoc(width = 1920, height = 1080): ProjectDoc {

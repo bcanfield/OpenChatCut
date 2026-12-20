@@ -6,7 +6,7 @@ import {
   transformFromSafeBox,
 } from './placement';
 import { canPlaceGraphic, pickUnderlyingVideo } from '../agent/tools/placement-tools';
-import type { TimelineItem, TimelineState } from '../editor/types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 import type { VisualGeometryAsset } from './visual-geometry';
 
 const geometry: VisualGeometryAsset = {

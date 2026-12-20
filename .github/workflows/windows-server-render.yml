@@ -18,10 +18,10 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'remotion/**'
-      - 'src/editor/serverVideoDecoder.ts'
-      - 'src/editor/TimelineComposition.tsx'
-      - 'src/editor/TimelineMediaLayer.tsx'
-      - 'src/gl/ClipFx.tsx'
+      - 'composition/editor/serverVideoDecoder.ts'
+      - 'composition/editor/TimelineComposition.tsx'
+      - 'composition/editor/TimelineMediaLayer.tsx'
+      - 'composition/gl/ClipFx.tsx'
   push:
     tags:
       - 'v*'

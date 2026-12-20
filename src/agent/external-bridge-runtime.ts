@@ -1,5 +1,5 @@
 import type { AgentContext } from './context';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import {
   createExternalEditSession, ExternalEditSessionOutcomeError, finishExternalEditSession,
   rebaseExternalEditSession,

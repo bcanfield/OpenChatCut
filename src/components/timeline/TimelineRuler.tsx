@@ -3,7 +3,7 @@
 // Mark the pin with the project level (click the pin to open the comment editor). The timecode span is written directly by the playhead painter to frames other than the initial value.
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { theme } from '../../theme';
-import { MARKER_HEX, type Marker, type TimelineState } from '../../editor/types';
+import { MARKER_HEX, type Marker, type TimelineState } from '../../../composition/editor/types';
 import type { TimelinePickDrag } from '../../agent/selection-refs';
 import { useT } from '../../i18n/locale';
 import { startTimelineRulerScrub } from './timelineRulerScrub';

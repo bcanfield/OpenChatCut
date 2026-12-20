@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../components/icons';
-import type { MediaAsset } from '../../editor/types';
+import type { MediaAsset } from '../../../composition/editor/types';
 import { tData, useT } from '../../i18n/locale';
 import { enqueueMusicAnalysis, refreshMusicAnalysis } from './jobs';
 import {

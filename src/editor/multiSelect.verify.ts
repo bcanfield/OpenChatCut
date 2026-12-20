@@ -1,7 +1,7 @@
 // Pure-logic check for multi-select move / remove. Run: npx tsx src/editor/multiSelect.check.ts
 import assert from 'node:assert/strict';
 import { groupMoveIds, moveItemsByDelta, removeItemsFromState } from './multiSelect';
-import type { TimelineItem, TimelineState } from './types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const clip = (id: string, start: number, track = 'V1'): TimelineItem => ({
   id, name: id, kind: 'motion-graphic', track, startFrame: start, durationInFrames: 30,

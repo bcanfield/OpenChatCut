@@ -2,7 +2,7 @@
 // 8 color circle + duration seconds input (0=point, >0=interval bar) + delete/complete. Edit and write (updateMarker straight off),
 // "Done" just closes the window.
 import { theme, themeAlpha } from '../../theme';
-import { MARKER_HEX, type Marker, type MarkerColor } from '../../editor/types';
+import { MARKER_HEX, type Marker, type MarkerColor } from '../../../composition/editor/types';
 import type { EditorCommands } from '../../editor/store';
 import { useT } from '../../i18n/locale';
 import { fmt } from './timelineUtil';

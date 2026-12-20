@@ -1,10 +1,10 @@
 import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { captionPages } from './exportCaptions';
-import { timelineTrackIds, trackKind, type TimelineState, type TrackId } from '../editor/types';
-import type { CaptionPage, CaptionsData } from './types';
+import { timelineTrackIds, trackKind, type TimelineState, type TrackId } from '../../composition/editor/types';
+import type { CaptionPage, CaptionsData } from '../../composition/captions/types';
 import { theme, themeAlpha } from '../theme';
 import { useT } from '../i18n/locale';
-import { resizedManualCueTiming, type ManualCueEdge } from './manualCaptions';
+import { resizedManualCueTiming, type ManualCueEdge } from '../../composition/captions/manualCaptions';
 import { findCaptionPreviewTarget } from './captionPreviewTarget';
 import {
   captionSelectionKey, captionSelectionRef, resolveCaptionSelection,

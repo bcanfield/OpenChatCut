@@ -1,8 +1,8 @@
 // The phone app's only way to the server: typed fetches against the routes in
 // shared/mobile-api.ts. Same origin as the editor, so no token or CORS.
-import type { MobileProject, MobileProjectList } from '../../shared/mobile-api.ts';
+import type { MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
 
-export type { MobileProject };
+export type { MobileProject, MobileProjectDetail };
 
 export const API = '/api/mobile/v1';
 
@@ -17,6 +17,10 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export async function fetchProjects(signal?: AbortSignal): Promise<MobileProject[]> {
   return (await getJson<MobileProjectList>('/projects', signal)).projects;
+}
+
+export async function fetchProject(id: string, signal?: AbortSignal): Promise<MobileProjectDetail> {
+  return getJson<MobileProjectDetail>(`/projects/${encodeURIComponent(id)}`, signal);
 }
 
 /** The desktop editor's URL for a project (same origin). */

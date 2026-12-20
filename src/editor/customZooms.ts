@@ -1,7 +1,7 @@
 // Runtime custom zoom curve registry (plugin zoom entry): Registered when installing/starting hydration,
 // edit_item is parsed by plugin: assetId, envelope snapshot is entered into item.zoom (self-contained, same as
 // customTransitions idea). PURE — tsx is runnable.
-import type { ZoomEffect, ZoomShape } from './types';
+import type { ZoomEffect, ZoomShape } from '../../composition/editor/types';
 
 export interface CustomZoomDef {
   /** plugin:<pack>/<item> */

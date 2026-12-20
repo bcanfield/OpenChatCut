@@ -6,7 +6,7 @@
 // ResourceBrowser.tsx) would drag JSX into the node-side build.
 import { pluginAssetId } from '../plugins/types';
 import type { InstalledPack } from '../plugins/store';
-import type { ZoomEffect } from '../editor/types';
+import type { ZoomEffect } from '../../composition/editor/types';
 import type { PropSpec, Tpl } from '../types';
 
 /** Infer checker schema from props default values (fallback when no propSchema is available) */

@@ -5,7 +5,7 @@ export {
 
 import type { AgentContext } from '../context';
 import type { AtomicAction } from '../../editor/reduce';
-import type { MediaAsset, TimelineItem, TimelineState } from '../../editor/types';
+import type { MediaAsset, TimelineItem, TimelineState } from '../../../composition/editor/types';
 import type { MusicEditPlan } from '../../audio/intelligence/types';
 import { loadMusicAnalysisForAsset, musicAnalysisRef } from '../../audio/intelligence/store';
 import {

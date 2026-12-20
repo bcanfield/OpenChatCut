@@ -1,5 +1,5 @@
 import { captionsToSrt, captionsToTxt } from '../captions/exportCaptions';
-import type { TimelineItem } from '../editor/types';
+import type { TimelineItem } from '../../composition/editor/types';
 import { renderClipMovBlob } from '../media/clipExport';
 import { recordExport } from '../persist/exportHistoryStore';
 import {

@@ -1,7 +1,7 @@
 // Runnable: `npx tsx src/generate/media-export.geometry.check.ts`
 import assert from 'node:assert';
 import { applyExportGeometry } from './media-export';
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 
 const base: TimelineState = {
   fps: 30, width: 1920, height: 1080, items: [], selectedId: null,

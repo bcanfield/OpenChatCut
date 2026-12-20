@@ -6,10 +6,10 @@ import { useCallback, useEffect, useRef, useState, type RefObject, type SetState
 import {
   isItemSelected, selectedIdsOf, trackKind,
   type KeyframeEasing, type KeyframeProp, type TimelineItem, type TimelineState, type TrackId,
-} from '../../editor/types';
-import { upsertKeyframe } from '../../editor/keyframes';
+} from '../../../composition/editor/types';
+import { upsertKeyframe } from '../../../composition/editor/keyframes';
 import { getKeyframePropertyDefinition } from '../../editor/keyframeRegistry';
-import { remainingSourceFrames, sourceFramesToTimelineFrames } from '../../editor/sourceLimit';
+import { remainingSourceFrames, sourceFramesToTimelineFrames } from '../../../composition/editor/sourceLimit';
 import {
   collectTimelineSnapPoints, snapDraggedEdges, sortTimelineSnapPoints,
   type SnapHold, type SnapPoint,
@@ -22,8 +22,8 @@ import {
   resolveItemDragSelection,
 } from '../../captions/captionGroupMove';
 import { emitSelectionRef, resolveTimelinePick, type TimelinePickDrag } from '../../agent/selection-refs';
-import { hasOperationalTranscript } from '../../transcript/types';
-import { isWindowedMotionGraphic } from '../../editor/motionGraphicTime';
+import { hasOperationalTranscript } from '../../../composition/transcript/types';
+import { isWindowedMotionGraphic } from '../../../composition/editor/motionGraphicTime';
 import { SNAP_PX, type Drag, type DragMode, type EditMode } from './timelineUtil';
 import { commitTimelineDragGesture, predecessorRightEdge } from './timelineDragCommit';
 export { commitTimelineDragGesture } from './timelineDragCommit';

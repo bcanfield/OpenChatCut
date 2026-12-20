@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import type { TimelineItem, TimelineState } from '../editor/types';
-import type { CaptionsData } from '../captions/types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
+import type { CaptionsData } from '../../composition/captions/types';
 import { createArtifactExporters } from './artifactExportOperations';
 import type { ExportDestination } from './exportDestination';
 import { createExportRunner } from './exportRunOperation';

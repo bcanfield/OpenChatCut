@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import {
   appendAgentChange, createAgentChangeSession, parseAgentChangeLog, rollbackAgentChange,
 } from './changeLog';

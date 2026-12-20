@@ -15,7 +15,7 @@ import { showAppToast } from '../ui/appToast';
 import { registerStorageSaveBarrier } from '../persist/storageRelocation';
 import { flushChatWritesChecked } from '../persist/chat-persist';
 import type { EditorCommands } from './store';
-import type { ProjectDoc, TimelineState } from './types';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
 
 type MutableRef<T> = { current: T };
 

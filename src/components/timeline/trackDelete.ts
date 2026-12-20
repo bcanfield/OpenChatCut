@@ -5,7 +5,7 @@ import {
   trackKind,
   type TimelineState,
   type TrackId,
-} from '../../editor/types';
+} from '../../../composition/editor/types';
 
 export interface TrackDeletePlan {
   blockedReason: 'missing' | 'last-video' | 'locked' | null;

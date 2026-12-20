@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import type { GlslTransitionType } from '../editor/types';
+import type { GlslTransitionType } from '../../composition/editor/types';
 import { ensureSampleFrame } from '../gl/sampleFrames';
-import { GLSL_TRANSITIONS } from '../gl/transitions';
+import { GLSL_TRANSITIONS } from '../../composition/gl/transitions';
 import {
   customTransitionUniforms,
   getCustomTransition,

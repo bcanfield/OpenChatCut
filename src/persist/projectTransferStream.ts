@@ -1,4 +1,4 @@
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import {
   commitMediaBlobImport, createMediaBlobImportNamespace, discardMediaBlobImport,
   getMediaBlob, publishMediaBlobImport, rollbackMediaBlobImport, stageMediaBlobImport,

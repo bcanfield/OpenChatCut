@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { reduce } from './reduce';
 import { reconcileTransitions } from './transitionReconcile';
-import type { TimelineItem, TimelineState, TransitionItem } from './types';
+import type { TimelineItem, TimelineState, TransitionItem } from '../../composition/editor/types';
 
 const item = (id: string, startFrame: number, durationInFrames: number, track = 'V1'): TimelineItem => ({
   id,

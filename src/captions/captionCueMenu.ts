@@ -1,6 +1,6 @@
-import type { TranscriptWord } from '../transcript/types';
-import type { CaptionsData } from './types';
-import { updateManualCue } from './manualCaptions';
+import type { TranscriptWord } from '../../composition/transcript/types';
+import type { CaptionsData } from '../../composition/captions/types';
+import { updateManualCue } from '../../composition/captions/manualCaptions';
 
 export const CAPTION_CUE_TRANSLATION_LANGS = [
   { label: 'English', flag: '🇺🇸' },

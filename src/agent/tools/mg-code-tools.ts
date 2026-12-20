@@ -1,7 +1,7 @@
 export { MG_CODE_TOOL_SCHEMAS, MG_CODE_TOOL_NAMES } from './schemas/mg-code-tools';
 import type { AgentContext } from '../context';
-import type { MediaAsset } from '../../editor/types';
-import { prepareTemplate } from '../../template-host';
+import type { MediaAsset } from '../../../composition/editor/types';
+import { prepareTemplate } from '../../../composition/template-host';
 
 // create_motion_graphic_from_code registers inline MG JSX as a pool asset.
 

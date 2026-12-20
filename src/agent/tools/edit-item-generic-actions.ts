@@ -6,7 +6,7 @@ import type {
   KeyframeProp,
   MediaAssetRelinkPatch,
   MediaRelinkResult,
-} from '../../editor/types';
+} from '../../../composition/editor/types';
 import type { SlipResult } from '../../editor/slip';
 import { slipFailureToOpResult, type OpResult } from './edit-item-generic-result';
 

@@ -53,14 +53,17 @@ export const MCP_CONTROL_TOOLS: Tool[] = [
       'action=list (default) returns every comment with id, text, createdAt, resolved, replies and its anchor',
       '{timelineId, frame, itemId?, assetId?, sourceFrame?, region?}; action=reply adds text to commentId;',
       'action=resolve sets resolved (default true; false reopens) on commentId. commentId accepts a unique prefix.',
+      'Every result carries reviewStatus, the project\'s verdict ({status: approved|needs-changes, updatedAt} or null',
+      'for none yet); action=set_status sets it to status (approved, needs-changes, or none to clear).',
     ].join(' '),
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['list', 'reply', 'resolve'] },
+        action: { type: 'string', enum: ['list', 'reply', 'resolve', 'set_status'] },
         commentId: { type: 'string' },
         text: { type: 'string', description: 'Reply text (reply).' },
         resolved: { type: 'boolean', description: 'resolve: true (default) resolves, false reopens.' },
+        status: { type: 'string', enum: ['approved', 'needs-changes', 'none'], description: 'set_status: the verdict; none clears it.' },
         projectId: { type: 'string' },
       },
     },

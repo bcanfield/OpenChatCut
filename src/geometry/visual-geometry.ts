@@ -8,7 +8,7 @@
  * artifact, never part of the project document (no schema migration).
  */
 
-import type { MediaAsset } from '../editor/types';
+import type { MediaAsset } from '../../composition/editor/types';
 import { sourceRevisionOf } from '../editor/mediaSourceRevision';
 import { safeZoneForRange, type FrameGeom, type GeomRect, type SafeZone } from './geometry-math';
 import {

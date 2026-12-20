@@ -1,8 +1,8 @@
 import { normalizeSha256Hash } from '../../shared/content-hash.js';
-import { mapTimelineAssetItems } from './mediaAssetUsage.js';
+import { mapTimelineAssetItems } from '../../composition/editor/mediaAssetUsage.js';
 import { sourceRevisionOf } from './mediaSourceRevision.js';
-import { copyTranscriptIdentity } from '../transcript/identity.js';
-import type { MediaAsset, ProjectDoc, TimelineItem } from './types.js';
+import { copyTranscriptIdentity } from '../../composition/transcript/identity.js';
+import type { MediaAsset, ProjectDoc, TimelineItem } from '../../composition/editor/types.js';
 
 /** Resolve imported master bytes to the first live pool asset with the same valid SHA-256. */
 export function findCanonicalMediaAsset(

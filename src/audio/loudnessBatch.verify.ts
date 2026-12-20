@@ -4,7 +4,7 @@ import { execLoudnessTool } from '../agent/tools/loudness-tools';
 import type { AgentContext } from '../agent/context';
 import { historyReduce, type History } from '../editor/reduce';
 import type { EditorCommands } from '../editor/store';
-import { activeEditorState, type ProjectDoc, type TimelineItem } from '../editor/types';
+import { activeEditorState, type ProjectDoc, type TimelineItem } from '../../composition/editor/types';
 import { analyzeLoudnessBatch } from './loudness';
 import { normalizeSelectedLoudness } from './normalizeSelectedLoudness';
 

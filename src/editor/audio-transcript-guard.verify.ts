@@ -6,9 +6,9 @@
 //   2) 用户没删过词,却只留下不到一半的片段 → 整段平铺播放
 // 两条都不满足时行为保持不变(真实的逐词删除仍然照常生效)。
 import assert from 'node:assert/strict';
-import { keptSegments } from '../transcript/edit';
-import type { TranscriptWord } from '../transcript/types';
-import { audibleTranscriptSegments } from './audioTranscriptGuard';
+import { keptSegments } from '../../composition/transcript/edit';
+import type { TranscriptWord } from '../../composition/transcript/types';
+import { audibleTranscriptSegments } from '../../composition/editor/audioTranscriptGuard';
 
 const fps = 30;
 const segmentsOf = (words: TranscriptWord[], deleted: number[] = []) => keptSegments(words, new Set(deleted), fps, 0, {});

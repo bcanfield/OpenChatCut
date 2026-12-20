@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 import { reduce } from '../editor/reduce';
-import { appendManualCue, newManualCaptions } from './manualCaptions';
+import { appendManualCue, newManualCaptions } from '../../composition/captions/manualCaptions';
 import { buildCues } from './captionCues';
 import { resolveCaptionSelection } from './captionSelection';
-import type { CaptionsData, CaptionSourceEntry } from './types';
+import type { CaptionsData, CaptionSourceEntry } from '../../composition/captions/types';
 
 const modulePath = './captionGroupMove';
 const {

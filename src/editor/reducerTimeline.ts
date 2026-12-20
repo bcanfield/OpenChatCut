@@ -1,16 +1,16 @@
-import type { TimelineState } from './types';
-import { selectedIdsOf } from './types';
+import type { TimelineState } from '../../composition/editor/types';
+import { selectedIdsOf } from '../../composition/editor/types';
 import { fitTimelineItems } from './clipFit';
 import { reconcileTransitions } from './transitionReconcile';
-import { introducesTrackOverlap } from './trackCollision';
-import { removeItemsWithGroups } from './linkGroups';
+import { introducesTrackOverlap } from '../../composition/editor/trackCollision';
+import { removeItemsWithGroups } from '../../composition/editor/linkGroups';
 import type { Action } from './reducerActions';
 import { TRANSITION_RECONCILING_ACTIONS } from './reducerActions';
 import { applyClipAction } from './reducerClipActions';
 import { applyTrackAction } from './reducerTrackActions';
 import { applyTranscriptAction } from './reducerTranscriptActions';
 import { OVERLAP_GUARDED_ACTIONS, remapSplitTransitionEndpoints, splitTimelineItem } from './reducerOverwrite';
-import { remapSplitTimelineCaptionReferences } from '../captions/reconcileSources';
+import { remapSplitTimelineCaptionReferences } from '../../composition/captions/reconcileSources';
 
 export function reduce(s: TimelineState, a: Action): TimelineState {
   const applied = fitTimelineItems(applyAction(s, a));

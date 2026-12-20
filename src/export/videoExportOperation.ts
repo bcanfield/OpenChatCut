@@ -1,5 +1,5 @@
-import { timelineDuration } from '../editor/types';
-import { resolveTimelineRenderPlan, sequenceGraphError } from '../editor/sequenceGraph';
+import { timelineDuration } from '../../composition/editor/types';
+import { resolveTimelineRenderPlan, sequenceGraphError } from '../../composition/editor/sequenceGraph';
 import { recordExport } from '../persist/exportHistoryStore';
 import {
   browserFallbackReason,

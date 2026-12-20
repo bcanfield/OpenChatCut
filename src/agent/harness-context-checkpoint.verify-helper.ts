@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { ModelMessage } from 'ai';
 import type { AgentContext } from './context';
-import type { ProjectDoc, TimelineState } from '../editor/types';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
 import {
   parseContextCheckpointMarker,
   prepareContext,

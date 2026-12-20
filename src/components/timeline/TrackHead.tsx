@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { theme } from '../../theme';
 import { Icon } from '../icons';
 import type { EditorCommands } from '../../editor/store';
-import type { TrackFlags, TrackId, TrackKind } from '../../editor/types';
+import type { TrackFlags, TrackId, TrackKind } from '../../../composition/editor/types';
 import { useT } from '../../i18n/locale';
 import type { TrackDeletePlan } from './trackDelete';
 import { MenuDrillHeader } from './MenuDrillHeader';

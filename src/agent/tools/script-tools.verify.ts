@@ -2,7 +2,7 @@ import { CURRENT_PROJECT_VERSION } from '../../../shared/project-version';
 import assert from 'node:assert/strict';
 import type { AgentContext } from '../context';
 import { makeDraft } from '../../editor/store';
-import { trackAlias, type ProjectDoc, type Timeline } from '../../editor/types';
+import { trackAlias, type ProjectDoc, type Timeline } from '../../../composition/editor/types';
 import { applyScript } from '../../script/apply';
 import { serializeTimeline } from '../../script/serialize';
 import { execScriptTool, SCRIPT_TOOL_SCHEMAS } from './script-tools';

@@ -214,8 +214,8 @@ async function renderMediaOptimized(options) {
 /**
  * Render a timeline state to video or audio at outputLocation.
  * @param {object} args
- * @param {import('../src/editor/types').TimelineState} args.state
- * @param {import('../src/editor/types').ProjectDoc} [args.project]
+ * @param {import('../composition/editor/types').TimelineState} args.state
+ * @param {import('../composition/editor/types').ProjectDoc} [args.project]
  * @param {string} [args.timelineId]
  * @param {string} args.outputLocation  absolute output path
  * @param {'h264'|'vp8'|'prores'|'mp3'|'wav'} [args.codec]
@@ -306,7 +306,7 @@ export async function renderTimeline({
  * transparent background (export MG animation = ProRes 4444 alpha; convert to video =
  * bake to an alpha webm). `state` should be a one-item timeline (item at frame 0).
  * @param {object} args
- * @param {import('../src/editor/types').TimelineState} args.state
+ * @param {import('../composition/editor/types').TimelineState} args.state
  * @param {string} args.outputLocation
  * @param {'prores'|'vp8'|'h264'} [args.codec]
  * @param {boolean} [args.transparent]  render over transparency + carry alpha
@@ -367,7 +367,7 @@ export async function renderClip({
  * Render still frames of a timeline as small JPEGs (backs view_timeline_frames
  * — the agent "sees" its own draft edits). Returns [{frame, base64}].
  * @param {object} args
- * @param {import('../src/editor/types').TimelineState} args.state
+ * @param {import('../composition/editor/types').TimelineState} args.state
  * @param {number[]} args.frames  frame numbers to render
  * @param {unknown} [args.puppeteerInstance] Reused headless browser (when rendering thumbnails in batches
  *   Every cold start of Chrome is too slow); the caller passes in openBrowser once and closes it after use.

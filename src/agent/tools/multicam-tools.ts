@@ -5,7 +5,7 @@ import { execManageLinkGroup } from './link-group-tools';
 import { canMulticamItem, runMulticamSync } from '../../multicam/sync';
 import { planPersistentCamSwitch } from '../../multicam/changeCam';
 import { coveredFrames, planCamSwitch } from '../../editor/camSwitch';
-import type { TimelineItem, TimelineState } from '../../editor/types';
+import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
 
 type Args = Record<string, unknown>;
 

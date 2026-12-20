@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { AgentContext } from '../context';
-import type { TimelineState } from '../../editor/types';
+import type { TimelineState } from '../../../composition/editor/types';
 import { isFailedToolResult } from '../toolFailure';
 import { execReadTranscript } from './transcript-read';
 

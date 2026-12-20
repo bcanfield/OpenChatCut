@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
-import type { MediaAsset, MediaAssetRelinkPatch } from '../editor/types';
+import type { MediaAsset, MediaAssetRelinkPatch } from '../../composition/editor/types';
 import type { t as translate } from '../i18n/locale';
 import { matchRelinkFile } from './mediaRelinkMatch';
 import { importMedia } from './upload';

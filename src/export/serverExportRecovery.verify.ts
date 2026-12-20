@@ -2,7 +2,7 @@
 // browser FileSystemHandle authority. This verifier covers monotonic legacy
 // reconciliation, tombstones, ready contention, leases, and late rebinds.
 import assert from 'node:assert/strict';
-import type { TimelineState } from '../editor/types';
+import type { TimelineState } from '../../composition/editor/types';
 import { executeImmediateExportRecoveryMutation } from '../../server/plugins/project-store-export-recovery';
 import type {
   ExportRecoveryImmediateStore,

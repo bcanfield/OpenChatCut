@@ -1,12 +1,12 @@
 import { useCallback, useEffect } from 'react';
 import type { AgentReference } from '../agent/context';
 import { enqueueVisualAnalysis, refreshVisualAnalysis } from '../agent/progress/visual-analysis-jobs';
-import { appendManualLane, identifyManualCues, isManualCaptionEntry, newManualCaptions } from '../captions/manualCaptions';
+import { appendManualLane, identifyManualCues, isManualCaptionEntry, newManualCaptions } from '../../composition/captions/manualCaptions';
 import { placeMediaAssets, reflowPlacedMediaItems } from '../editor/mediaAssetPlacement';
 import { sourceRevisionOf } from '../editor/mediaSourceRevision';
-import { isTimelineMediaAssetKind } from '../editor/mediaTypes';
+import { isTimelineMediaAssetKind } from '../../composition/editor/mediaTypes';
 import type { EditorCommands } from '../editor/store';
-import { captionsOnTrack, defaultTrackId, trackKind, type MediaAsset, type ProjectDoc, type TimelineState, type TrackId } from '../editor/types';
+import { captionsOnTrack, defaultTrackId, trackKind, type MediaAsset, type ProjectDoc, type TimelineState, type TrackId } from '../../composition/editor/types';
 import type { Tpl } from '../types';
 import type { t as translate } from '../i18n/locale';
 import { duplicateAssetName } from './assetMenuSelection';

@@ -4,10 +4,10 @@
 // No out-of-bounds fades or keyframes will be left after changing the duration.
 import assert from 'node:assert/strict';
 import { capFade, fitItemToDuration, fitKeyframes, truncateKeyframes } from './clipFit';
-import { sampleKeyframes } from './keyframes';
+import { sampleKeyframes } from '../../composition/editor/keyframes';
 import { reduce } from './reduce';
 import { migrateProjectDoc } from '../persist/projectStore';
-import type { Keyframe, TimelineItem, TimelineState } from './types';
+import type { Keyframe, TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const item = (patch: Partial<TimelineItem> = {}): TimelineItem => ({
   id: 'a', track: 'V1', startFrame: 0, durationInFrames: 100,

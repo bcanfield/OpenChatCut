@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { tData, useT } from '../i18n/locale';
-import { ratioLabel } from '../editor/types';
+import { ratioLabel } from '../../composition/editor/types';
 import type { Tpl } from '../types';
 import { Icon } from '../components/icons';
 import { setLibraryDrag } from './drag';

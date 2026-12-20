@@ -1,11 +1,11 @@
 export { CAPTIONS_TOOL_SCHEMAS, CAPTIONS_TOOL_NAMES } from './schemas/captions-tools';
 import type { AgentContext } from '../context';
-import { captionTrackEntries, captionsOnTrack, defaultTrackId, resolveTrackId, trackAlias } from '../../editor/types';
-import type { CaptionWordOverride } from '../../captions/types';
-import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, paginate } from '../../captions/types';
-import { resolveCaptionWords, resolveCaptionWordIndices, resolveCaptionWordRefs, applyWordOverrides } from '../../captions/resolve';
+import { captionTrackEntries, captionsOnTrack, defaultTrackId, resolveTrackId, trackAlias } from '../../../composition/editor/types';
+import type { CaptionWordOverride } from '../../../composition/captions/types';
+import { CAPTION_MAX_CHARS_PER_LINE, CAPTION_MAX_VISUAL_LINES, paginate } from '../../../composition/captions/types';
+import { resolveCaptionWords, resolveCaptionWordIndices, resolveCaptionWordRefs, applyWordOverrides } from '../../../composition/captions/resolve';
 import { captionWordOverride } from '../../captions/wordOverrides';
-import { captionStyleFor } from '../../captions/styles';
+import { captionStyleFor } from '../../../composition/captions/styles';
 import { editCaptions } from './captions-actions';
 import { sourceList } from './captions-sources';
 import { applyCaptionAvoidance } from './caption-avoidance-tools';

@@ -4,7 +4,7 @@ export { SILENCE_TOOL_SCHEMAS, SILENCE_TOOL_NAMES } from './schemas/silence-tool
 // Edit in src/editor/silenceRebuild.ts(split/remove string batch, one step undo,
 // Co-orbital ripple closure). The word-level path for transcribing clip belongs to clean_script, which is a gatekeeper here.
 import type { AgentContext } from '../context';
-import type { TimelineItem } from '../../editor/types';
+import type { TimelineItem } from '../../../composition/editor/types';
 import type { Action } from '../../editor/reduce';
 import { analyzeClipSilence, type SilenceSpan } from '../../audio/silence';
 import { sourceRevisionOf } from '../../editor/mediaSourceRevision';

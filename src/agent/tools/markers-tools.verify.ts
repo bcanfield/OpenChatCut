@@ -5,8 +5,8 @@ import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
 import { docFromTimeline } from '../../persist/projectStore';
 import type { AgentContext } from '../context';
-import type { Marker, TimelineState } from '../../editor/types';
-import type { TranscriptWord } from '../../transcript/types';
+import type { Marker, TimelineState } from '../../../composition/editor/types';
+import type { TranscriptWord } from '../../../composition/transcript/types';
 import { execMarkersTool, MARKERS_TOOL_SCHEMAS } from './markers-tools';
 
 interface Call { fn: string; args: unknown[]; }

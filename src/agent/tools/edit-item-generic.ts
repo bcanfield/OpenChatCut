@@ -3,14 +3,14 @@
 // Committers delegate to EditorCommands, preserving atomic-batch semantics.
 import type {
   ItemKeyframes, Keyframe, KeyframeProp, MediaAsset, TimelineItem, TimelineState,
-} from '../../editor/types';
-import { defaultTrackId, resolveTrackId, selectedIdsOf } from '../../editor/types';
-import { isValidEasing } from '../../editor/keyframes';
+} from '../../../composition/editor/types';
+import { defaultTrackId, resolveTrackId, selectedIdsOf } from '../../../composition/editor/types';
+import { isValidEasing } from '../../../composition/editor/keyframes';
 import { validateBackgroundFillUpdate } from './edit-item-background-fill';
 import { getKeyframePropertyDefinition, KEYFRAME_PROPS, supportsKeyframeProperty } from '../../editor/keyframeRegistry';
 import { planSlip } from '../../editor/slip';
 import { rejectUnknownFields } from './edit-item-fields';
-import { flexCropMergePatch } from '../../editor/flexCrop';
+import { flexCropMergePatch } from '../../../composition/editor/flexCrop';
 import { clampNum, parseFiltersArg, parseTransformArg } from './edit-item-visual';
 import { validateMediaSourceUpdate, validateVoiceIsolationUpdate } from './edit-item-media-ops';
 import { validateSourceFrameUpdate, validateSourceWindow } from './edit-item-source-window';

@@ -11,7 +11,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { MAX_EXPORT_MEDIA_SOURCES, type ExportMediaStart } from '../../shared/export-media-sources.ts';
-import type { TimelineItem, TimelineState } from '../../src/editor/types.ts';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types.ts';
 import { timelineToFcpxml } from '../../src/export/fcpxml.ts';
 import { fcpxmlDtdViolations } from '../../src/export/fcpxml.verify-support.ts';
 import { resolveExportMediaSources } from '../export-media-sources.ts';

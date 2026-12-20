@@ -1,4 +1,4 @@
-import type { ProjectDoc, TimelineState } from '../editor/types';
+import type { ProjectDoc, TimelineState } from '../../composition/editor/types';
 import { useT } from '../i18n/locale';
 import { ExportDestinationBar } from './ExportDestinationBar';
 import { ExportFooter } from './ExportDialogFooter';

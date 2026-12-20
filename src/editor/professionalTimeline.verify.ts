@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import { migrateProjectDoc } from '../persist/projectStore';
 import { historyReduce, reduce } from './reduce';
-import { setLinkGroup, unlinkItems } from './linkGroups';
+import { setLinkGroup, unlinkItems } from '../../composition/editor/linkGroups';
 import { sourceClockOffsetInTimelineFrames, sourceClockToTimelineFrame } from './timecode';
-import type { ProjectDoc, SourceClockMetadata, Timeline, TimelineItem, TimelineState } from './types';
+import type { ProjectDoc, SourceClockMetadata, Timeline, TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const clip = (
   id: string,

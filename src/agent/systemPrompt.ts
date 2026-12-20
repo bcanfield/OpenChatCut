@@ -2,7 +2,7 @@
 // Authored in-house, grounded in the bundled skills + tool model.
 import { agentAutoApply } from './approval-mode';
 import { GENERATE_WORKFLOW } from './generate-workflow';
-import { timelineTrackIds, trackAlias, trackKind, type DesignStyle } from '../editor/types';
+import { timelineTrackIds, trackAlias, trackKind, type DesignStyle } from '../../composition/editor/types';
 import type { SkillDefinition } from './skills/skill-types';
 import type { AgentContext } from './context';
 import { getLocale, localeLanguageName, type Locale } from '../i18n/locale';

@@ -2,7 +2,7 @@ import { kvDel, kvGet, kvSet } from './sharedKv';
 import {
   isTranscriptionProviderId,
   type TranscriptionProviderId,
-} from '../transcript/types';
+} from '../../composition/transcript/types';
 
 export type TranscriptionProviderStatus =
   | 'preparing'

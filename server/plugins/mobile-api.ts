@@ -4,7 +4,9 @@
 // Edits are not served here: they go through the same tools agents use.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import type { MobileProject, MobileProjectList } from '../../shared/mobile-api.ts';
+import type { MobileProject, MobileProjectDetail, MobileProjectList } from '../../shared/mobile-api.ts';
+import { runProjectMigrations } from '../../src/persist/migrations/index.ts';
+import { normalizeReviewStatus, reviewStatusKey } from '../../shared/review-status.ts';
 import { projectStoreHttpAuthorized, projectStoreReadAuthorized } from '../project-store-http-auth.ts';
 import { getStoredEntry } from './project-store.ts';
 
@@ -76,9 +78,10 @@ export async function listMobileProjects(readEntry: ReadEntry): Promise<MobilePr
     .filter((meta) => !meta.deletedAt)
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const projects = await Promise.all(metas.map(async (meta): Promise<MobileProject> => {
-    const [doc, thumb] = await Promise.all([
+    const [doc, thumb, review] = await Promise.all([
       readEntry(`project:${meta.id}`).catch(() => ({ found: false })),
       readEntry(`thumb:${meta.id}`).catch(() => ({ found: false })),
+      readEntry(reviewStatusKey(meta.id)).catch(() => ({ found: false })),
     ]);
     const poster = 'value' in thumb ? asThumb(thumb.value) : null;
     return {
@@ -88,9 +91,23 @@ export async function listMobileProjects(readEntry: ReadEntry): Promise<MobilePr
       updatedAt: meta.updatedAt,
       ...sequenceSummary('value' in doc ? doc.value : undefined),
       thumbUrl: poster ? `${MOBILE_API_PREFIX}/projects/${meta.id}/thumb?v=${poster.key}` : null,
+      reviewStatus: normalizeReviewStatus('value' in review ? review.value : null)?.status ?? null,
     };
   }));
   return { projects };
+}
+
+/** One project with its migrated document, or null when it is missing, deleted or unreadable. */
+export async function getMobileProject(readEntry: ReadEntry, id: string): Promise<MobileProjectDetail | null> {
+  const project = (await listMobileProjects(readEntry)).projects.find((candidate) => candidate.id === id);
+  if (!project) return null;
+  const migrated = runProjectMigrations((await readEntry(`project:${id}`)).value);
+  if (!migrated) return null;
+  const doc = migrated.doc;
+  const timelineId = doc.timelines.some((timeline) => timeline.id === doc.activeTimelineId)
+    ? doc.activeTimelineId
+    : doc.timelines[0]?.id;
+  return timelineId ? { project, doc, timelineId } : null;
 }
 
 /** Decodes the stored poster frame (a data URL the desktop dashboard saves) to image bytes. */
@@ -120,6 +137,13 @@ export async function handleMobileApi(
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   if (path === '/projects') {
     sendJson(res, 200, await listMobileProjects(readEntry));
+    return;
+  }
+  const detailId = /^\/projects\/([^/]+)$/.exec(path)?.[1];
+  if (detailId && PROJECT_ID.test(detailId)) {
+    const detail = await getMobileProject(readEntry, detailId);
+    if (detail) sendJson(res, 200, detail);
+    else sendJson(res, 404, { error: 'project not found' });
     return;
   }
   const thumbId = /^\/projects\/([^/]+)\/thumb$/.exec(path)?.[1];

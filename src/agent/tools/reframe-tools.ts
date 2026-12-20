@@ -1,6 +1,6 @@
 export { REFRAME_TOOL_SCHEMAS, REFRAME_TOOL_NAMES } from './schemas/reframe-tools';
 import type { AgentContext } from '../context';
-import type { TimelineItem, TimelineState } from '../../editor/types';
+import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
 import {
   DEFAULT_REFRAME_SMOOTH,
   detectFocalPoints,

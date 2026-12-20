@@ -5,7 +5,7 @@ import { ToolActivation } from './tool-activation';
 import type { AgentSettings } from './settings/agentSettings';
 import { draftContext } from './useAgentRun';
 import { makeDraft, type DraftEngine } from '../editor/store';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import type { DisplayMessage, LiveTool } from './agent-session';
 
 import type { AgentEvent } from './runtime';

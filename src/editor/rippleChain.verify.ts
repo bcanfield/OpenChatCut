@@ -3,7 +3,7 @@
 // Other tracks are not affected, and true reduce confirms that both acceleration/deceleration directions are correct.
 import assert from 'node:assert/strict';
 import { contiguousFollowers, reduce } from './reduce';
-import type { TimelineItem, TimelineState } from './types';
+import type { TimelineItem, TimelineState } from '../../composition/editor/types';
 
 const clip = (id: string, startFrame: number, durationInFrames = 60, track = 'V1'): TimelineItem => ({
   id, track, startFrame, durationInFrames,

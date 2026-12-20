@@ -3,7 +3,7 @@
 import assert from 'node:assert';
 import { projectReduce } from '../editor/reduce';
 import { makeDraft } from '../editor/store';
-import { activeEditorState, type MediaAsset, type Timeline } from '../editor/types';
+import { activeEditorState, type MediaAsset, type Timeline } from '../../composition/editor/types';
 import { CURRENT_PROJECT_VERSION } from '../../shared/project-version';
 import { docFromTimeline, migrateProjectDoc } from './projectStore';
 

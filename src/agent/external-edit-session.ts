@@ -1,7 +1,7 @@
 import type { AgentContext } from './context';
 import { buildOperation, buildProposal, type Operation, type Proposal } from './proposal';
 import { makeDraft, replayActions, type DraftEngine } from '../editor/store';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 
 export type ExternalEditSessionTerminalStatus =
   | 'applied'

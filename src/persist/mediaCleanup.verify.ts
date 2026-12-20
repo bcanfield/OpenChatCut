@@ -5,7 +5,7 @@ import { collectAllUploadRefs, orphanDocIdsToPurge, unreferencedOf } from './med
 import { createProject, listProjectDocIds, purgeProject } from './projectStore';
 import { kvGet, kvSet } from './sharedKv';
 import { listVersions, saveVersion } from './versionStore';
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 
 // ── unreferencedOf:盘面 − 引用 ──────────────────────────────────────────
 {

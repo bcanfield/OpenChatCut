@@ -1,5 +1,5 @@
-import type { CaptionStyleOverride } from './styles';
-import type { CaptionMotionPreset, CaptionTemplate, CaptionPacing } from './types';
+import type { CaptionStyleOverride } from '../../composition/captions/styles';
+import type { CaptionMotionPreset, CaptionTemplate, CaptionPacing } from '../../composition/captions/types';
 
 // User-saved caption style presets (edit_captions preset_save/apply/list/rename/
 // delete). A tiny IndexedDB store of its own (isolated from the project DB so there's no

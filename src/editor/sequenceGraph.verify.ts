@@ -11,14 +11,14 @@ import {
   sequenceItemDuration,
   sequenceReferenceError,
   validateSequenceGraph,
-} from './sequenceGraph';
+} from '../../composition/editor/sequenceGraph';
 import {
   sourceFrameAt,
   sourceFramesToTimelineFrames,
   sourceWindowForTimelineRange,
   timelineFramesToSourceFrames,
-} from './sourceLimit';
-import type { MediaAsset, ProjectDoc, Timeline, TimelineItem } from './types';
+} from '../../composition/editor/sourceLimit';
+import type { MediaAsset, ProjectDoc, Timeline, TimelineItem } from '../../composition/editor/types';
 
 const media = (
   id: string,

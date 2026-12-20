@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import type { CaptionsData } from '../../captions/types';
-import { resolveCaptionWords } from '../../captions/resolve';
-import type { TimelineItem, TimelineState } from '../../editor/types';
+import type { CaptionsData } from '../../../composition/captions/types';
+import { resolveCaptionWords } from '../../../composition/captions/resolve';
+import type { TimelineItem, TimelineState } from '../../../composition/editor/types';
 import type { AgentContext } from '../context';
 import { sourceAdd, sourceSet } from './captions-sources';
 

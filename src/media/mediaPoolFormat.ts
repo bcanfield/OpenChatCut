@@ -1,4 +1,4 @@
-import { ratioLabel, type MediaFolder } from '../editor/types';
+import { ratioLabel, type MediaFolder } from '../../composition/editor/types';
 
 export function folderPath(folder: MediaFolder, folders: MediaFolder[]): string {
   const parts = [folder.name];

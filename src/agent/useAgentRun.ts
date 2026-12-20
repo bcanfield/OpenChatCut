@@ -1,4 +1,4 @@
-import type { ProjectDoc } from '../editor/types';
+import type { ProjectDoc } from '../../composition/editor/types';
 import { replayActions, type DraftEngine } from '../editor/store';
 import { saveProject } from '../persist/projectStore';
 import { clearProposal, saveProposal, settleProposal } from '../persist/proposalStore';

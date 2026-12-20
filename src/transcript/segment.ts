@@ -1,4 +1,4 @@
-import type { TranscriptWord } from './types';
+import type { TranscriptWord } from '../../composition/transcript/types';
 
 // A word plus its global index in the flat transcript (so a click in any view
 // maps back to the one word to delete).

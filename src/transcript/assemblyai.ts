@@ -6,7 +6,7 @@
 // extract a 64kbps mono ASR track (POST /api/extract-audio) so a 1GB clip does
 // not get re-fetched + re-uploaded whole. Cloud callers may fall back to the
 // original path; browser-local ASR requires the compact extract.
-import type { TranscriptResult } from './types';
+import type { TranscriptResult } from '../../composition/transcript/types';
 import { getMediaBlob } from '../persist/mediaBlobStore';
 
 const ASSEMBLYAI_POLL_DEADLINE_MS = 30 * 60 * 1000;

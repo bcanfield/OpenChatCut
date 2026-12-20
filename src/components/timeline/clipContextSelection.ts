@@ -1,4 +1,4 @@
-import type { TimelineItem } from '../../editor/types';
+import type { TimelineItem } from '../../../composition/editor/types';
 
 /** Right-click within a multi-selection keeps every selected live clip in selection order. */
 export function contextReferenceItems(

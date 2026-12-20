@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appendManualCue, newManualCaptions } from './manualCaptions';
+import { appendManualCue, newManualCaptions } from '../../composition/captions/manualCaptions';
 
 const modulePath = './captionCueMenu';
 const { captionCueAgentSeed, captionCueText, replaceCaptionCueText } = await import(modulePath).catch(() => {

@@ -16,13 +16,13 @@ import {
   type CaptionSelectionRef,
 } from '../captions/captionSelection';
 import { updateCaptionSelections } from '../captions/captionSelectionInteraction';
-import { usedMediaAssetIds } from './mediaAssetUsage';
+import { usedMediaAssetIds } from '../../composition/editor/mediaAssetUsage';
 import { selectedInspectorItems } from './inspectorBatch';
 import { sequenceLibraryOptions } from '../library/sequenceOptions';
 import { planSlip, type SlipPreview } from './slip';
 import type { EditorCommands } from './store';
-import type { ProjectDoc, Timeline } from './types';
-import { captionsOnTrack, selectedIdsOf, timelineTrackIds, trackAlias, trackKind } from './types';
+import type { ProjectDoc, Timeline } from '../../composition/editor/types';
+import { captionsOnTrack, selectedIdsOf, timelineTrackIds, trackAlias, trackKind } from '../../composition/editor/types';
 
 type CaptionSelectionSetter = Dispatch<SetStateAction<CaptionSelectionRef[]>>;
 type SelectionCommands = Pick<EditorCommands, 'selectAll' | 'selectItem'>;
